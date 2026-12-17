@@ -1,0 +1,26 @@
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/.vitepress/generated/
+docs/public/openapi.json
+
+# Pages synced from external/self-hosted by scripts/sync-external.mjs
+docs/self-hosting/sizing.md
+docs/self-hosting/compose.md
+docs/self-hosting/kubernetes.md
+docs/self-hosting/kubernetes-providers.md
+docs/self-hosting/nomad.md
+docs/self-hosting/configuration.md
+docs/self-hosting/dns-and-tls.md
+docs/self-hosting/reverse-proxy.md
+docs/self-hosting/sign-in.md
+docs/self-hosting/email.md
+docs/self-hosting/storage.md
+docs/self-hosting/hybrid-runner.md
+docs/self-hosting/monitoring.md
+docs/self-hosting/audit-log.md
+docs/self-hosting/telemetry.md
+docs/self-hosting/security.md
+docs/self-hosting/support-policy.md
+docs/self-hosting/migrate-from-cloud.md
+docs/self-hosting/troubleshooting.md
