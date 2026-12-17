@@ -17,9 +17,11 @@ job "mocklet-docs" {
 
     network {
       mode = "host"
-      # Dynamic port on the WireGuard network: the gateway reads it from service discovery.
+      # Static port on the WireGuard network. The node firewall (wg-guard.nft)
+      # lets only the gateway node reach the app node's 8080-8082 and 8084-8086.
       port "http" {
         host_network = "wg"
+        static       = 8086
         to           = 8080
       }
     }
