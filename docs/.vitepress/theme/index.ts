@@ -10,6 +10,7 @@ import '@fontsource-variable/inter'
 import '@fontsource/jetbrains-mono/400.css'
 import spec from '../generated/openapi.json'
 import PageMeta from './components/PageMeta.vue'
+import { installDemoSession } from './demo-session'
 import './custom.css'
 
 export default {
@@ -23,6 +24,7 @@ export default {
   async enhanceApp(ctx) {
     useOpenapi({ spec: spec as never })
     openapiTheme.enhanceApp(ctx)
+    if (inBrowser) installDemoSession()
   },
   setup() {
     const route = useRoute()
