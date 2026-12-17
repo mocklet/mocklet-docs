@@ -11,6 +11,9 @@ import '@fontsource/jetbrains-mono/400.css'
 import spec from '../generated/openapi.json'
 import PageMeta from './components/PageMeta.vue'
 import { installDemoSession } from './demo-session'
+import demoMocks from '../docs-mocks.json'
+
+const hasApiDemoMock = (demoMocks.mocks as Array<{ name?: string }>).some((mock) => mock.name === 'mocklet-api')
 import './custom.css'
 
 export default {
@@ -22,7 +25,15 @@ export default {
     })
   },
   async enhanceApp(ctx) {
-    useOpenapi({ spec: spec as never })
+    useOpenapi({
+      spec: spec as never,
+      config: {
+        // Try it out must call a demo mock of the Mocklet API, never the real API
+        // (it has no CORS for the docs and needs an account). Until that demo mock
+        // is listed in docs-mocks.json, the button is hidden.
+        operation: hasApiDemoMock ? {} : { hiddenSlots: ['playground', 'try-it'] },
+      },
+    })
     openapiTheme.enhanceApp(ctx)
     if (inBrowser) installDemoSession()
   },
