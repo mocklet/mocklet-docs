@@ -1,5 +1,5 @@
 # docs.mocklet.io pipeline:
-#   secret_scan -> lint -> build -> image -> deploy (master only, automatic) -> smoke
+#   secret_scan -> lint -> build -> release_image -> deploy (master only, automatic) -> smoke
 # Only maintainers can merge to master, so every merge deploys.
 
 workflow:
@@ -92,7 +92,7 @@ build:
     paths:
       - docs/.vitepress/dist/
 
-image:
+release_image:
   stage: release
   image: docker:27.3.1
   tags:
@@ -130,7 +130,7 @@ deploy_docs_production:
   tags:
     - nomad-deploy-x86
   interruptible: false
-  needs: [image]
+  needs: [release_image]
   variables:
     GIT_SUBMODULE_STRATEGY: none
   environment:
