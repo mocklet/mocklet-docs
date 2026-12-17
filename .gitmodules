@@ -1,0 +1,6 @@
+[submodule "external/self-hosted"]
+	path = external/self-hosted
+	url = https://gitlab.com/keystr0ke/mocklet-self-hosted.git
+[submodule "external/contract"]
+	path = external/contract
+	url = https://gitlab.com/keystr0ke/mocklet-contract.git

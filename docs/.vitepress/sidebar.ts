@@ -1,0 +1,156 @@
+import type { DefaultTheme } from 'vitepress'
+
+// The single source of the site structure. scripts/check-pages.mjs verifies that
+// every link here has a page and every page is linked from here.
+export const sidebar: DefaultTheme.Sidebar = [
+  {
+    text: 'Get started',
+    items: [
+      { text: 'What is Mocklet', link: '/get-started/' },
+      { text: 'Quick start: web app', link: '/get-started/web' },
+      { text: 'Quick start: browser extension', link: '/get-started/extension' },
+      { text: 'Quick start: CLI', link: '/get-started/cli' },
+      { text: 'Quick start: AI assistants (MCP)', link: '/get-started/mcp' },
+      { text: 'Recording a good HAR', link: '/get-started/recording-har' },
+    ],
+  },
+  {
+    text: 'Concepts',
+    collapsed: true,
+    items: [
+      { text: 'How Mocklet works', link: '/concepts/how-it-works' },
+      { text: 'Mocks', link: '/concepts/mocks' },
+      { text: 'Templates and revisions', link: '/concepts/templates' },
+      { text: 'Request matching', link: '/concepts/matching' },
+      { text: 'Response sequences', link: '/concepts/sequences' },
+      { text: 'Cross-domain mocks', link: '/concepts/cross-domain' },
+      { text: 'Secret redaction', link: '/concepts/redaction' },
+      { text: 'Contracts and drift', link: '/concepts/drift' },
+      { text: 'Workspaces and roles', link: '/concepts/workspaces' },
+      { text: 'Glossary', link: '/concepts/glossary' },
+    ],
+  },
+  {
+    text: 'Guides',
+    collapsed: true,
+    items: [
+      {
+        text: 'Web app',
+        collapsed: true,
+        items: [
+          { text: 'Create a mock from a HAR', link: '/guides/web/create-mock' },
+          { text: 'Choose endpoints and hosts', link: '/guides/web/endpoints' },
+          { text: 'Latency, SSL and failures', link: '/guides/web/latency-failures' },
+          { text: 'Stats and unmatched requests', link: '/guides/web/stats' },
+          { text: 'Manage templates', link: '/guides/web/templates' },
+          { text: 'Export to HAR, Postman, OpenAPI', link: '/guides/web/export' },
+          { text: 'Contract patches', link: '/guides/web/contract-patches' },
+        ],
+      },
+      {
+        text: 'Browser extension',
+        collapsed: true,
+        items: [
+          { text: 'Install', link: '/guides/extension/install' },
+          { text: 'Capture traffic', link: '/guides/extension/capture' },
+          { text: 'Save as template', link: '/guides/extension/save-template' },
+          { text: 'Replay on a live site', link: '/guides/extension/replay' },
+          { text: 'Environment profiles', link: '/guides/extension/environments' },
+        ],
+      },
+      {
+        text: 'Teams',
+        collapsed: true,
+        items: [
+          { text: 'Workspaces and invitations', link: '/guides/teams/workspaces' },
+          { text: 'Service users and tokens', link: '/guides/teams/service-tokens' },
+        ],
+      },
+      {
+        text: 'Testing workflows',
+        collapsed: true,
+        items: [
+          { text: 'Frontend development against a mock', link: '/guides/testing/frontend' },
+          { text: 'Parallel tests on one mock', link: '/guides/testing/parallel-sessions' },
+          { text: 'Keep a mock alive', link: '/guides/testing/mock-lifetime' },
+          { text: 'Drift checks in CI', link: '/guides/testing/drift-ci' },
+          { text: 'Move templates between servers', link: '/guides/testing/export-import' },
+        ],
+      },
+      {
+        text: 'Migrations',
+        collapsed: true,
+        items: [
+          { text: 'From Postman mock servers', link: '/guides/migrate/postman' },
+          { text: 'From Optic', link: '/guides/migrate/optic' },
+        ],
+      },
+    ],
+  },
+  {
+    text: 'Integrations',
+    collapsed: true,
+    items: [
+      { text: 'Overview', link: '/integrations/' },
+      { text: 'CLI', link: '/integrations/cli' },
+      { text: 'MCP server', link: '/integrations/mcp' },
+      { text: 'Playwright', link: '/integrations/playwright' },
+      { text: 'pytest', link: '/integrations/pytest' },
+      { text: 'Insomnia', link: '/integrations/insomnia' },
+      { text: 'CI/CD', link: '/integrations/ci' },
+      { text: 'Docker', link: '/integrations/docker' },
+      { text: 'RapidAPI', link: '/integrations/rapidapi' },
+    ],
+  },
+  {
+    text: 'Reference',
+    collapsed: true,
+    items: [
+      { text: 'CLI commands', link: '/reference/cli/' },
+      { text: 'CLI output and exit codes', link: '/reference/cli/output' },
+      { text: 'REST API', link: '/reference/api/' },
+      { text: 'Authentication', link: '/reference/api/auth' },
+      { text: 'Runtime behaviour', link: '/reference/runtime' },
+      { text: 'Browser replay protocol', link: '/reference/replay-protocol' },
+      { text: 'MCP tools and prompts', link: '/reference/mcp' },
+      { text: 'Limits', link: '/reference/limits' },
+    ],
+  },
+  {
+    text: 'Self-hosting',
+    collapsed: true,
+    items: [
+      { text: 'Overview and license', link: '/self-hosting/' },
+      { text: 'Sizing', link: '/self-hosting/sizing' },
+      { text: 'Install: Docker Compose', link: '/self-hosting/compose' },
+      { text: 'Install: Kubernetes (Helm)', link: '/self-hosting/kubernetes' },
+      { text: 'Kubernetes providers', link: '/self-hosting/kubernetes-providers' },
+      { text: 'Install: Nomad', link: '/self-hosting/nomad' },
+      { text: 'Configuration', link: '/self-hosting/configuration' },
+      { text: 'DNS and TLS', link: '/self-hosting/dns-and-tls' },
+      { text: 'Reverse proxy', link: '/self-hosting/reverse-proxy' },
+      { text: 'Sign-in', link: '/self-hosting/sign-in' },
+      { text: 'Email', link: '/self-hosting/email' },
+      { text: 'HAR storage', link: '/self-hosting/storage' },
+      { text: 'Hybrid runner', link: '/self-hosting/hybrid-runner' },
+      { text: 'Monitoring', link: '/self-hosting/monitoring' },
+      { text: 'Audit log', link: '/self-hosting/audit-log' },
+      { text: 'Telemetry', link: '/self-hosting/telemetry' },
+      { text: 'Security', link: '/self-hosting/security' },
+      { text: 'Support policy', link: '/self-hosting/support-policy' },
+      { text: 'Migrate from Mocklet Cloud', link: '/self-hosting/migrate-from-cloud' },
+      { text: 'Troubleshooting', link: '/self-hosting/troubleshooting' },
+    ],
+  },
+  {
+    text: 'Help',
+    collapsed: true,
+    items: [
+      { text: 'Troubleshooting', link: '/help/troubleshooting' },
+      { text: 'FAQ', link: '/help/faq' },
+      { text: 'Security and privacy', link: '/help/security' },
+      { text: 'Changelog', link: '/help/changelog' },
+      { text: 'Support', link: '/help/support' },
+    ],
+  },
+]
