@@ -64,6 +64,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Browser extension
 
+- **0.12.0** (December 18): a workspace menu with invitations, workspaces with several owners,
+  **Extend** for active mocks, and links to this documentation. Published on Firefox Add-ons; the
+  Chrome Web Store update follows.
 - **0.11.0**: **Continue in Mocklet** hands a recording to the web app, where you choose
   the endpoints and create a mock or a template. See
   [Capture traffic](/guides/extension/capture).
@@ -94,7 +97,11 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.1.0** (December 18): mock lifetime extension, response sequences per test session, HTTPS by
+  default, recorded `/health` replay, unmatched requests without client IPs, and the web UI 0.12.0.
+  Includes three database migrations; back up before you upgrade. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.0.1. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.1.0. See
   [Overview and license](/self-hosting/).
