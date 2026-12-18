@@ -96,8 +96,8 @@ The runtime accepts request bodies up to the size given in [Limits](/reference/l
 
 ## Reserved path
 
-`/health` on a mock host is answered by the runtime itself with `{"status":"ok"}`. A recorded
-`GET /health` cannot be served from a mock.
+A recorded `GET` or `HEAD /health` is replayed on the mock host like any other request. The runtime
+answers `/health` itself, with `{"status":"ok"}`, only when no recording matches.
 
 ## Stats
 

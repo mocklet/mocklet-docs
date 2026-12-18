@@ -50,9 +50,10 @@ Whatever the setting, record with test accounts and test data, not production se
 ## Requests sent to your mocks
 
 Unmatched requests are stored so the [stats](/guides/web/stats) can show why they missed: up to 500 per
-mock, with up to 64 KB of each body. Credentials in their headers are masked. Other headers, including
-the forwarding headers that carry the caller's IP address, and bodies are stored as sent. They are
-deleted with the mock.
+mock, with up to 64 KB of each body. Credentials in their headers are masked. Mocklet does not store the
+caller's IP address or CDN headers (`X-Forwarded-For`, `X-Real-Ip`, `Forwarded`, `Cf-Connecting-Ip`,
+`True-Client-Ip`, `Cf-Ipcountry` and the other `Cf-` headers, `Cdn-Loop`, `X-Forwarded-Host`, `Via` and
+similar). Other headers and bodies are stored as sent. They are deleted with the mock.
 
 ## Service tokens
 
@@ -68,7 +69,8 @@ optional requests to mocklet.io: an update check, on by default, and telemetry, 
 
 ## Report a vulnerability
 
-Write to [security@mocklet.io](mailto:security@mocklet.io). Include the affected component and
+Write to [security@mocklet.io](mailto:security@mocklet.io); the contact is also published at
+[mocklet.io/.well-known/security.txt](https://mocklet.io/.well-known/security.txt). Include the affected component and
 version, steps to reproduce and the impact. Use synthetic data, and leave tokens, passwords and
 personal data out of logs and screenshots. We will answer privately and coordinate a fix and its
 disclosure with you; please give us time to release the fix before publishing details.

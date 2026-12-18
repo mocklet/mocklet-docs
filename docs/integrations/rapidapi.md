@@ -60,7 +60,7 @@ use [jq](https://jqlang.org/) to read the response:
 ```sh
 curl -fsSLO https://docs.mocklet.io/examples/coffee-shop.har
 
-curl -sS -X POST "${API}/api/v1/mocks?ttl_seconds=3600&ssl_enabled=true" \
+curl -sS -X POST "${API}/api/v1/mocks?ttl_seconds=3600" \
   -H "x-rapidapi-key: ${RAPIDAPI_KEY}" \
   -H "x-rapidapi-host: ${RAPIDAPI_HOST}" \
   -H "Content-Type: application/json" \
