@@ -44,11 +44,19 @@ Tools that take `workspace_id` work in your personal scope when it is omitted.
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_mock` | `har_file_path` **required**, `ttl_seconds` (default `3600`), `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id` and `base_url`. |
+| `mocklet_create_mock` | `har_file_path` **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id` and `base_url`. |
 | `mocklet_list_mocks` | `search_query`, `limit` (default `5`), `workspace_id` | Lists active mocks. |
 | `mocklet_get_mock_stats` | `mock_id` **required** | Returns per-endpoint hits and misses, the top unmatched reasons and recent requests of a mock. See [Stats](/reference/runtime#stats). |
+| `mocklet_extend_mock` | `mock_id` **required**, `ttl_seconds` **required** | Replaces the [remaining lifetime](/guides/testing/mock-lifetime) with 1 to 31,536,000 seconds from now. Returns the new `expires_at`. |
 | `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. |
 | `mocklet_delete_mock` | `mock_id` **required** | Deletes the mock. Its URL stops answering at once. |
+
+`mocklet_extend_mock` can also shorten a lifetime. It fails for expired or deleted mocks.
+In a [cross-domain](/concepts/cross-domain) or [browser replay](/guides/extension/replay)
+group, every mock gets the new expiry.
+
+For `mocklet_create_mock` and `mocklet_spawn_mock`, `sequence_mode` accepts `cycle` or
+`stick_last`. Omit it to use the server's [sequence default](/concepts/sequences).
 
 `mocklet_create_mock` does not set `ssl_enabled`, so the server default applies: `base_url` starts
 with `http://`. The mock answers over HTTPS too, and plain HTTP requests are redirected to it with
@@ -60,7 +68,7 @@ with `http://`. The mock answers over HTTPS too, and plain HTTP requests are red
 | --- | --- | --- |
 | `mocklet_create_template` | `name` **required**, `har_file_path` **required**, `description`, `default_ttl_seconds`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). |
 | `mocklet_list_templates` | `search_query`, `limit` (default `5`), `workspace_id` | Lists templates you can spawn. |
-| `mocklet_spawn_mock` | `template_public_id` **required** | Creates a mock from the current revision of a template, with the template's defaults. |
+| `mocklet_spawn_mock` | `template_public_id` **required**, `sequence_mode` | Creates a mock from the current revision of a template. |
 | `mocklet_upload_template_revision` | `template_public_id` **required**, `har_file_path` **required** | Uploads a HAR as a new revision of the template. |
 | `mocklet_update_template` | `template_public_id` **required**, `name`, `description` | Changes template metadata. |
 | `mocklet_download_template_har` | `template_public_id` **required** | Returns the HAR of the current revision, as stored (redacted unless the revision keeps secrets). |

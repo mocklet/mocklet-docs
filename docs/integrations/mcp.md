@@ -28,6 +28,14 @@ The server reads two environment variables:
 Tools read [HAR](/concepts/glossary#har) files from the machine where the server runs, so ask the assistant for absolute paths
 there.
 
+With MCP server 1.5.0, you can ask your assistant to keep mock `abc123` active for 30 days
+from now. It calls `mocklet_extend_mock` with `mock_id` set to `abc123` and `ttl_seconds` set
+to `2592000`. This replaces the [remaining lifetime](/guides/testing/mock-lifetime).
+
+To choose what happens after the last recorded response, ask for `sequence_mode` set to
+`cycle` or `stick_last` when calling `mocklet_create_mock` or `mocklet_spawn_mock`.
+See [Response sequences](/concepts/sequences).
+
 ## Install the binary
 
 ### Install script (Linux and macOS)
