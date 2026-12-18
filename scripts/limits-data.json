@@ -1,0 +1,59 @@
+{
+  "_comment": "Source of docs/reference/limits.md. Entries with \"contract\" read their value from external/contract/openapi.yaml; the others are Mocklet Cloud settings, each with the file it comes from (harmockery is private, so its values are copied here). Run `npm run gen:limits` after changing this file or the contract.",
+  "harmockery_ref": "a3f822b",
+  "sections": [
+    {
+      "title": "Uploads",
+      "rows": [
+        { "limit": "Request body of a Management API call (a [HAR](/concepts/glossary#har) upload)", "value": 104857600, "format": "bytes", "source": "deploy/nomad/harmockery.nomad.hcl (MAX_REQUEST_BODY_BYTES=100mb)" },
+        { "limit": "Normalized HAR data of one mock or template revision", "value": 104857600, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultMaxHarBytes)" },
+        { "limit": "HAR entries in a contract patch proposal", "value": "exactly 1", "source": "docs/CONTRACT_PATCHES.md" }
+      ]
+    },
+    {
+      "title": "Mocks",
+      "rows": [
+        { "limit": "Lifetime ([TTL](/concepts/glossary#ttl), `ttl_seconds`), at creation, spawn or extension", "contract": ["components", "schemas", "MockUpdateRequest", "properties", "ttl_seconds"], "format": "seconds-range", "source": "internal/app/usecases/create_mock.go (maxTTLSeconds)" },
+        { "limit": "Stored unmatched requests per mock (oldest trimmed first)", "value": 500, "format": "number", "source": "internal/infrastructure/config/defaults.go (defaultUnmatchedRequestsPerMock)" },
+        { "limit": "Body kept with a stored unmatched request", "value": 65536, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultUnmatchedBodyMaxBytes)" },
+        { "limit": "Recent requests returned by the stats endpoint (`history_limit`)", "contract": ["paths", "/api/v1/mocks/{mock_id}/stats", "get", "parameters", "history_limit", "schema"], "format": "max", "source": "contract" },
+        { "limit": "Mocks or templates per list page (`limit`)", "contract": ["paths", "/api/v1/mocks", "get", "parameters", "limit", "schema"], "format": "max", "source": "contract" }
+      ]
+    },
+    {
+      "title": "Runtime (mock URLs)",
+      "rows": [
+        { "limit": "Request body accepted by a mock", "value": 10485760, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultMaxRequestBodyBytes; runtime has no override)" },
+        { "limit": "Emulated latency of one response", "value": "9.5 seconds", "source": "internal/infrastructure/config/config.go (default cap: 10 s write timeout minus a 500 ms margin)" },
+        { "limit": "Responses waiting on emulated latency at once", "value": "256, then `429 too_many_requests`", "source": "internal/infrastructure/config/defaults.go (defaultRuntimeMaxDelayedInflight)" },
+        { "limit": "Sessions (`X-Mocklet-Session`) per mock", "value": "10,000; further sessions share the common counter", "source": "docs/RUNTIME_ENDPOINT.md (session-scoped sequences)" },
+        { "limit": "Session value", "value": "1 to 64 characters: letters, digits, `-`, `_`", "source": "docs/RUNTIME_ENDPOINT.md" },
+        { "limit": "Idle session forgotten after", "value": "1 hour", "source": "docs/RUNTIME_ENDPOINT.md" },
+        { "limit": "Delay before stats show a request", "value": "up to 5 seconds", "source": "internal/infrastructure/config/defaults.go (defaultStatsFlushInterval, batch of 100)" }
+      ]
+    },
+    {
+      "title": "Accounts and tokens",
+      "rows": [
+        { "limit": "Password length", "contract": ["components", "schemas", "RegisterRequest", "properties", "password"], "format": "min-chars", "source": "contract" },
+        { "limit": "Sign-in session (web app and CLI)", "value": "24 hours", "source": "internal/infrastructure/config/defaults.go (JWTExpiry)" },
+        { "limit": "Service token lifetime (`expires_in_seconds`)", "contract": ["components", "schemas", "ServiceTokenCreateRequest", "properties", "expires_in_seconds"], "format": "seconds-range", "source": "contract" },
+        { "limit": "[Runner token](/concepts/glossary#runner-token) lifetime (`expires_in_seconds`)", "contract": ["components", "schemas", "RunnerTokenCreateRequest", "properties", "expires_in_seconds"], "format": "seconds-range", "source": "contract" },
+        { "limit": "Workspace, service user and token names", "contract": ["components", "schemas", "WorkspaceCreateRequest", "properties", "name"], "format": "chars-range", "source": "contract" },
+        { "limit": "Service user description", "contract": ["components", "schemas", "ServiceUserCreateRequest", "properties", "description"], "format": "max-chars", "source": "contract" }
+      ]
+    },
+    {
+      "title": "Rate limits",
+      "rows": [
+        { "limit": "Management and auth API calls per client IP address", "value": "10 per second, then `429`", "source": "internal/infrastructure/config/defaults.go (defaultRateLimiterMaxRequests, defaultRateLimiterPeriod)" },
+        { "limit": "Sign-in attempts per IP address", "value": "10 per 5 minutes", "source": "internal/infrastructure/config/defaults.go (defaultLoginIPLimiter*)" },
+        { "limit": "Registrations per IP address", "value": "5 per hour", "source": "internal/infrastructure/config/defaults.go (defaultRegistrationIPLimiter*)" },
+        { "limit": "Password reset requests per IP address", "value": "5 per hour", "source": "internal/infrastructure/config/defaults.go (defaultPasswordResetIPLimiter*)" },
+        { "limit": "Emails to one address (confirmation, password reset)", "value": "1 per 10 seconds", "source": "internal/infrastructure/config/defaults.go (defaultRegistrationEmailLimiter*)" },
+        { "limit": "Registration link valid for", "value": "24 hours", "source": "internal/infrastructure/config/defaults.go (defaultRegistrationTokenTTL)" },
+        { "limit": "Password reset link valid for", "value": "1 hour", "source": "internal/infrastructure/config/defaults.go (defaultPasswordResetTokenTTL)" }
+      ]
+    }
+  ]
+}

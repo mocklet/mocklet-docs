@@ -8,7 +8,9 @@
     "dev": "npm run sync && vitepress dev docs",
     "build": "npm run sync && vitepress build docs",
     "preview": "vitepress preview docs",
-    "check": "node scripts/check-pages.mjs && markdownlint-cli2"
+    "check": "node scripts/check-pages.mjs && node scripts/gen-limits.mjs --check && markdownlint-cli2",
+    "gen:limits": "node scripts/gen-limits.mjs",
+    "gen:cli": "node scripts/gen-cli-reference.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.8",
