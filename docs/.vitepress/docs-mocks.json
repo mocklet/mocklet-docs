@@ -1,4 +1,14 @@
 {
-  "$comment": "Long-lived demo mocks that Try it out and live examples call. Filled in by scripts/demo-mocks.mjs (stage 9). Only these origins get the reader's session header.",
-  "mocks": []
+  "mocks": [
+    {
+      "name": "mocklet-api",
+      "mock_id": "tgt45srbnvwkhegq",
+      "base_url": "https://tgt45srbnvwkhegq.mocklet.io"
+    },
+    {
+      "name": "coffee-shop",
+      "mock_id": "gaf5yda6hq47laje",
+      "base_url": "https://gaf5yda6hq47laje.mocklet.io"
+    }
+  ]
 }
