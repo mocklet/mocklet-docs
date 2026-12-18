@@ -7,7 +7,7 @@ related: [/reference/api/auth, /integrations/ci, /integrations/mcp, /concepts/wo
 
 # Service users and tokens
 
-A [CI job](/integrations/ci), the [MCP server](/integrations/mcp) or a shared script should not use your own sign-in.
+A [CI job](/integrations/ci), the local [MCP server](/integrations/mcp) or a shared script should not use your own sign-in.
 Give it a [service token](/concepts/glossary#service-token) instead:
 
 - A **service user** is a named identity under your account, for example `ci` or `mcp-laptop`.
@@ -73,7 +73,8 @@ Tools read the token from an environment variable, so it never appears in a comm
 | Tool | Variable |
 | --- | --- |
 | [CLI](/integrations/cli) and [Docker](/integrations/docker) | `MOCKLET_TOKEN` |
-| [MCP server](/integrations/mcp) | `MOCKLET_SERVICE_TOKEN` |
+| Local [MCP server](/integrations/mcp#local-server-stdio) | `MOCKLET_SERVICE_TOKEN` |
+| Remote [MCP server](/integrations/mcp#service-token-for-ci-and-headless-agents) | `Authorization: Bearer <token>` header |
 | [Insomnia](/integrations/insomnia) | **Mocklet: settings** in the collection menu |
 | curl and other HTTP clients | `Authorization: Bearer <token>` header |
 
@@ -98,6 +99,21 @@ To revoke a token:
 
 Revoked and expired tokens stay in the list, so you can see what existed. Revoke a token at once if
 it may have leaked, for example in a job log or a commit.
+
+## Tokens for AI agents
+
+An AI client where you sign in yourself, such as Claude, ChatGPT or Claude Code on your laptop,
+does not need a service token: connect it to the remote MCP server with OAuth and manage it under
+[Connected apps](/guides/teams/connected-apps). Use a service token for agents that run without
+you:
+
+- create a separate service user for agents, for example `ai-agents`, so their tokens are easy to
+  find and revoke together;
+- give each agent or machine its own token with a short TTL, for example 7 days (`604800`) for a
+  one-off task and 30 days for a scheduled job;
+- send it in the `Authorization` header from an environment variable or a secret store, never in
+  the server URL or a prompt;
+- a service token has full access to everything you can reach, so revoke it when the task is done.
 
 ## Good practice
 

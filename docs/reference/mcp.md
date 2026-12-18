@@ -1,51 +1,128 @@
 ---
 title: "MCP tools and prompts"
-description: "Every tool and built-in prompt of the Mocklet MCP server, with arguments, defaults and the API call behind each."
+description: "Transports, sign-in, scopes, limits, and every tool and prompt of the Mocklet MCP server, remote and local."
 type: reference
 prerequisites: [/integrations/mcp]
-related: [/get-started/mcp, /reference/api/, /reference/api/auth]
+related: [/get-started/mcp, /reference/api/, /reference/api/auth, /reference/limits]
 ---
 
 # MCP tools and prompts
 
-The Mocklet MCP server (`mocklet-mcp`) talks to your AI client over stdio and calls the Mocklet
-[Management API](/concepts/glossary#management-api) on its behalf. It exposes tools and prompts; it has no resources. To install and
-configure it, see [MCP server](/integrations/mcp).
+The Mocklet MCP server (`mocklet-mcp`) calls the Mocklet
+[Management API](/concepts/glossary#management-api) on behalf of your AI client. It exposes tools and
+prompts; it has no resources. To connect a client, see [MCP server](/integrations/mcp).
 
-## Configuration
+## Transports
+
+| | Remote | Local |
+| --- | --- | --- |
+| Address | `https://mcp.mocklet.io/mcp` | Started by the client: `mocklet-mcp` (stdio is the default transport) |
+| Transport | Streamable HTTP, `POST` only | stdio |
+| Sign-in | OAuth access token or service token, in the `Authorization: Bearer` header | Service token in `MOCKLET_SERVICE_TOKEN` |
+| HAR input | `har_content` or `upload_id` | `har_file_path` |
+
+The remote server is stateless: it keeps no MCP session between requests and does not offer the
+`GET` stream. It serves the protocol revision `2026-07-28` and, for older clients, `2025-11-25`.
+Browser requests are accepted only from the `claude.ai`, `claude.com` and `chatgpt.com` origins;
+others get `403`. A self-hosted installation serves the same remote server at
+`https://<your-domain>/mcp` when its administrator turns it on.
+
+## Sign-in and scopes
+
+The remote server is an OAuth 2.1 protected resource. A request without a valid token gets `401`
+with a `WWW-Authenticate` header that points to the metadata:
+
+```http
+WWW-Authenticate: Bearer resource_metadata="https://mcp.mocklet.io/.well-known/oauth-protected-resource/mcp", scope="mocklet:read mocklet:write"
+```
+
+The metadata names `https://auth.mocklet.io` as the authorization server. MCP clients follow it on
+their own; the flow is described in [OAuth for AI clients](/reference/api/auth#oauth-for-ai-clients).
+
+| Scope | Allows |
+| --- | --- |
+| `mocklet:read` | Tools marked read-only below: listing, reading, stats, OpenAPI, HAR download and validation. |
+| `mocklet:write` | All other tools. |
+| `offline_access` | A refresh token, so the client stays signed in. |
+
+A client that asks for no scope gets `mocklet:read mocklet:write`. A write tool called with a
+read-only token fails with `403 insufficient_scope`. Scopes do not widen your rights: the
+[workspace role](/concepts/workspaces) still decides what you can change.
+
+A [service token](/reference/api/auth#service-tokens) (`mst_…`) is accepted in the same header and
+has full access, like in the API. A token in the query string is refused with `400`.
+
+## Configuration of the local server
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `MOCKLET_SERVICE_TOKEN` | none | Token sent as `Authorization: Bearer`. Use a [service token](/reference/api/auth#service-tokens). Without it the server starts, prints a warning to stderr, and every call fails with `401`. |
 | `MOCKLET_API_URL` | `https://mocklet.io` | Base URL of the Management API. Change it only for a self-hosted server. |
 
-The server logs to stderr only, so stdout stays free for the MCP protocol.
+The server logs to stderr only, so stdout stays free for the MCP protocol. The variables of the
+remote mode (`--transport http`) are for self-hosted administrators and are described in the
+[self-hosting configuration](/self-hosting/configuration).
 
 ## Tools
 
-Arguments marked **required** must be present; the rest are optional. File paths are read by the
-MCP server process, so they must be absolute paths on the machine (or container) where it runs.
+Arguments marked **required** must be present; the rest are optional. **HAR** **required** means one
+HAR source: `har_content` or `upload_id` on the remote server, `har_file_path` on the local server
+(see [HAR sources](#har-sources)). Tools that take `workspace_id` work in your personal scope when
+it is omitted.
 
-### Workspaces
+### Overview
+
+Every tool has a title and is annotated for the client: **read-only** tools change nothing;
+**changes data** tools create, change or delete something and are marked `destructiveHint: true`.
+No tool reaches outside Mocklet (`openWorldHint: false`). Clients use these hints to decide when to
+ask you before a call.
+
+| Tool | Kind | Scope | Server |
+| --- | --- | --- | --- |
+| `mocklet_whoami` | read-only | `mocklet:read` | both |
+| `mocklet_list_workspaces` | read-only | `mocklet:read` | both |
+| `mocklet_validate_har` | read-only | `mocklet:read` | both |
+| `mocklet_list_mocks` | read-only | `mocklet:read` | both |
+| `mocklet_get_mock` | read-only | `mocklet:read` | both |
+| `mocklet_get_mock_stats` | read-only | `mocklet:read` | both |
+| `mocklet_list_templates` | read-only | `mocklet:read` | both |
+| `mocklet_get_template_openapi` | read-only | `mocklet:read` | both |
+| `mocklet_download_template_har` | read-only | `mocklet:read` | both |
+| `mocklet_create_upload_url` | changes data | `mocklet:write` | remote |
+| `mocklet_upload_har` | changes data | `mocklet:write` | remote, Claude directory connector only |
+| `mocklet_create_mock` | changes data | `mocklet:write` | both |
+| `mocklet_spawn_mock` | changes data | `mocklet:write` | both |
+| `mocklet_extend_mock` | changes data | `mocklet:write` | both |
+| `mocklet_restart_mock` | changes data | `mocklet:write` | both |
+| `mocklet_delete_mock` | changes data | `mocklet:write` | both |
+| `mocklet_create_template` | changes data | `mocklet:write` | both |
+| `mocklet_update_template` | changes data | `mocklet:write` | both |
+| `mocklet_upload_template_revision` | changes data | `mocklet:write` | both |
+
+`mocklet_validate_har` sends data but stores nothing, so it counts as read-only.
+
+### Account and workspaces
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
+| `mocklet_whoami` | none | Returns the signed-in account: user ID and email. Through OAuth it also shows the client and the granted scopes. |
 | `mocklet_list_workspaces` | none | Lists the shared [workspaces](/concepts/workspaces) you belong to and your role in each (`owner`, `editor`, `viewer`). |
-
-Tools that take `workspace_id` work in your personal scope when it is omitted.
 
 ### HAR files
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_validate_har` | `har_file_path` **required** | Uploads the HAR for validation only and returns the validation report. Nothing is stored. |
+| `mocklet_validate_har` | HAR **required** | Uploads the HAR for validation only and returns the validation report. Nothing is stored. |
+| `mocklet_create_upload_url` | none | Remote only. Returns `upload_id`, a one-time `upload_url`, `max_bytes` and `expires_at`, and a ready `curl` command that uploads a file to it. |
+| `mocklet_upload_har` | the file | Remote only. Takes a file attached in Claude and returns its `upload_id`. Available only to the Mocklet connector from the Claude directory. |
 
 ### Mocks
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_mock` | `har_file_path` **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id` and `base_url`. |
-| `mocklet_list_mocks` | `search_query`, `limit` (default `5`), `workspace_id` | Lists active mocks. |
+| `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id` and `base_url`. |
+| `mocklet_list_mocks` | `search_query`, `limit` (default `20`, at most `100`), `workspace_id` | Lists active mocks. |
+| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: URL, status, expiry and settings. |
 | `mocklet_get_mock_stats` | `mock_id` **required** | Returns per-endpoint hits and misses, the top unmatched reasons and recent requests of a mock. See [Stats](/reference/runtime#stats). |
 | `mocklet_extend_mock` | `mock_id` **required**, `ttl_seconds` **required** | Replaces the [remaining lifetime](/guides/testing/mock-lifetime) with 1 to 31,536,000 seconds from now. Returns the new `expires_at`. |
 | `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. |
@@ -59,31 +136,74 @@ For `mocklet_create_mock` and `mocklet_spawn_mock`, `sequence_mode` accepts `cyc
 `stick_last`. Omit it to use the server's [sequence default](/concepts/sequences).
 
 `mocklet_create_mock` does not set `ssl_enabled`, so the server default applies: `base_url` starts
-with `https://`. Plain HTTP requests to the mock are redirected to HTTPS with `301`. Note the default TTL: one hour, shorter than the one day the web app and the CLI use.
+with `https://`. Plain HTTP requests to the mock are redirected to HTTPS with `301`. Note the default
+TTL: one hour, shorter than the one day the web app and the CLI use.
 
 ### Templates
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_template` | `name` **required**, `har_file_path` **required**, `description`, `default_ttl_seconds`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). |
-| `mocklet_list_templates` | `search_query`, `limit` (default `5`), `workspace_id` | Lists templates you can spawn. |
+| `mocklet_create_template` | `name` **required**, HAR **required**, `description`, `default_ttl_seconds`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). |
+| `mocklet_list_templates` | `search_query`, `limit` (default `20`, at most `100`), `workspace_id` | Lists templates you can spawn. |
 | `mocklet_spawn_mock` | `template_public_id` **required**, `sequence_mode` | Creates a mock from the current revision of a template. |
-| `mocklet_upload_template_revision` | `template_public_id` **required**, `har_file_path` **required** | Uploads a HAR as a new revision of the template. |
+| `mocklet_upload_template_revision` | `template_public_id` **required**, HAR **required** | Uploads a HAR as a new revision of the template. |
 | `mocklet_update_template` | `template_public_id` **required**, `name`, `description` | Changes template metadata. |
-| `mocklet_download_template_har` | `template_public_id` **required** | Returns the HAR of the current revision, as stored (redacted unless the revision keeps secrets). |
+| `mocklet_download_template_har` | `template_public_id` **required** | Returns the HAR of the current revision, as stored (redacted unless the revision keeps secrets). On the remote server a HAR over 1 MB comes as a short-lived download link instead of text. |
 | `mocklet_get_template_openapi` | `template_public_id` **required**, `format` (`yaml` default, or `json`) | Generates an OpenAPI 3.0 document from the template. Spec warnings and completeness are added above the document when the server reports them. |
 
-### Results and errors
+## HAR sources
 
-Every tool returns text. On success it is a short line and the API response as a JSON code block.
-On failure the tool result is marked as an error, with one of these messages:
+The four tools that read a HAR (`mocklet_validate_har`, `mocklet_create_mock`,
+`mocklet_create_template`, `mocklet_upload_template_revision`) take exactly one source. Passing
+none or two is an error.
 
-| Message | Cause |
+| Argument | Server | How it works |
+| --- | --- | --- |
+| `har_content` | remote | The HAR as a JSON string in the tool call. Works in every client, including ChatGPT and Claude on the web. |
+| `upload_id` | remote | A file uploaded before the call, through `mocklet_create_upload_url` or `mocklet_upload_har`. |
+| `har_file_path` | local | An absolute path on the machine (or container) where the local server runs. |
+
+An upload link from `mocklet_create_upload_url` accepts one `PUT` of up to 5 MB within 15 minutes
+and only from the account that created it:
+
+```sh
+curl -sS -T ./checkout.har "https://mcp.mocklet.io/uploads/…"
+```
+
+Pass the returned `upload_id` to the next tool. Uploaded files are kept in Mocklet's object storage
+only until they are used, and are deleted within one day either way.
+
+## Limits
+
+| Limit | Remote server | Local server |
+| --- | --- | --- |
+| HAR size, any source | 5 MB | 100 MB (the API limit) |
+| Body of one request to `/mcp` | 8 MB | not applicable |
+| Requests per account | 20 per second (bursts up to 40), then `429` with `Retry-After` | the [API limits](/reference/limits) |
+| Uploads through upload links | 10 per minute per account | not applicable |
+| Time for one tool call | 55 seconds | none of its own |
+
+A HAR in `har_content` is escaped inside JSON, which is why the request body may be larger than the
+HAR it carries. All limits are on the [Limits](/reference/limits#remote-mcp-server) page.
+
+## Results and errors
+
+Every tool returns text. On success it is a short line and the API response as a JSON code block;
+list and get tools also return the same data as structured content. On failure the tool result is
+marked as an error and explains what went wrong and what to do.
+
+| Error | Cause |
 | --- | --- |
-| `API Error <status>: <body>` | The API answered with an error status. The body is the API error JSON. See [Error responses](/reference/api/auth#error-responses). |
-| `Request failed: …` | Network error before a response arrived. |
-| `Failed to prepare request: …` | The HAR file could not be read. |
-| `<argument> must be a string` | A required argument is missing or has the wrong type. |
+| `401` from the remote server | No token, or the token is expired or revoked. The client signs in again. |
+| `403 insufficient_scope` | A write tool called with a read-only grant. |
+| Not allowed (`403`) | Your [workspace role](/concepts/workspaces) does not allow the action, or the mock belongs to someone else. |
+| Not found (`404`) | No mock or template with that ID, or it is not yours. |
+| Too large (`413`) | The HAR is over 5 MB (remote) or 100 MB (local). |
+| Too many requests (`429`) | Over the rate limit. Wait for the time in `Retry-After`. |
+| `Failed to prepare request: …` | Local server: the HAR file could not be read. |
+| `Request failed: …` | The server could not reach the API. |
+
+API errors carry the `code` and `message` of the [error response](/reference/api/auth#error-responses).
 
 ## Prompts
 

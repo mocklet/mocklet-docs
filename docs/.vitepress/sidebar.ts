@@ -64,6 +64,7 @@ export const sidebar: DefaultTheme.Sidebar = [
         items: [
           { text: 'Workspaces and invitations', link: '/guides/teams/workspaces' },
           { text: 'Service users and tokens', link: '/guides/teams/service-tokens' },
+          { text: 'Connected apps', link: '/guides/teams/connected-apps' },
         ],
       },
       {

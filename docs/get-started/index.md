@@ -38,7 +38,7 @@ need a fake that computes answers, Mocklet is not the right tool.
 | A HAR file, or nothing yet | [Quick start: web app](/get-started/web), with an example file | 5 minutes |
 | A web app you can open in a browser | [Quick start: browser extension](/get-started/extension) | 5 minutes |
 | A terminal or a CI pipeline | [Quick start: CLI](/get-started/cli) | 5 minutes |
-| An AI coding assistant | [Quick start: AI assistants (MCP)](/get-started/mcp) | 5 minutes |
+| An AI assistant (Claude, ChatGPT, a coding agent) | [Quick start: AI assistants (MCP)](/get-started/mcp) | 2 minutes |
 
 Not sure? Start with the web app: it needs nothing installed.
 

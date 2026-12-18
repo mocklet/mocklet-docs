@@ -127,8 +127,35 @@ the CLI or the API in your pipeline. See [CI/CD](/integrations/ci) and the
 
 ### Can an AI assistant create mocks for me?
 
-Yes, through the [MCP server](/integrations/mcp), which works with Claude, Cursor and other MCP
-clients. See [Quick start: MCP](/get-started/mcp).
+Yes, through the [MCP server](/integrations/mcp). Add `https://mcp.mocklet.io/mcp` to Claude,
+ChatGPT, Claude Code, Codex, Cursor or another MCP client and sign in with your Mocklet account. See
+[Quick start: MCP](/get-started/mcp).
+
+### Where is a HAR I upload through the MCP server kept?
+
+A HAR the assistant uploads to the remote server is kept in Mocklet's object storage only until a
+tool uses it, and is deleted within one day either way. Once you create a mock or a template from it,
+the HAR is stored with that mock or template like any other upload. See
+[HAR sources](/reference/mcp#har-sources).
+
+### Why is a HAR through the remote MCP server limited to 5 MB?
+
+A HAR for the remote server travels through the assistant's tool calls, which clients cut off after
+about a minute, so the limit keeps every call fast. 5 MB covers most recorded flows. For bigger files use the
+[CLI](/integrations/cli), the [web app](/get-started/web) or the
+[local MCP server](/integrations/mcp#local-server-stdio), which accept up to 100 MB.
+
+### Does the remote MCP server work with self-hosted Mocklet?
+
+Yes, as an optional component that the administrator turns on. It then runs at
+`https://<your-domain>/mcp`. Claude and ChatGPT on the web connect from their own cloud, so they reach
+only an installation that is open to the internet; Claude Code, Codex and Cursor connect from your
+computer and also work inside a closed network. See [Self-hosting](/self-hosting/).
+
+### How do I disconnect an AI assistant?
+
+Revoke it in the web app under **Settings → Connected apps**. See
+[Connected apps](/guides/teams/connected-apps).
 
 ### Can I run Mocklet on my own servers?
 

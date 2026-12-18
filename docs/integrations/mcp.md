@@ -1,22 +1,257 @@
 ---
 title: "MCP server"
-description: "Install the Mocklet MCP server and connect it to Claude Code, Claude Desktop, Cursor, Codex, Antigravity, Cline and Zed, natively or in Docker."
+description: "Connect Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code and other MCP clients to Mocklet: the remote server with sign-in, or the local binary."
 type: integration
-related: [/get-started/mcp, /reference/mcp, /reference/api/auth]
+related: [/get-started/mcp, /reference/mcp, /reference/api/auth, /guides/teams/connected-apps]
 ---
 
 # MCP server
 
 The Mocklet MCP server lets an AI assistant create and inspect mocks for you. It speaks the
-[Model Context Protocol](https://modelcontextprotocol.io/) over standard input and output: your client
-starts it as a local process and calls its tools. For a guided first run see the
-[MCP quick start](/get-started/mcp); for the tools and prompts see the [MCP reference](/reference/mcp).
+[Model Context Protocol](https://modelcontextprotocol.io/) and calls the
+[Management API](/concepts/glossary#management-api) on your behalf. For a guided first run see the
+[MCP quick start](/get-started/mcp); for the tools see the [MCP reference](/reference/mcp).
 
-Every setup below needs two things:
+You can use it in two ways:
+
+- **Remote server (recommended).** Add the URL `https://mcp.mocklet.io/mcp` to your client and sign
+  in with your Mocklet account. Nothing to install, and it works in Claude and ChatGPT on the web.
+- **Local server.** Your client starts the `mocklet-mcp` binary on your machine and it signs in
+  with a [service token](/guides/teams/service-tokens). It reads HAR files straight from your disk.
+
+[Remote or local?](#remote-or-local) compares them.
+
+## Remote server (recommended)
+
+Server URL:
+
+```text
+https://mcp.mocklet.io/mcp
+```
+
+The first time a client connects, it opens a Mocklet sign-in page in your browser. Sign in as usual
+(password or Google), check the client name and the address it returns to, and click **Allow**. The
+client then works with your account: your personal mocks and templates and the
+[workspaces](/concepts/workspaces) you belong to, with your role in each. The client stays signed in
+until you revoke it under **Settings → Connected apps**. See [Connected apps](/guides/teams/connected-apps).
+
+Clients without a browser, such as a CI job, send a [service token](#service-token-for-ci-and-headless-agents)
+instead.
+
+### Claude
+
+On claude.ai and in Claude Desktop:
+
+1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), click **+ Add**,
+   then **Add custom connector**.
+2. Enter `https://mcp.mocklet.io/mcp` as the URL and click **Continue**.
+3. Keep the name `Mocklet`, set **Sign-in method** to **OAuth** and click **Add**.
+4. Click **Connect** on the connector, sign in to Mocklet and click **Allow**.
+
+On Team and Enterprise plans an owner adds the connector under **Organization settings →
+Connectors**, and each member clicks **Connect** to sign in with their own Mocklet account.
+
+The connector is available in Claude on the web, Desktop and mobile. To give Claude a HAR file, paste
+its contents into the chat; see [HAR files](#har-files-with-the-remote-server).
+
+### ChatGPT
+
+In ChatGPT on the web:
+
+1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins), click **+** and choose
+   **Add custom MCP server**.
+2. Name it `Mocklet` and enter `https://mcp.mocklet.io/mcp` as the **Server URL**.
+3. Choose **OAuth** as the authentication, select **I understand and want to continue**, then
+   **Create as a plugin**.
+4. Install the plugin. ChatGPT opens the Mocklet sign-in page: sign in and click **Allow**.
+
+Workspace admins in ChatGPT Business and Enterprise can restrict custom MCP servers; ask yours if the
+option is missing.
+
+### Claude Code
+
+```sh
+claude mcp add --transport http mocklet https://mcp.mocklet.io/mcp
+```
+
+Then run `/mcp` in Claude Code, choose `mocklet` and sign in in the browser window it opens. Add
+`--scope user` to the first command to use the server in every project, not only the current one.
+
+### Codex
+
+```sh
+codex mcp add mocklet --url https://mcp.mocklet.io/mcp
+codex mcp login mocklet
+```
+
+`codex mcp login` opens the sign-in page. On a machine without a browser, add `--no-browser`, open
+the printed URL elsewhere and paste the address you are redirected to back into the terminal. The
+same server in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.mocklet]
+url = "https://mcp.mocklet.io/mcp"
+```
+
+### Cursor
+
+Add the server to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project):
+
+```json
+{
+  "mcpServers": {
+    "mocklet": {
+      "url": "https://mcp.mocklet.io/mcp"
+    }
+  }
+}
+```
+
+Cursor opens the sign-in page when it first connects to the server.
+
+### VS Code
+
+Run **MCP: Add Server** from the Command Palette, choose **HTTP**, enter
+`https://mcp.mocklet.io/mcp` and the ID `mocklet`. Or add it to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "mocklet": {
+      "type": "http",
+      "url": "https://mcp.mocklet.io/mcp"
+    }
+  }
+}
+```
+
+VS Code asks you to sign in the first time an agent uses the server.
+
+### Windsurf and Cline
+
+Both take the URL in their MCP configuration file:
+
+::: code-group
+
+```json [Windsurf (mcp_config.json)]
+{
+  "mcpServers": {
+    "mocklet": {
+      "serverUrl": "https://mcp.mocklet.io/mcp"
+    }
+  }
+}
+```
+
+```json [Cline (cline_mcp_settings.json)]
+{
+  "mcpServers": {
+    "mocklet": {
+      "type": "streamableHttp",
+      "url": "https://mcp.mocklet.io/mcp"
+    }
+  }
+}
+```
+
+:::
+
+If your version of the client cannot sign in with OAuth, send a service token as shown below.
+
+### Service token for CI and headless agents
+
+An agent that runs without a person, such as a CI job, cannot open a sign-in page. Give it a
+[service token](/guides/teams/service-tokens) (it starts with `mst_`) in the `Authorization` header
+instead. The remote server accepts it in place of a sign-in, with the same rights as in the
+[API](/reference/api/auth#service-tokens).
+
+::: code-group
+
+```sh [Claude Code]
+claude mcp add --transport http mocklet https://mcp.mocklet.io/mcp \
+  --header "Authorization: Bearer $MOCKLET_SERVICE_TOKEN"
+```
+
+```toml [Codex (config.toml)]
+[mcp_servers.mocklet]
+url = "https://mcp.mocklet.io/mcp"
+bearer_token_env_var = "MOCKLET_SERVICE_TOKEN"
+```
+
+```json [Cursor]
+{
+  "mcpServers": {
+    "mocklet": {
+      "url": "https://mcp.mocklet.io/mcp",
+      "headers": { "Authorization": "Bearer ${env:MOCKLET_SERVICE_TOKEN}" }
+    }
+  }
+}
+```
+
+```json [VS Code]
+{
+  "inputs": [
+    { "type": "promptString", "id": "mocklet-token", "description": "Mocklet service token", "password": true }
+  ],
+  "servers": {
+    "mocklet": {
+      "type": "http",
+      "url": "https://mcp.mocklet.io/mcp",
+      "headers": { "Authorization": "Bearer ${input:mocklet-token}" }
+    }
+  }
+}
+```
+
+:::
+
+The Claude Code command writes the token into its configuration in plain text; prefer the forms
+that read it from an environment variable or a prompt. Codex reads the variable named in
+`bearer_token_env_var` when it starts. In Claude on the web a custom connector can also send the
+token: choose **API key** as the **Sign-in method**. Use a short [TTL](/concepts/glossary#ttl) and a
+service user of its own for each agent, so you can revoke one without touching the others.
+
+The token goes only in the header. A token in the URL query string is refused with `400`.
+
+### HAR files with the remote server
+
+The remote server cannot read files from your disk. Tools that take a HAR accept it in one of these
+ways (details in the [MCP reference](/reference/mcp#har-sources)):
+
+- **In the message.** The assistant passes the HAR text as `har_content`. Fine for small files and
+  the only way in ChatGPT and Claude on the web.
+- **Upload link.** Agents with a shell (Claude Code, Codex, Cursor) call
+  `mocklet_create_upload_url`, run the `curl` command it returns to upload the file, and pass the
+  returned `upload_id` to the next tool. The link works once, for 15 minutes.
+
+A HAR sent to the remote server can be at most 5 MB. For bigger files use the
+[CLI](/integrations/cli), the [web app](/get-started/web) or the local server, which accept up to
+100 MB. Uploaded files are deleted within a day.
+
+### Check the connection
+
+Ask the assistant: "Who am I in Mocklet?" It should call `mocklet_whoami` and answer with your email.
+Then try "List my Mocklet workspaces."
+
+| Symptom | Cause |
+| --- | --- |
+| The client says it cannot connect or sign in | Check the URL: it is `https://mcp.mocklet.io/mcp`, with `/mcp` at the end. A proxy or firewall in your network may block it. |
+| The sign-in page says the request expired | You took more than 10 minutes. Start the connection again from the client. |
+| Write tools fail with `insufficient_scope` | You granted read-only access. Revoke the app under **Settings → Connected apps** and connect again. |
+| Tools fail after you revoked the app | Expected. Connect again to sign in. |
+| `401` with a service token | The token is mistyped, expired or revoked. Create a new one. |
+| `413` or a message about 5 MB | The HAR is larger than 5 MB. Trim it or use the CLI. |
+| `429` | More than 20 requests per second. The client retries after the time in `Retry-After`. |
+
+## Local server (stdio)
+
+The local server runs on your machine. Your client starts it as a process and talks to it over
+standard input and output. It needs two things:
 
 - a [service token](/reference/api/auth#service-tokens), created in the web app under
   **Settings → Automation** or with `mocklet auth service-token issue`;
-- the server itself: a native binary, or the Docker image `keystr0ke/mocklet-mcp`.
+- the server itself: a native binary, or the Docker image `mocklet/mcp`.
 
 The server reads two environment variables:
 
@@ -28,17 +263,9 @@ The server reads two environment variables:
 Tools read [HAR](/concepts/glossary#har) files from the machine where the server runs, so ask the assistant for absolute paths
 there.
 
-With MCP server 1.5.0, you can ask your assistant to keep mock `abc123` active for 30 days
-from now. It calls `mocklet_extend_mock` with `mock_id` set to `abc123` and `ttl_seconds` set
-to `2592000`. This replaces the [remaining lifetime](/guides/testing/mock-lifetime).
+### Install the binary
 
-To choose what happens after the last recorded response, ask for `sequence_mode` set to
-`cycle` or `stick_last` when calling `mocklet_create_mock` or `mocklet_spawn_mock`.
-See [Response sequences](/concepts/sequences).
-
-## Install the binary
-
-### Install script (Linux and macOS)
+#### Install script (Linux and macOS)
 
 The script downloads the latest release for your system and registers it with Claude Code, Codex or
 Antigravity:
@@ -57,7 +284,7 @@ curl -fsSL https://gitlab.com/keystr0ke/mocklet-mcp/-/raw/main/scripts/install.s
 The binary goes to `~/.local/share/mocklet-mcp`; set `MOCKLET_MCP_INSTALL_DIR` to change it. If the
 client's command is not on `PATH`, the script prints the configuration to add by hand.
 
-### Manual download
+#### Manual download
 
 Download the binary for your system from the
 [releases page](https://gitlab.com/keystr0ke/mocklet-mcp/-/releases): `mocklet-mcp-linux-amd64`,
@@ -65,16 +292,16 @@ Download the binary for your system from the
 `mocklet-mcp-windows-amd64.exe`. On Linux and macOS make it executable with `chmod +x`. Note its
 absolute path: the client configurations below use it as `/absolute/path/to/mocklet-mcp`.
 
-To build from source you need Go 1.22 or newer:
+To build from source you need Go 1.26 or newer:
 
 ```sh
 git clone https://gitlab.com/keystr0ke/mocklet-mcp.git
 cd mocklet-mcp && go build -o mocklet-mcp .
 ```
 
-### Docker
+#### Docker
 
-The image `keystr0ke/mocklet-mcp` runs on linux/amd64 and linux/arm64. Use `docker` as the command
+The image `mocklet/mcp` (also `ghcr.io/mocklet/mcp`) runs on linux/amd64 and linux/arm64. Use `docker` as the command
 in any client that takes a command and arguments:
 
 ```json
@@ -82,7 +309,7 @@ in any client that takes a command and arguments:
   "mcpServers": {
     "mocklet": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "MOCKLET_SERVICE_TOKEN", "keystr0ke/mocklet-mcp"],
+      "args": ["run", "-i", "--rm", "-e", "MOCKLET_SERVICE_TOKEN", "mocklet/mcp"],
       "env": { "MOCKLET_SERVICE_TOKEN": "mst_..." }
     }
   }
@@ -93,12 +320,12 @@ in any client that takes a command and arguments:
 files: add a volume such as `"-v", "/home/me/har:/har:ro"` to `args` and give the assistant paths
 under `/har`.
 
-### MCP Registry
+#### MCP Registry
 
 The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
 `io.mocklet/mcp`. Clients that install from the registry can add it by that name.
 
-## Connect your client
+### Connect your client
 
 Restart or reload the client after changing its configuration. Clients configured with a file keep
 it here:
@@ -186,7 +413,7 @@ Configuration files hold the token in plain text. Keep them out of shared folder
 and prefer the `$MOCKLET_SERVICE_TOKEN` form of the commands, which keeps the token out of the files
 you edit by hand.
 
-## Check the connection
+### Check the connection
 
 Ask the assistant: "List my Mocklet workspaces." It should call `mocklet_list_workspaces` and answer
 with your workspaces, or say you have none besides your personal scope.
@@ -200,3 +427,18 @@ with your workspaces, or say you have none besides your personal scope.
 
 The server writes its own messages, such as `Warning: MOCKLET_SERVICE_TOKEN is not set`, to
 standard error; most clients show it in their MCP logs.
+
+## Remote or local?
+
+| | Remote server | Local server |
+| --- | --- | --- |
+| Install | Nothing | Binary or Docker image |
+| Sign-in | Your Mocklet account (OAuth), or a service token | A service token |
+| Claude and ChatGPT on the web | Yes | No |
+| HAR files | In the message or by upload link, up to 5 MB | Any path on your disk, up to 100 MB |
+| Works offline or inside a closed network | No | Needs only the Mocklet API |
+| Updates | Always the latest version | Update the binary yourself |
+
+Both offer the same tools on the same account, so mocks created through one are visible through the
+other. A [self-hosted](/self-hosting/) Mocklet can run its own remote server at
+`https://<your-domain>/mcp`; it is an optional component that the administrator turns on.
