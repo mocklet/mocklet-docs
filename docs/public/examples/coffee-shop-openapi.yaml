@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Coffee shop API
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /products:
+    get:
+      summary: List products
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: One page of products
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, price, in_stock]
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        price:
+                          type: number
+                        in_stock:
+                          type: boolean
+                  next_page:
+                    type: integer
+                    nullable: true
