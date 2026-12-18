@@ -19,8 +19,8 @@ each branch.
   current revision is the latest one.
 - **[Matching rules](/concepts/matching#ignore-rules)** stored with each revision. A new revision
   starts without rules unless you upload rules with it.
-- **Defaults for spawned mocks:** lifetime (3,600 seconds unless you set another), HTTPS (off unless
-  you turn it on) and latency emulation (off).
+- **Defaults for spawned mocks:** lifetime (3,600 seconds unless you set another), HTTPS (on) and latency emulation
+  (on). The API, the CLI and the web app use the same defaults.
 - **Public docs switch.** With `docs_public` on, the generated OpenAPI file, Postman collection and
   docs page can be read without signing in.
 - **Replay settings** used by the [browser extension](/guides/extension/replay).

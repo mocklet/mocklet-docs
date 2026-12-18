@@ -28,8 +28,26 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Mocklet Cloud
+
+- **December 18**: HTTPS is on by default. A mock or template created through the API, the CLI or the
+  MCP server without `ssl_enabled` gets an `https://` URL; opt out with `ssl_enabled=false`. Template
+  creation through the API also turns latency emulation on by default, as the web app does.
+- **December 18**: a recorded `GET` or `HEAD /health` is replayed on the mock host. The built-in
+  `{"status":"ok"}` answer is only the fallback. See [Runtime behaviour](/reference/runtime#reserved-path).
+- **December 18**: unmatched requests no longer store the client's IP address or CDN headers, and the
+  ones already stored were removed. See [Security](/help/security).
+- **December 18**: [contract patches](/guides/web/contract-patches) work from text (**Propose patch from
+  text**), and a patch from traffic maps `/products/1` to `/products/{id}` and merges into the existing
+  operation instead of replacing it.
+- **December 18**: [mocklet.io/.well-known/security.txt](https://mocklet.io/.well-known/security.txt)
+  is published.
+
 ### CLI
 
+- **0.7.1** (December 18): HTTPS is on by default for `mock create`, `template create`, `template spawn`
+  and bundle import. Pass `--ssl-enabled=false` or `--default-ssl=false` to opt out. Local `mock serve`
+  stays on HTTP.
 - **0.7.0** (December 18): `mocklet mock extend` resets an active mock's [lifetime](/guides/testing/mock-lifetime).
   `mock create` and `template spawn` accept `--sequence-mode`. Local `mock serve` honors `X-Mocklet-Session`.
 - **0.6.0** (December 16): `mocklet export` and `mocklet import` copy templates and their workspaces
