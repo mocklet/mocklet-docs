@@ -12,7 +12,7 @@ After you upload a HAR, the web app shows **Choose endpoints to mock**. What you
 mock serves, or what a template stores. This page also decides which parts of a request have to match
 the recording. Get it right and you avoid most misses later.
 
-![Choose endpoints to mock, with the Match tab of GET /products open](/screenshots/web/endpoint-match.png)
+![Choose endpoints to mock, with the Match tab of GET /products open](/screenshots/web/endpoint-match.webp)
 
 ## Read the list
 

@@ -20,7 +20,7 @@ covers the owner's tasks. What each role can do is in [Workspaces and roles](/co
    and pick their role: **editor** (the default), **viewer** or **owner**.
 4. Click **Create workspace**. You become its owner.
 
-![The New workspace dialog](/screenshots/teams/new-workspace.png)
+![The New workspace dialog](/screenshots/teams/new-workspace.webp)
 
 To work in the workspace, pick it in the switcher at the top of the app, which shows **Personal**
 until you change it.
@@ -40,7 +40,7 @@ mocklet workspace list
 Select the workspace in the switcher, open **Settings**, and use **Invite Member**: enter the
 **Email**, pick a **Role** and click **Send Invitation**.
 
-![The Invite Member form with the viewer role selected](/screenshots/teams/invite-member.png)
+![The Invite Member form with the viewer role selected](/screenshots/teams/invite-member.webp)
 
 - The person gets an email with a join link. They do not need a Mocklet account yet: they can sign
   up with that address, with any sign-in method, and then accept.
