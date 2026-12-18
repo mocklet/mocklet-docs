@@ -1,16 +1,102 @@
 ---
 title: "Templates and revisions"
-description: "Templates keep recorded traffic; revisions keep its history. Mocks are spawned from templates."
+description: "Templates keep a HAR for reuse; revisions track how it changes; mocks are spawned from them."
 type: concept
-prerequisites: [/concepts/how-it-works]
-related: [/guides/web/templates, /guides/extension/save-template]
-draft: true
+prerequisites: [/concepts/mocks]
+related: [/guides/web/templates, /guides/extension/save-template, /guides/web/export]
 ---
 
 # Templates and revisions
 
-Templates keep recorded traffic; revisions keep its history. Mocks are spawned from templates.
+A template is a [HAR](/concepts/glossary#har) that Mocklet keeps for you. A [mock](/concepts/mocks) expires, a template does not.
+Use a template when you need the same fake API again: for each test run, for each teammate, or for
+each branch.
 
-::: warning Draft
-This page is being written.
+## What a template holds
+
+- **A name and a description.**
+- **Revisions.** Each upload of a HAR creates a new revision with the next version number. The
+  current revision is the latest one.
+- **[Matching rules](/concepts/matching#ignore-rules)** stored with each revision. A new revision
+  starts without rules unless you upload rules with it.
+- **Defaults for spawned mocks:** lifetime (3,600 seconds unless you set another), HTTPS (off unless
+  you turn it on) and latency emulation (off).
+- **Public docs switch.** With `docs_public` on, the generated OpenAPI file, Postman collection and
+  docs page can be read without signing in.
+- **Replay settings** used by the [browser extension](/guides/extension/replay).
+
+A template belongs to you or to a [workspace](/concepts/workspaces).
+
+## Creating a template
+
+Save a recording as a template in the [web app](/guides/web/templates), from the
+[browser extension](/guides/extension/save-template), or with the CLI. The command prints the template ID
+that the other commands take:
+
+```sh
+mocklet template create checkout.har --name checkout
+```
+
+## Spawning a mock
+
+Spawning creates a new mock from the current revision. You can override the lifetime, HTTPS, latency
+emulation and the [sequence mode](/concepts/sequences) for that mock. The template does not change.
+
+`$MOCKLET_TOKEN` in the examples is your API token: see [Service users and tokens](/guides/teams/service-tokens).
+
+::: code-group
+
+```sh [CLI]
+mocklet template spawn 01hxyztemplateid
+```
+
+```sh [curl]
+curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/mocks" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ttl_seconds": 7200}'
+```
+
 :::
+
+In a workspace every member can spawn mocks from the workspace's templates, viewers included.
+
+There are two spawn modes:
+
+- `standard` (the default) creates one mock.
+- `browser_replay` creates one mock per recorded host, for the extension to
+  [replay on a live site](/guides/extension/replay). It can use an older revision instead of the
+  current one.
+
+## Revisions
+
+Upload a new HAR to a template when the real API changes. Mocks you already spawned keep the revision
+they were built from; new mocks use the new revision.
+
+```sh
+mocklet template revisions upload 01hxyztemplateid checkout-v2.har
+mocklet template revisions list 01hxyztemplateid
+```
+
+`upload` makes the new file the whole HAR of the next revision. To grow the template instead, `accumulate` downloads the current HAR,
+merges a new recording into it and uploads the result as the next revision:
+
+```sh
+mocklet template revisions accumulate 01hxyztemplateid new-session.har
+```
+
+## Exports
+
+A template can be downloaded as:
+
+- the HAR of the current revision;
+- an OpenAPI document inferred from the traffic, in YAML or JSON, for the current or any revision;
+- a Postman collection of the current revision.
+
+Generated OpenAPI and Postman exports always have secrets replaced, even when the revision kept them.
+See [Export to HAR, Postman, OpenAPI](/guides/web/export).
+
+## Secrets in templates
+
+Whether secrets were replaced is decided when a revision is stored and is shown as `secrets_redacted`.
+Mocks spawned from a revision inherit it. See [Secret redaction](/concepts/redaction).
