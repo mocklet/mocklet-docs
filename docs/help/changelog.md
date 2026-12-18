@@ -70,5 +70,6 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 ### Self-hosting
 
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
-  [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The first public release of
-  the server image is being prepared. See [Overview and license](/self-hosting/).
+  [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.0.1. See
+  [Overview and license](/self-hosting/).
