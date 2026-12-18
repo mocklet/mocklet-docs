@@ -43,7 +43,7 @@ removes the mock anyway if the delete step never runs, so keep it a little longe
 
 ```yaml [GitLab CI]
 variables:
-  MOCKLET_VERSION: "0.7.1"
+  MOCKLET_VERSION: "0.7.2"
 
 e2e:
   image: node:22
@@ -64,7 +64,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     env:
-      MOCKLET_VERSION: "0.7.1"
+      MOCKLET_VERSION: "0.7.2"
       MOCKLET_TOKEN: ${{ secrets.MOCKLET_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -124,7 +124,7 @@ Fetch the live response first, then check it against a HAR in the repository or 
 
 ```yaml [GitLab CI]
 variables:
-  MOCKLET_VERSION: "0.7.1"
+  MOCKLET_VERSION: "0.7.2"
 
 drift:
   image: alpine:3.23
