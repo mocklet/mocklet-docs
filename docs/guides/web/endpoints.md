@@ -1,16 +1,104 @@
 ---
 title: "Choose endpoints and hosts"
-description: "Pick which recorded endpoints and hosts a mock serves."
+description: "Pick which recorded requests a mock serves, leave out hosts and noise, ignore volatile fields and test a request before you create the mock."
 type: guide
 prerequisites: [/guides/web/create-mock]
-related: [/concepts/cross-domain, /concepts/matching]
-draft: true
+related: [/concepts/matching, /concepts/cross-domain, /guides/web/stats]
 ---
 
 # Choose endpoints and hosts
 
-Pick which recorded endpoints and hosts a mock serves.
+After you upload a HAR, the web app shows **Choose endpoints to mock**. What you select here is what the
+mock serves, or what a template stores. This page also decides which parts of a request have to match
+the recording. Get it right and you avoid most misses later.
 
-::: warning Draft
-This page is being written.
+![Choose endpoints to mock, with the Match tab of GET /products open](/screenshots/web/endpoint-match.png)
+
+## Read the list
+
+Each row is one recorded request, or a group of requests with the same method and path:
+
+- `GET /products · 1 entry · 1 endpoint · 1 variant` is one recorded request.
+- `GET /orders/ord_1001 · 3 entries · 1 endpoint · 3 variants` is one request recorded three times
+  with different answers. The mock returns them in turn: a [sequence](/concepts/sequences). Choose
+  **Expand** to see the entries.
+
+**Valid** means the entry can be served. Problems found in the file are listed under
+**Validation details**.
+
+## Select what the mock serves
+
+- Clear the box of a row to leave it out. **Create Mock (N)** and **Save as Template (N)** count what
+  is still selected.
+- Type in **Find by URL substring...** to show only matching rows, for example `/api/`.
+- **Advanced filters (Resource Types)** hides whole kinds of requests: XHR, Doc, CSS, JS, Img, Font,
+  Media, WS Upgrade and Other. All are on by default. When you mock an API, turn off everything but
+  XHR to drop pages, scripts and images the browser recorded along the way.
+- When the HAR has requests to more than one host, a bar above the list offers
+  **Leave out all N requests to `<host>`** and **Include all N requests to `<host>`**. Use it to drop
+  analytics, fonts and other third parties in one click.
+
+Several hosts that belong to your app, such as `api.example.com` and `auth.example.com`, can each get
+their own mock. Turn on **Cross-Domain Mode** when you create the mock; see
+[Cross-domain mocks](/concepts/cross-domain).
+
+## Look at one entry
+
+Choose a row to open its details on the right: the full URL with **Copy URL**, the recorded status, and
+the **In mock** switch, which leaves just this entry out. The details have two tabs:
+
+- **Inspect** shows the recorded request and response.
+- **Match** shows what a live request needs in order to get this response.
+
+## Make the mock ignore volatile fields
+
+**Match** starts with a summary such as:
+
+> A request matches this entry when it has `GET` `/products` `?page=1` `Authorization: absent`
+> · 4 compared · 0 ignored
+
+Below it, each field of the [request key](/concepts/matching#the-request-key) is listed with its
+recorded value and a **Compare** / **Ignore** switch. Method and path are always compared.
+
+Choose **Ignore** for a field that changes on every call: a timestamp, a nonce, a cache-busting
+parameter. The summary changes at once, for example to `3 compared · 1 ignored`, and the mock no longer
+looks at that field. With `page` ignored on `GET /products`, both `/products?page=2` and `/products`
+get the recorded first page.
+
+The app helps you find these fields:
+
+- Fields whose value is a timestamp or a UUID that changes between recorded requests are marked, with
+  an **Ignore suggestion**.
+- For an entry with several recordings, you choose whether the rule applies to **This entry**, the
+  **Whole group**, or **All entries with this field**.
+
+Ignore rules are saved with the mock or the template. The rules themselves are explained in
+[Request matching](/concepts/matching#ignore-rules).
+
+::: tip When two entries look the same
+If two entries become identical after you ignore a field, they turn into a sequence and are answered in
+turn. The match pane shows this as **Same key as #2 → rotation**, naming the other entries.
 :::
+
+## Test a request before you create the mock
+
+**Test a request** checks a request against the selected entries without creating anything. Paste a
+`curl` command, for example one copied from your browser's DevTools with **Copy as cURL**, or a HAR
+entry in JSON. The result is one of:
+
+| Result | Meaning |
+| --- | --- |
+| **Matches #N** | Entry N would answer |
+| **Won’t match #N — 2 differences** | The closest entry, and the fields that differ |
+| **Path missing from mock** | No selected entry has this path |
+| **Method missing for this path** | The path is there, with another method |
+
+From the result you can **Ignore field in entry** for a differing field, **Exclude entry**, or
+**Add as a new entry**, which adds the request with an empty `200` response for you to fill in later.
+
+## Next
+
+Choose **Create Mock (N)** to create the mock; the options are in
+[Create a mock from a HAR](/guides/web/create-mock#_4-create-the-mock). Choose
+**Save as Template (N)** to keep the selection and its rules for reuse; see
+[Manage templates](/guides/web/templates).
