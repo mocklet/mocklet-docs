@@ -184,6 +184,7 @@ Each approved client is a *grant*, listed in the web app under **Settings → Co
 sign-in (tokens of AI clients are refused with `403 oauth_token_not_allowed`):
 
 ```bash
+# $JWT is a user JWT from /api/v1/auth/login, see above.
 curl -s https://api.mocklet.io/api/v1/auth/oauth/grants -H "Authorization: Bearer $JWT"
 curl -s -X DELETE https://api.mocklet.io/api/v1/auth/oauth/grants/42 -H "Authorization: Bearer $JWT"
 ```

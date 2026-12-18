@@ -135,13 +135,13 @@ ChatGPT, Claude Code, Codex, Cursor or another MCP client and sign in with your 
 
 A HAR the assistant uploads to the remote server is kept in Mocklet's object storage only until a
 tool uses it, and is deleted within one day either way. Once you create a mock or a template from it,
-the HAR is stored with that mock or template like any other upload. See
+its data is kept with that mock or template, as with an upload from the web app or the CLI. See
 [HAR sources](/reference/mcp#har-sources).
 
 ### Why is a HAR through the remote MCP server limited to 5 MB?
 
-A HAR for the remote server travels through the assistant's tool calls, which clients cut off after
-about a minute, so the limit keeps every call fast. 5 MB covers most recorded flows. For bigger files use the
+A HAR for the remote server travels through the assistant's tool calls, and a tool call must finish
+within 55 seconds, so the limit keeps every call fast. 5 MB covers most recorded flows. For bigger files use the
 [CLI](/integrations/cli), the [web app](/get-started/web) or the
 [local MCP server](/integrations/mcp#local-server-stdio), which accept up to 100 MB.
 

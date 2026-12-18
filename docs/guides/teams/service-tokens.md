@@ -108,7 +108,7 @@ does not need a service token: connect it to the remote MCP server with OAuth an
 you:
 
 - create a separate service user for agents, for example `ai-agents`, so their tokens are easy to
-  find and revoke together;
+  find in the list;
 - give each agent or machine its own token with a short TTL, for example 7 days (`604800`) for a
   one-off task and 30 days for a scheduled job;
 - send it in the `Authorization` header from an environment variable or a secret store, never in

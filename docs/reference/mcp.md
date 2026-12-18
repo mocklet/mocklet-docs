@@ -72,32 +72,33 @@ it is omitted.
 
 ### Overview
 
-Every tool has a title and is annotated for the client: **read-only** tools change nothing;
-**changes data** tools create, change or delete something and are marked `destructiveHint: true`.
-No tool reaches outside Mocklet (`openWorldHint: false`). Clients use these hints to decide when to
-ask you before a call.
+Every tool has a title and is annotated for the client: **read-only** tools change nothing
+(`readOnlyHint: true`); **changes data** tools create, change or delete something
+(`destructiveHint: true`). **Idempotent** tools give the same result when repeated
+(`idempotentHint: true`). No tool reaches outside Mocklet (`openWorldHint: false`). Clients use
+these hints to decide when to ask you before a call. The list comes in a fixed order.
 
-| Tool | Kind | Scope | Server |
-| --- | --- | --- | --- |
-| `mocklet_whoami` | read-only | `mocklet:read` | both |
-| `mocklet_list_workspaces` | read-only | `mocklet:read` | both |
-| `mocklet_validate_har` | read-only | `mocklet:read` | both |
-| `mocklet_list_mocks` | read-only | `mocklet:read` | both |
-| `mocklet_get_mock` | read-only | `mocklet:read` | both |
-| `mocklet_get_mock_stats` | read-only | `mocklet:read` | both |
-| `mocklet_list_templates` | read-only | `mocklet:read` | both |
-| `mocklet_get_template_openapi` | read-only | `mocklet:read` | both |
-| `mocklet_download_template_har` | read-only | `mocklet:read` | both |
-| `mocklet_create_upload_url` | changes data | `mocklet:write` | remote |
-| `mocklet_upload_har` | changes data | `mocklet:write` | remote, Claude directory connector only |
-| `mocklet_create_mock` | changes data | `mocklet:write` | both |
-| `mocklet_spawn_mock` | changes data | `mocklet:write` | both |
-| `mocklet_extend_mock` | changes data | `mocklet:write` | both |
-| `mocklet_restart_mock` | changes data | `mocklet:write` | both |
-| `mocklet_delete_mock` | changes data | `mocklet:write` | both |
-| `mocklet_create_template` | changes data | `mocklet:write` | both |
-| `mocklet_update_template` | changes data | `mocklet:write` | both |
-| `mocklet_upload_template_revision` | changes data | `mocklet:write` | both |
+| Tool | Title | Kind | Idempotent | Scope | Server |
+| --- | --- | --- | --- | --- | --- |
+| `mocklet_whoami` | Show current identity | read-only | yes | `mocklet:read` | both |
+| `mocklet_list_workspaces` | List workspaces | read-only | yes | `mocklet:read` | both |
+| `mocklet_validate_har` | Validate HAR | read-only | yes | `mocklet:read` | both |
+| `mocklet_list_mocks` | List mocks | read-only | yes | `mocklet:read` | both |
+| `mocklet_get_mock` | Get mock | read-only | yes | `mocklet:read` | both |
+| `mocklet_get_mock_stats` | Get mock statistics | read-only | yes | `mocklet:read` | both |
+| `mocklet_list_templates` | List templates | read-only | yes | `mocklet:read` | both |
+| `mocklet_get_template_openapi` | Get template OpenAPI | read-only | yes | `mocklet:read` | both |
+| `mocklet_download_template_har` | Download template HAR | read-only | yes | `mocklet:read` | both |
+| `mocklet_create_upload_url` | | changes data | no | `mocklet:write` | remote |
+| `mocklet_upload_har` | | changes data | no | `mocklet:write` | remote, Claude directory connector only |
+| `mocklet_create_mock` | Create mock from HAR | changes data | no | `mocklet:write` | both |
+| `mocklet_spawn_mock` | Spawn mock from template | changes data | no | `mocklet:write` | both |
+| `mocklet_extend_mock` | Change mock lifetime | changes data | no | `mocklet:write` | both |
+| `mocklet_restart_mock` | Restart mock | changes data | yes | `mocklet:write` | both |
+| `mocklet_delete_mock` | Delete mock | changes data | yes | `mocklet:write` | both |
+| `mocklet_create_template` | Create template from HAR | changes data | no | `mocklet:write` | both |
+| `mocklet_update_template` | Update template details | changes data | yes | `mocklet:write` | both |
+| `mocklet_upload_template_revision` | Upload template revision | changes data | no | `mocklet:write` | both |
 
 `mocklet_validate_har` sends data but stores nothing, so it counts as read-only.
 
@@ -105,7 +106,7 @@ ask you before a call.
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_whoami` | none | Returns the signed-in account: user ID and email. Through OAuth it also shows the client and the granted scopes. |
+| `mocklet_whoami` | none | Shows which credentials the server uses (`auth`: `oauth` or `service_token`), the user ID, for OAuth the client and granted scopes, whether you can write (`can_write`), and the workspaces you can access. |
 | `mocklet_list_workspaces` | none | Lists the shared [workspaces](/concepts/workspaces) you belong to and your role in each (`owner`, `editor`, `viewer`). |
 
 ### HAR files
@@ -121,8 +122,8 @@ ask you before a call.
 | Tool | Arguments | What it does |
 | --- | --- | --- |
 | `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id` and `base_url`. |
-| `mocklet_list_mocks` | `search_query`, `limit` (default `20`, at most `100`), `workspace_id` | Lists active mocks. |
-| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: URL, status, expiry and settings. |
+| `mocklet_list_mocks` | `limit` (default `20`, at most `100`), `cursor`, `workspace_id` | Lists active mocks, newest first. Pass `next_cursor` from the result as `cursor` to get the next page. |
+| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: base URL, expiry, settings and request counters. |
 | `mocklet_get_mock_stats` | `mock_id` **required** | Returns per-endpoint hits and misses, the top unmatched reasons and recent requests of a mock. See [Stats](/reference/runtime#stats). |
 | `mocklet_extend_mock` | `mock_id` **required**, `ttl_seconds` **required** | Replaces the [remaining lifetime](/guides/testing/mock-lifetime) with 1 to 31,536,000 seconds from now. Returns the new `expires_at`. |
 | `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. |
@@ -144,7 +145,7 @@ TTL: one hour, shorter than the one day the web app and the CLI use.
 | Tool | Arguments | What it does |
 | --- | --- | --- |
 | `mocklet_create_template` | `name` **required**, HAR **required**, `description`, `default_ttl_seconds`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). |
-| `mocklet_list_templates` | `search_query`, `limit` (default `20`, at most `100`), `workspace_id` | Lists templates you can spawn. |
+| `mocklet_list_templates` | `limit` (default `20`, at most `100`), `workspace_id` | Lists templates you can spawn. |
 | `mocklet_spawn_mock` | `template_public_id` **required**, `sequence_mode` | Creates a mock from the current revision of a template. |
 | `mocklet_upload_template_revision` | `template_public_id` **required**, HAR **required** | Uploads a HAR as a new revision of the template. |
 | `mocklet_update_template` | `template_public_id` **required**, `name`, `description` | Changes template metadata. |
@@ -163,11 +164,11 @@ none or two is an error.
 | `upload_id` | remote | A file uploaded before the call, through `mocklet_create_upload_url` or `mocklet_upload_har`. |
 | `har_file_path` | local | An absolute path on the machine (or container) where the local server runs. |
 
-An upload link from `mocklet_create_upload_url` accepts one `PUT` of up to 5 MB within 15 minutes
-and only from the account that created it:
+To upload a file, the agent first calls `mocklet_create_upload_url`. The link it returns accepts one
+`PUT` of up to 5 MB within 15 minutes. The result includes the command to run, for example:
 
 ```sh
-curl -sS -T ./checkout.har "https://mcp.mocklet.io/uploads/…"
+curl -sS -T ./checkout.har "<upload_url from the result>"
 ```
 
 Pass the returned `upload_id` to the next tool. Uploaded files are kept in Mocklet's object storage
@@ -188,22 +189,45 @@ HAR it carries. All limits are on the [Limits](/reference/limits#remote-mcp-serv
 
 ## Results and errors
 
-Every tool returns text. On success it is a short line and the API response as a JSON code block;
-list and get tools also return the same data as structured content. On failure the tool result is
-marked as an error and explains what went wrong and what to do.
+Every tool returns text. On success it is a short line and the API response as a JSON code block.
+List and get tools, and `mocklet_whoami`, also return the same data as structured content.
 
-| Error | Cause |
+On failure the tool result is marked as an error. An API error reads like this:
+
+```text
+Mocklet API error 404 (Not Found), code mock_not_found: <message from the API>
+Check the ID. The object may have expired, been deleted, or belong to a workspace you cannot access.
+```
+
+The first line has the status, the API `code` and its `message` (see
+[Error responses](/reference/api/auth#error-responses)); fields that failed validation follow as a
+list. The last line is a hint:
+
+| Status | Hint |
 | --- | --- |
-| `401` from the remote server | No token, or the token is expired or revoked. The client signs in again. |
-| `403 insufficient_scope` | A write tool called with a read-only grant. |
-| Not allowed (`403`) | Your [workspace role](/concepts/workspaces) does not allow the action, or the mock belongs to someone else. |
-| Not found (`404`) | No mock or template with that ID, or it is not yours. |
-| Too large (`413`) | The HAR is over 5 MB (remote) or 100 MB (local). |
-| Too many requests (`429`) | Over the rate limit. Wait for the time in `Retry-After`. |
-| `Failed to prepare request: …` | Local server: the HAR file could not be read. |
-| `Request failed: …` | The server could not reach the API. |
+| `400`, `422` | Check the arguments listed above. |
+| `401` | The credentials are missing, expired or revoked. Issue a new service token or sign in again. |
+| `403` | Your role does not allow this action in this workspace, or the object belongs to another account. |
+| `403`, code `insufficient_scope` | The connection is read-only (`mocklet:read`). Reconnect and grant write access. |
+| `404` | Check the ID. The object may have expired, been deleted, or be in a workspace you cannot access. |
+| `409` | The object is not in a state that allows this action. |
+| `413` | The HAR file is too large. Remove unneeded entries or large response bodies. |
+| `429` | Too many requests. Wait a few seconds and try again. |
+| `5xx` | Mocklet could not complete the request. Try again later. |
 
-API errors carry the `code` and `message` of the [error response](/reference/api/auth#error-responses).
+Other errors:
+
+| Message | Cause |
+| --- | --- |
+| `Could not reach the Mocklet API: …` | Network error before a response arrived. |
+| `The Mocklet API did not answer in time. …` | The API took too long, often for a large HAR. Try again. |
+| `Could not read the HAR file: …` | Local server: the file at `har_file_path` could not be read. |
+| `<argument> must be a non-empty string` | A required argument is missing or has the wrong type. |
+| `ttl_seconds must be a whole number of seconds between 1 and 31536000` | `ttl_seconds` out of range. |
+
+On the remote server, requests rejected before any tool runs get an HTTP status instead: `401`
+(sign in again), `403` (origin not allowed or missing scope), `413` (request body over 8 MB) and
+`429` (rate limit, with `Retry-After`).
 
 ## Prompts
 
@@ -215,6 +239,6 @@ match your project before you send it.
 | --- | --- | --- |
 | `spawn_dependency_mock` | Spawn a mock for a dependency | Find a template for the `PaymentGateway` service, spawn a mock, and point your local `.env` at the mock URL. |
 | `debug_mock_usage` | Debug 404s and missing routes for a mock | Fetch the stats of mock `mock_123` and explain why recent requests got `404` (missed routes, ignore rules). |
-| `generate_frontend_with_mock` | Build a frontend prototype using a mock backend | Create a template with realistic analytics data, spawn a mock, and build React components that read from it. |
+| `generate_frontend_with_mock` | Build a frontend prototype using a mock backend | Find a template for the user analytics API (or create one from a HAR you provide), spawn a mock, and build React dashboard components that read from it. |
 | `integration_testing_setup` | Setup isolated mocks for integration testing | Save attached HAR data to a file, upload it as the template "Checkout Flow", spawn a mock, and write a Cypress test against it. |
 | `har_validation_cleanup` | Validate and clean up HAR payload before mocking | Save HAR data to a file, validate it, and create a template if it is valid or explain the errors if not. |

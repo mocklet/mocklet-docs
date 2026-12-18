@@ -33,7 +33,7 @@ The first time a client connects, it opens a Mocklet sign-in page in your browse
 (password or Google), check the client name and the address it returns to, and click **Allow**. The
 client then works with your account: your personal mocks and templates and the
 [workspaces](/concepts/workspaces) you belong to, with your role in each. The client stays signed in
-until you revoke it under **Settings → Connected apps**. See [Connected apps](/guides/teams/connected-apps).
+until you revoke it under **Settings → Connected apps**, or until it goes unused for 30 days. See [Connected apps](/guides/teams/connected-apps).
 
 Clients without a browser, such as a CI job, send a [service token](#service-token-for-ci-and-headless-agents)
 instead.
@@ -231,8 +231,8 @@ A HAR sent to the remote server can be at most 5 MB. For bigger files use the
 
 ### Check the connection
 
-Ask the assistant: "Who am I in Mocklet?" It should call `mocklet_whoami` and answer with your email.
-Then try "List my Mocklet workspaces."
+Ask the assistant: "Who am I in Mocklet?" It should call `mocklet_whoami` and tell you how it is
+signed in, whether it can make changes, and which workspaces it can reach.
 
 | Symptom | Cause |
 | --- | --- |
@@ -413,7 +413,7 @@ Configuration files hold the token in plain text. Keep them out of shared folder
 and prefer the `$MOCKLET_SERVICE_TOKEN` form of the commands, which keeps the token out of the files
 you edit by hand.
 
-### Check the connection
+### Check the local server
 
 Ask the assistant: "List my Mocklet workspaces." It should call `mocklet_list_workspaces` and answer
 with your workspaces, or say you have none besides your personal scope.
@@ -421,9 +421,9 @@ with your workspaces, or say you have none besides your personal scope.
 | Symptom | Cause |
 | --- | --- |
 | The assistant has no Mocklet tools | The client did not start the server. Check the path, that the file is executable, and restart the client. |
-| `API Error 401: …` | The token is missing, mistyped, expired or revoked. Create a new one. |
-| `Failed to prepare request: …` | The HAR path does not exist where the server runs (often a Docker container without a volume). |
-| `Request failed: …` | The server cannot reach the API. Check the network and `MOCKLET_API_URL`. |
+| `Mocklet API error 401 …` | The token is missing, mistyped, expired or revoked. Create a new one. |
+| `Could not read the HAR file: …` | The HAR path does not exist where the server runs (often a Docker container without a volume). |
+| `Could not reach the Mocklet API: …` | The server cannot reach the API. Check the network and `MOCKLET_API_URL`. |
 
 The server writes its own messages, such as `Warning: MOCKLET_SERVICE_TOKEN is not set`, to
 standard error; most clients show it in their MCP logs.
