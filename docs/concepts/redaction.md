@@ -1,15 +1,90 @@
 ---
 title: "Secret redaction"
-description: "Which secrets Mocklet removes from recordings, when, and how to opt out."
+description: "What Mocklet replaces with [REDACTED] before storing a HAR, when it does so, and how redacted mocks still match."
 type: concept
-related: [/get-started/recording-har, /help/security]
-draft: true
+prerequisites: [/concepts/how-it-works]
+related: [/help/security, /get-started/recording-har, /concepts/matching]
 ---
 
 # Secret redaction
 
-Which secrets Mocklet removes from recordings, when, and how to opt out.
+A HAR records everything your browser sent and received: tokens, cookies, passwords, email addresses.
+Mock URLs are public, so Mocklet can replace such values with the placeholder `[REDACTED]` before it
+stores the HAR.
 
-::: warning Draft
-This page is being written.
+Redaction is a safety net, not a guarantee. It finds secrets by field names, so a secret in a field
+with an ordinary name stays. The safest HAR is one recorded with a test account and test data. See
+[Recording a good HAR](/get-started/recording-har).
+
+## What is replaced
+
+| Where | What |
+| --- | --- |
+| Headers | `Authorization` and `Proxy-Authorization` (a `Bearer` or `Basic` scheme is kept: `Bearer [REDACTED]`), `Cookie`, `Set-Cookie`, and any header with a sensitive name |
+| Cookies | Every cookie value, in requests and responses |
+| Query string | Values of parameters with a sensitive name |
+| Form fields | Values of fields with a sensitive name |
+| JSON bodies | Values of keys with a sensitive name, at any depth, in requests and responses |
+
+Only bodies with a JSON content type (`application/json` or a `+json` type) are searched. HTML, XML and
+plain text bodies are stored as recorded.
+
+### Sensitive names
+
+Names are compared after dropping everything except letters and digits and lower-casing them, so
+`X-Api-Key`, `api_key` and `apiKey` are the same name.
+
+- **Exact names:** `accesstoken`, `address`, `apikey`, `clientsecret`, `credential`, `csrf`, `email`,
+  `emailaddress`, `firstname`, `fullname`, `idtoken`, `key`, `lastname`, `password`, `passwd`, `phone`,
+  `phonenumber`, `pwd`, `refreshtoken`, `secret`, `sessionid`, `socialsecuritynumber`, `ssn`, `token`,
+  `xsrf`.
+- **Any name containing:** `password`, `secret`, `token`, `apikey`, `credential` or `sessionid`.
+
+For example, `{"user": {"email": "ann@example.com", "plan": "pro"}}` is stored as
+`{"user": {"email": "[REDACTED]", "plan": "pro"}}`.
+
+## When it runs
+
+| Client | Default |
+| --- | --- |
+| API, CLI and the other integrations | On. In the API, pass `redact_secrets=false` to keep the values |
+| Web app and browser extension | Off. Turn on **Settings → Privacy → Redact secrets before upload** |
+
+With the web app setting on, the HAR is also redacted in your browser before it is uploaded. If a HAR
+already contains `[REDACTED]`, the web app and the extension ask the server to redact it whatever the
+setting, so that the placeholders and live values are treated alike.
+
+Some outputs are always redacted, whatever you chose:
+
+- OpenAPI documents and Postman collections generated from a [template](/concepts/templates);
+- HARs used to propose [contract patches](/concepts/drift#contracts).
+
+Each mock and template revision reports what happened as `secrets_redacted`.
+
+`$MOCKLET_TOKEN` in the examples is your API token: see [Service users and tokens](/guides/teams/service-tokens).
+
+::: code-group
+
+```sh [curl: keep values]
+curl -X POST "https://api.mocklet.io/api/v1/mocks?ttl_seconds=3600&redact_secrets=false" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @test-account.har
+```
+
 :::
+
+## How redacted mocks still match
+
+A recorded body with `"password": "[REDACTED]"` would never equal a live request with a real password.
+So for a mock with `secrets_redacted: true` the runtime redacts the query and body of each live request
+the same way before [matching](/concepts/matching) it. Fields with sensitive names then never decide
+whether a request matches.
+
+`Authorization` needs nothing extra: matching only checks whether the header is present.
+
+## Misses and stats
+
+Stored [unmatched requests](/guides/web/stats) mask credentials in headers whatever the mock's setting:
+`Authorization` keeps its scheme and the first 4 and last 3 characters, for example `Bearer eyJh…Q2s`,
+and cookie values are masked.

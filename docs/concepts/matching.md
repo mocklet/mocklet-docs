@@ -1,16 +1,113 @@
 ---
 title: "Request matching"
-description: "How the runtime picks a recorded response for an incoming request."
+description: "How the runtime decides which recorded response answers a request, and how to ignore volatile fields."
 type: concept
-prerequisites: [/concepts/how-it-works]
-related: [/guides/web/stats, /reference/runtime]
-draft: true
+prerequisites: [/concepts/mocks]
+related: [/concepts/sequences, /guides/web/stats, /reference/runtime]
 ---
 
 # Request matching
 
-How the runtime picks a recorded response for an incoming request.
+When a request reaches a [mock](/concepts/mocks), the runtime looks for a recorded request that is
+the same in the parts that matter. This page explains which parts matter, how to make Mocklet ignore
+fields that change on every call, and how to read a miss.
 
-::: warning Draft
-This page is being written.
+## The request key
+
+The runtime reduces every request, recorded or live, to a request key. Two requests match when their
+keys are equal. The key is built from:
+
+| Part | How it is used |
+| --- | --- |
+| Method | Upper-cased: `get` and `GET` are the same |
+| Path | Exactly as sent, for example `/api/users/42` |
+| Query | Parameters sorted by name, then by value, so their order does not matter |
+| `Authorization` | Only whether the header is present. Its value is not compared |
+| Body | A SHA-256 hash of the body bytes (up to 10 MB). An empty body counts as no body |
+
+Everything else is left out: the host, the scheme, cookies and all other headers. So a recording made
+against `https://staging.example.com` matches requests sent to the mock's own host, and a new session
+cookie does not cause a miss.
+
+::: tip The body is compared byte for byte
+Unless an ignore rule names a body field, the raw bytes are hashed. `{"a":1,"b":2}` and
+`{"b":2,"a":1}` are different bodies. Send bodies the way your app sent them when it was recorded.
 :::
+
+## Ignore rules
+
+Some fields change on every call: timestamps, nonces, request IDs, CSRF tokens. If they are part of the
+key, a replayed request never matches. Ignore rules remove such fields from the key. They are set per
+recorded request and can name:
+
+- query parameters, by name;
+- headers, by name (useful for `Authorization`, the only header in the key);
+- top-level fields of a JSON body;
+- fields of a `multipart/form-data` body.
+
+When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
+ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
+fields and are written in a canonical order. Two requests that differ only in ignored fields then match.
+
+Rules are sent as `matching_rules`, a map from the index of the entry in the HAR (starting at 0) to the
+fields to ignore:
+
+```json
+{
+  "ignore": {
+    "0": { "query_parameters": ["_ts"] },
+    "3": { "body_parameters": ["nonce", "requested_at"], "headers": ["Authorization"] }
+  }
+}
+```
+
+`$MOCKLET_TOKEN` in the examples is your API token: see [Service users and tokens](/guides/teams/service-tokens).
+
+::: code-group
+
+```sh [CLI]
+mocklet mock create checkout.har --ttl-seconds 3600 --matching-rules-file rules.json
+```
+
+```sh [curl + jq]
+jq -n --slurpfile har checkout.har --slurpfile rules rules.json \
+  '{har: $har[0], matching_rules: $rules[0]}' |
+curl -X POST "https://api.mocklet.io/api/v1/mocks?ttl_seconds=3600" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @-
+```
+
+:::
+
+In the web app you choose ignored fields per endpoint when you
+[choose endpoints and hosts](/guides/web/endpoints). [Templates](/concepts/templates) store the rules
+with each revision.
+
+## Redacted mocks
+
+If a mock was created with [secret redaction](/concepts/redaction), the runtime redacts the query and
+body of each live request the same way before it builds the key. A recorded `"password": "[REDACTED]"`
+then matches any password, so fields with secrets never cause a miss.
+
+## When a request misses
+
+A request with no matching key gets `404 endpoint_not_found`. The mock stores it, up to 500 per mock,
+with the reason and the difference from the closest recorded request:
+
+| Reason | Meaning |
+| --- | --- |
+| `endpoint_not_found` | No recorded request has this path |
+| `method_mismatch` | The path was recorded, but with another method |
+| `query_missing_params` | The request lacks query parameters that were recorded |
+| `query_extra_params` | The request has query parameters that were not recorded |
+| `query_value_mismatch` | Same parameter names, different values |
+| `header_mismatch` | `Authorization` is present in one and absent in the other |
+| `body_json_diff` | Top-level JSON body fields differ |
+| `body_format_only` | The JSON is the same, but its bytes differ (key order, spaces) |
+| `body_hash_mismatch` | The bodies differ and cannot be compared field by field |
+
+The usual fix for `query_value_mismatch` and `body_json_diff` on a volatile field is an ignore rule.
+For `body_format_only`, add an ignore rule for any body field (even one that never changes) so the
+body is parsed instead of compared byte by byte. See
+[Stats and unmatched requests](/guides/web/stats) to find these misses.
