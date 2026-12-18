@@ -20,21 +20,21 @@ your system from the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/
 ::: code-group
 
 ```sh [Linux]
-VERSION=0.7.0
+VERSION=0.7.1
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_amd64.tar.gz"
 tar -xzf "mocklet_${VERSION}_linux_amd64.tar.gz" mocklet
 sudo mv mocklet /usr/local/bin/
 ```
 
 ```sh [macOS]
-VERSION=0.7.0
+VERSION=0.7.1
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_arm64.tar.gz"
 tar -xzf "mocklet_${VERSION}_darwin_arm64.tar.gz" mocklet
 sudo mv mocklet /usr/local/bin/
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.7.0 version
+docker run --rm keystr0ke/mocklet-cli:0.7.1 version
 ```
 
 :::
@@ -47,7 +47,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.7.0
+mocklet v0.7.1
 ```
 
 ## 2. Sign in
@@ -80,7 +80,7 @@ Download the example recording [coffee-shop.har](https://docs.mocklet.io/example
 
 ```sh
 curl -fsSLO https://docs.mocklet.io/examples/coffee-shop.har
-mocklet mock create coffee-shop.har --ttl-seconds 3600 --ssl-enabled
+mocklet mock create coffee-shop.har --ttl-seconds 3600
 ```
 
 ```text
@@ -88,7 +88,7 @@ mock created for profile "default" (source=file): mock_id=fwauuh6nokpi33vb base_
 ```
 
 - `--ttl-seconds` sets the lifetime: one hour here. Without it the mock lives for a day.
-- `--ssl-enabled` returns an `https://` URL.
+- The URL is `https://` by default. Pass `--ssl-enabled=false` for `http://`.
 
 Save the `base_url` from the output for the next steps:
 

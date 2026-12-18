@@ -54,8 +54,8 @@ HTTPS needs the HTTPS URL.
 | --- | --- | --- |
 | Web app, Create Mock | **More options → HTTPS mock URL** | on |
 | Web app, Save as Template | **SSL enabled by default** | on |
-| CLI | `mocklet mock create <har> --ssl-enabled` | off |
-| API | `ssl_enabled` | off |
+| CLI | `mocklet mock create <har> --ssl-enabled=false` to turn it off | on |
+| API | `ssl_enabled=false` to turn it off | on |
 
 ## Simulate failures
 

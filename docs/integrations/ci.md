@@ -43,7 +43,7 @@ removes the mock anyway if the delete step never runs, so keep it a little longe
 
 ```yaml [GitLab CI]
 variables:
-  MOCKLET_VERSION: "0.7.0"
+  MOCKLET_VERSION: "0.7.1"
 
 e2e:
   image: node:22
@@ -51,7 +51,7 @@ e2e:
     - curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${MOCKLET_VERSION}/downloads/mocklet_${MOCKLET_VERSION}_linux_amd64.tar.gz"
       | tar -xz -C /usr/local/bin mocklet
   script:
-    - mocklet mock create har/checkout.har --ttl-seconds 3600 --ssl-enabled --non-interactive --output json > mock.json
+    - mocklet mock create har/checkout.har --ttl-seconds 3600 --non-interactive --output json > mock.json
     - export API_URL="$(node -p "require('./mock.json').base_url")"
     - npm ci
     - npm test
@@ -64,7 +64,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     env:
-      MOCKLET_VERSION: "0.7.0"
+      MOCKLET_VERSION: "0.7.1"
       MOCKLET_TOKEN: ${{ secrets.MOCKLET_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +75,7 @@ jobs:
       - name: Create mock
         id: mock
         run: |
-          mocklet mock create har/checkout.har --ttl-seconds 3600 --ssl-enabled --non-interactive --output json > mock.json
+          mocklet mock create har/checkout.har --ttl-seconds 3600 --non-interactive --output json > mock.json
           echo "url=$(jq -r .base_url mock.json)" >> "$GITHUB_OUTPUT"
       - run: npm ci && npm test
         env:
@@ -93,7 +93,7 @@ URL from `API_URL`; use whatever variable your app reads.
 To start from a template instead of a file, replace the create command:
 
 ```sh
-mocklet template spawn "$MOCKLET_TEMPLATE_ID" --ttl-seconds 3600 --ssl-enabled --non-interactive --output json > mock.json
+mocklet template spawn "$MOCKLET_TEMPLATE_ID" --ttl-seconds 3600 --non-interactive --output json > mock.json
 ```
 
 The output has the same `mock_id` and `base_url` fields. Add `--workspace <id>` to `mock create` to
@@ -124,7 +124,7 @@ Fetch the live response first, then check it against a HAR in the repository or 
 
 ```yaml [GitLab CI]
 variables:
-  MOCKLET_VERSION: "0.7.0"
+  MOCKLET_VERSION: "0.7.1"
 
 drift:
   image: alpine:3.23

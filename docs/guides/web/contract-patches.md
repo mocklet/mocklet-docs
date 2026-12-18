@@ -59,7 +59,7 @@ patch is applied.
 
 ## 4. Review the patch
 
-![A proposed patch with one breaking change, the unified diff and one pending change](/screenshots/web/contract-review.png)
+![A proposed patch with its unified diff and pending changes](/screenshots/web/contract-review.png)
 
 **4. Review and apply** shows:
 
@@ -72,19 +72,21 @@ patch is applied.
 - **Stable changes**: each change with its operation and location, such as
   `REPLACE /paths/~1products/get`, and **Accept change** / **Reject change**.
 
-Read the diff, not only the badge. The proposal describes the operation as that one response shows
-it, and replaces the whole operation in the contract. In the example it:
+Read the diff, not only the badge. The proposal is merged into the existing operation, so the summary,
+description, parameters and `required` lists you wrote stay. Only what the recorded response adds or
+contradicts shows up as a change. In the example it adds `roast` as a nullable string to the products
+in the response.
 
-- adds `roast` as a nullable string, which is what you wanted;
-- adds an example, an `operationId` and a tag;
-- replaces the hand-written summary and description with generated ones, such as `GET /products`
-  and `OK`;
-- drops `required: [items]`, because one response cannot prove a field is required. This is the
-  breaking change the analysis reports: `response-property-became-optional`.
+A concrete path from the request is matched to a templated path the contract already has: a recorded
+`/products/1` becomes a change to `/products/{id}`. A request to a path the contract does not have yet
+is proposed as `ADD`. Such a patch is usually non-breaking.
 
-A request to a path the contract does not have yet is proposed as `ADD`. Such a patch is usually
-non-breaking. The path is taken literally from the request: a recorded `/products/1` is added as
-`/products/1`, not as `/products/{id}`.
+## Propose a patch from text
+
+You can also edit the document yourself. Under **Current normalized OpenAPI (editable)**, change the
+text and choose **Propose patch from text**. Mocklet compares your text with the current version and
+shows the result as a patch you review the same way. If the text is not a valid OpenAPI document,
+the proposal is rejected with `invalid_document`; if it has no changes, with `no_changes`.
 
 ## 5. Accept and apply
 

@@ -121,7 +121,8 @@ The web app has no rename form. Use the CLI:
 mocklet template update <template-id> --name "Coffee shop v2" --default-ttl 86400
 ```
 
-`--description`, `--default-ssl` and `--default-latency` work the same way. See the
+`--description`, `--default-ssl` and `--default-latency` work the same way; HTTPS and latency
+emulation are on unless you pass `--default-ssl=false` or `--default-latency=false`. See the
 [CLI reference](/reference/cli/#mocklet-template-update).
 
 ## Delete a template
