@@ -1,16 +1,113 @@
 ---
 title: "Latency, SSL and failures"
-description: "Add latency, simulate failures and choose SSL behaviour for a mock."
+description: "Make a mock answer as slowly as the real API, choose its URL scheme, and make endpoints fail or slow down to test error handling."
 type: guide
 prerequisites: [/guides/web/create-mock]
-related: [/guides/testing/frontend, /reference/runtime]
-draft: true
+related: [/guides/web/templates, /guides/testing/frontend, /reference/runtime]
 ---
 
 # Latency, SSL and failures
 
-Add latency, simulate failures and choose SSL behaviour for a mock.
+A mock that answers instantly and never fails is good for most tests, but it hides loading states,
+timeouts and error handling. This guide shows how to make a mock behave more like the real thing.
 
-::: warning Draft
-This page is being written.
+## Latency
+
+With **Emulate HAR Latency** on, each response takes about as long as it did when it was recorded. The
+time comes from the `time` field of the HAR entry, the total time the browser measured for the request,
+in milliseconds.
+
+| Where | How | Default |
+| --- | --- | --- |
+| Web app, Create Mock | **More options → Emulate HAR Latency** | on |
+| Web app, Save as Template | **Latency emulation by default** | on |
+| CLI | `mocklet mock create <har> --latency-emulation` | off |
+| Template default | `mocklet template update <template-id> --default-latency` | as saved |
+
+The wait counts from when the request reaches Mocklet, and network time comes on top of it. A response
+recorded at 90 ms reaches you after roughly 90 ms plus the round trip.
+
+Limits:
+
+- One response waits at most 9.5 seconds, however long the recording took.
+- At most 256 responses can wait at the same time. More get `429 too_many_requests` until some finish.
+
+See [Limits](/reference/limits) and [Runtime behaviour](/reference/runtime#responses). The
+**Avg ms** column of the [stats](/guides/web/stats) shows the time actually spent per endpoint.
+
+::: tip Fast tests, realistic demos
+Leave latency off for automated tests, so they stay fast, and turn it on for demos and for working on
+loading states.
 :::
+
+## HTTPS
+
+**HTTPS mock URL** decides whether the URL you get from the app, CLI or API starts with `https://` or
+`http://`. The mock itself answers on both: a request to `http://<mock-id>.mocklet.io` is redirected
+with `301` to the same path on `https://`.
+
+Keep it on. Turn it off only for a client that cannot use TLS, and check that the client follows
+redirects. Browsers block calls from an `https://` page to an `http://` URL, so a frontend served over
+HTTPS needs the HTTPS URL.
+
+| Where | How | Default |
+| --- | --- | --- |
+| Web app, Create Mock | **More options → HTTPS mock URL** | on |
+| Web app, Save as Template | **SSL enabled by default** | on |
+| CLI | `mocklet mock create <har> --ssl-enabled` | off |
+| API | `ssl_enabled` | off |
+
+## Simulate failures
+
+Mocklet does not inject errors at random: a mock returns what is in the recording, so you decide which
+request fails and how. There are three ways.
+
+### Record the failure
+
+The simplest way is to record the real API failing: an expired session, a validation error, an empty
+search. The mock serves the error status and body as recorded. In the
+[example recording](https://docs.mocklet.io/examples/coffee-shop.har), `GET /products/3` returns
+`404`.
+
+### Change the status in a template
+
+To make an endpoint fail that succeeded when recorded:
+
+1. Save the recording as a template, or open an existing one, and choose **Edit**.
+2. Pick the entry, open **Response** and change `"status": 200` to `503`. Change the body too, if
+   your app reads an error message from it.
+3. Choose **Save** and confirm the new revision.
+4. Choose **Spawn Mock**.
+
+The new mock returns `503` for that request and the recorded answers for everything else:
+
+```sh
+curl -s -w '\n%{http_code}\n' https://<mock-id>.mocklet.io/products/1
+```
+
+```text
+{"id":1,"name":"Espresso cup","price":12.5,"in_stock":true}
+503
+```
+
+Keep a separate template for the happy path: the web app spawns mocks from the current revision. See
+[Manage templates](/guides/web/templates#edit-entries).
+
+### Slow down one endpoint
+
+To test a timeout or a loading spinner, raise the `time` of one entry in the **Raw** tab of the
+template editor, for example to `8000`. With latency emulation on, a mock spawned from that revision
+waits about 8 seconds before it answers that request. Stay under the 9.5-second limit.
+
+### Fail, then succeed
+
+A request recorded several times is answered in turn: a [sequence](/concepts/sequences). Record, or
+edit, a first response that fails and a second that succeeds, and the mock lets you test retries: the
+first call gets `503`, the retry gets `200`. **Restart** in **My Mocks** starts the sequence again.
+
+## Errors from Mocklet itself
+
+Some answers come from the runtime, not from the recording: `404 endpoint_not_found` for a request that
+matches no recording, `410 mock_gone` after the mock expired, `429 too_many_requests` when too many
+responses wait. They are listed in [Runtime behaviour](/reference/runtime#errors). Do not rely on them
+to test your error handling; use a recorded failure instead.
