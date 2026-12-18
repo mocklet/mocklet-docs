@@ -1,16 +1,89 @@
 ---
 title: "Keep a mock alive"
-description: "Set and extend how long a mock lives so long test suites and demos keep working."
+description: "Choose a mock's lifetime when you create it, set template defaults, extend a running mock, and recover when one has expired."
 type: guide
 prerequisites: [/concepts/mocks]
-related: [/reference/limits, /reference/cli/]
-draft: true
+related: [/reference/limits, /reference/cli/, /concepts/templates]
 ---
 
 # Keep a mock alive
 
-Set and extend how long a mock lives so long test suites and demos keep working.
+Every [mock](/concepts/mocks) has a lifetime, its [TTL](/concepts/glossary#ttl). When it runs out
+the mock stops answering, so a long test suite or a demo can lose its backend halfway. This guide
+shows how to pick a lifetime, change it later, and what to do when a mock has expired.
 
-::: warning Draft
-This page is being written.
+## Choose the lifetime at creation
+
+| Where | How | Default |
+| --- | --- | --- |
+| Web app | **Lifetime** in the Create Mock dialog: 1 hour, 1 day, 7 days or 30 days | 1 day |
+| CLI | `mocklet mock create <har> --ttl-seconds N` | 86400 (1 day) |
+| CLI, from a template | `mocklet template spawn <template-id> --ttl-seconds N` | the template's default |
+| MCP server | `ttl_seconds` argument of `mocklet_create_mock` | 3600 (1 hour) |
+| API | `ttl_seconds` query parameter | required |
+
+Any value from 1 second to one year is accepted; see [Limits](/reference/limits). The response, and
+`mocklet mock get <mock-id>`, show the end of the lifetime as `expires_at`.
+
+Pick a lifetime a little longer than what needs the mock: the length of a CI job, a working day for
+local development, the length of a demo. A short lifetime cleans up after itself; you do not have
+to remember to delete the mock.
+
+## Set a default for a template
+
+Mocks spawned from a [template](/concepts/templates) without a TTL get the template's default,
+3600 seconds unless you change it:
+
+```sh
+mocklet template update <template-id> --default-ttl 604800   # 7 days
+```
+
+## Extend a running mock
+
+Set a new lifetime on an active mock with the [Management API](/reference/api/). `$MOCKLET_TOKEN`
+holds your token: a [service token](/guides/teams/service-tokens) or the session token from
+[signing in to the API](/reference/api/auth).
+
+```sh
+curl -X PATCH "https://api.mocklet.io/api/v1/mocks/<mock-id>" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ttl_seconds": 604800}'
+```
+
+```json
+{"mock_id": "<mock-id>", "status": "active", "expires_at": "2026-12-25T12:00:00Z", ...}
+```
+
+- The new value counts **from now** and replaces the time that was left. It is not added: sending
+  7 days twice still leaves 7 days. A smaller value shortens the life of the mock.
+- The change applies at once. The mock URL, its stats and its [sequence](/concepts/sequences)
+  state stay the same.
+- For a [cross-domain](/concepts/cross-domain) group, extending any mock of the group extends all of
+  them.
+- In a workspace, owners and editors can extend any mock; viewers only the mocks they created.
+
+::: tip Keep a demo mock running
+For a mock that must stay up for weeks, extend it from a scheduled CI job once a day with a value of
+a few days. If the job stops running, the mock still expires on its own.
 :::
+
+## When a mock has expired
+
+After `expires_at` the mock's status is `expired` and every request gets:
+
+```http
+HTTP/1.1 410 Gone
+
+{"code": "mock_gone", "message": "Mock is expired or deleted"}
+```
+
+An expired mock cannot be extended (the API answers `409 mock_not_active`). Create a
+new one from the same [HAR file](/concepts/glossary#har) or template; it gets a new URL. To make that painless:
+
+- Save recordings you reuse as a [template](/concepts/templates), and spawn a fresh mock when you
+  need one.
+- Read the mock URL from configuration (an environment variable, a CI variable) rather than writing
+  it into code, so a new mock means changing one value.
+
+See [Runtime errors](/reference/runtime#errors) for the other answers a mock URL can give.
