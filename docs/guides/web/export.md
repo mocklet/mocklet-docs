@@ -36,7 +36,7 @@ For an older revision, choose **Revisions** and then **OpenAPI** next to the rev
 
 The document is inferred from the recorded traffic of the revision:
 
-![The OpenAPI viewer showing the Coffee shop template](/screenshots/web/openapi-viewer.png)
+![The OpenAPI viewer showing the Coffee shop template](/screenshots/web/openapi-viewer.webp)
 
 - Paths that differ only in an ID are merged into one templated path: `/products/1` and `/products/3`
   become `/products/{productId}`.

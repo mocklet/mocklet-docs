@@ -34,7 +34,7 @@ the recording as it is, tokens and cookies included. To replace secrets with `[R
 Mocklet checks the file and lists every recorded request on **Choose endpoints to mock**. Each row shows
 the method, the path, how many entries were recorded for it and whether it is **Valid**.
 
-![Choose endpoints to mock, with the Match tab of GET /products open](/screenshots/web/endpoint-match.png)
+![Choose endpoints to mock, with the Match tab of GET /products open](/screenshots/web/endpoint-match.webp)
 
 Everything is selected by default. Clear the box of a row to leave that request out of the mock. The
 buttons **Create Mock (7)** and **Save as Template (7)** show how many entries are selected.
@@ -58,7 +58,7 @@ Choose **Create Mock (N)**. The dialog asks for:
 
 The options other than **Lifetime** are under **More options**.
 
-![The Create Mock dialog with More options expanded](/screenshots/web/create-mock-options.png)
+![The Create Mock dialog with More options expanded](/screenshots/web/create-mock-options.webp)
 
 - **Lifetime.** The mock stops answering after this time. Need another length, or more time later?
   See [Mock lifetime](/guides/testing/mock-lifetime).

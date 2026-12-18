@@ -24,7 +24,7 @@ without touching the others. Token details are in [Authentication](/reference/ap
 2. Under **Create Service User**, enter a **Name** (for example `ci`) and, if you like, a
    **Description**. Click **Create Service User**.
 
-   ![The Automation settings with a service user named ci](/screenshots/teams/service-user.png)
+   ![The Automation settings with a service user named ci](/screenshots/teams/service-user.webp)
 
 3. In the **Service Users** table, click **Manage tokens** next to the new user.
 4. Under **Tokens for ci**, enter a **Token name** (for example `main-pipeline`) and a
@@ -33,7 +33,7 @@ without touching the others. Token details are in [Authentication](/reference/ap
    `mst_`. Click **Copy token** and store it right away, for example as a masked CI variable. It is
    not shown again after you leave or refresh the page.
 
-   ![The tokens of the ci service user, with one active token](/screenshots/teams/service-tokens.png)
+   ![The tokens of the ci service user, with one active token](/screenshots/teams/service-tokens.webp)
 
 The table lists every token of the user with its prefix, status, expiry and the time it was last
 used. The prefix identifies a token without revealing it.
