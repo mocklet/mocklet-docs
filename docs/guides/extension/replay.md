@@ -14,7 +14,7 @@ The site keeps its own code and its own server: you do not change any API URL. U
 scenario that is hard to reach on a shared test environment, such as a declined card, an empty cart
 or a slow backend, or to test the frontend while the backend is down.
 
-![The replay panel on a demo shop, with a scenario running](/screenshots/extension/replay-active.png)
+![The replay panel on a demo shop, with a scenario running](/screenshots/extension/replay-active.webp)
 
 ## How it works
 
@@ -45,7 +45,7 @@ Only the tab you started on is affected. Other tabs, and other people, keep usin
 3. The **Mocklet Replay** panel appears at the top of the page. Open the list and pick a scenario.
    Each row shows the template name, its workspace, the number of recorded requests and the revision.
 
-   ![The scenario list of the replay panel](/screenshots/extension/replay-select.png)
+   ![The scenario list of the replay panel](/screenshots/extension/replay-select.webp)
 
 4. Choose ▶ (**Start mock**). The extension creates the mock and reloads the page.
 

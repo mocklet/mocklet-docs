@@ -33,7 +33,7 @@ Sign in once; the developer tools panel and the toolbar menu share the session.
 
 The toolbar menu then shows your account and your active mocks:
 
-![The toolbar menu of the extension, signed in, with three active mocks](/screenshots/extension/popup.png)
+![The toolbar menu of the extension, signed in, with three active mocks](/screenshots/extension/popup.webp)
 
 **Sign out** in the toolbar menu signs the extension out.
 

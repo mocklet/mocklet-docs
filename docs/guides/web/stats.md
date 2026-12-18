@@ -23,7 +23,7 @@ Status: active · Hits: 3 · Misses: 3 · Last seen: Dec 18, 03:24 AM
 A **hit** is a request that got a recorded response. A **miss** got `404 endpoint_not_found`. Requests
 are counted a few seconds after they arrive, so reload the stats if a call you just made is missing.
 
-![Mock stats with endpoints, top unmatched reasons and recent requests](/screenshots/web/mock-stats.png)
+![Mock stats with endpoints, top unmatched reasons and recent requests](/screenshots/web/mock-stats.webp)
 
 ## Endpoints
 
@@ -61,7 +61,7 @@ The latest requests, newest first, each with its result: **Hit**, or the reason 
 
 ## Inspect a miss
 
-![An unmatched POST /orders: the quantity in the body differs from the recording](/screenshots/web/inspect-miss.png)
+![An unmatched POST /orders: the quantity in the body differs from the recording](/screenshots/web/inspect-miss.webp)
 
 The detail view shows:
 

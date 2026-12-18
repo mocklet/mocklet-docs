@@ -8,7 +8,7 @@
     "MD013": false,          // long lines are fine in prose
     "MD024": { "siblings_only": true },
     "MD025": { "front_matter_title": "" }, // pages repeat the title as an H1
-    "MD033": { "allowed_elements": ["Badge", "PageMeta", "OAOperation", "OASpec", "OAIntroduction", "br", "kbd", "details", "summary"] },
+    "MD033": { "allowed_elements": ["Badge", "PageMeta", "OAOperation", "OASpec", "ApiReference", "OAIntroduction", "br", "kbd", "details", "summary"] },
     "MD041": false           // the home page has only frontmatter
   }
 }

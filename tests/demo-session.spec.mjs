@@ -47,6 +47,8 @@ test('demo requests carry a private session header', async ({ page, baseURL }) =
   const response = await page.goto('/reference/api/')
   expect(await response.text()).not.toMatch(/X-Mocklet-Session/i)
   await page.waitForFunction(() => !!document.querySelector('#app').__vue_app__)
+  // The API reference is a lazy chunk and hydrates after the app mounts.
+  await page.waitForFunction(() => window.__apiReferenceReady === true)
 
   async function exercise(id, method, path, responseText, authorization = null) {
     recording = log.entries.find(({ request }) =>
