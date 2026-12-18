@@ -40,27 +40,42 @@ mocklet template update <template-id> --default-ttl 604800   # 7 days
 
 ## Extend a running mock
 
-Set a new lifetime on an active mock with the [Management API](/reference/api/). `$MOCKLET_TOKEN`
-holds your token: a [service token](/guides/teams/service-tokens) or the session token from
-[signing in to the API](/reference/api/auth).
+To keep an active mock for another 30 days, replace `abc123` with its ID. Use either `--ttl`
+or `--ttl-seconds`. With [MCP](/reference/mcp#mocks), call `mocklet_extend_mock` with the same
+ID and a lifetime in seconds. For the [Management API](/reference/api/), set `$MOCKLET_TOKEN`
+to your [service token](/guides/teams/service-tokens).
 
-```sh
-curl -X PATCH "https://api.mocklet.io/api/v1/mocks/<mock-id>" \
+::: code-group
+
+```sh [CLI]
+mocklet mock extend abc123 --ttl 30d
+```
+
+```sh [CLI in seconds]
+mocklet mock extend abc123 --ttl-seconds 2592000
+```
+
+```json [MCP arguments]
+{"mock_id": "abc123", "ttl_seconds": 2592000}
+```
+
+```sh [curl]
+curl -X PATCH "https://api.mocklet.io/api/v1/mocks/abc123" \
   -H "Authorization: Bearer $MOCKLET_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"ttl_seconds": 604800}'
+  -d '{"ttl_seconds": 2592000}'
 ```
 
-```json
-{"mock_id": "<mock-id>", "status": "active", "expires_at": "2026-12-25T12:00:00Z", ...}
-```
+:::
+
+The CLI prints the mock ID and the new `expires_at`. Choose a lifetime from 1 second to 365 days.
 
 - The new value counts **from now** and replaces the time that was left. It is not added: sending
   7 days twice still leaves 7 days. A smaller value shortens the life of the mock.
 - The change applies at once. The mock URL, its stats and its [sequence](/concepts/sequences)
   state stay the same.
-- For a [cross-domain](/concepts/cross-domain) group, extending any mock of the group extends all of
-  them.
+- In a [cross-domain](/concepts/cross-domain) or [browser replay](/guides/extension/replay) group,
+  all mocks get the new expiry.
 - In a workspace, owners and editors can extend any mock; viewers only the mocks they created.
 
 ::: tip Keep a demo mock running
@@ -78,7 +93,7 @@ HTTP/1.1 410 Gone
 {"code": "mock_gone", "message": "Mock is expired or deleted"}
 ```
 
-An expired mock cannot be extended (the API answers `409 mock_not_active`). Create a
+An expired or deleted mock cannot be extended (the API answers `409 mock_not_active`). Create a
 new one from the same [HAR file](/concepts/glossary#har) or template; it gets a new URL. To make that painless:
 
 - Save recordings you reuse as a [template](/concepts/templates), and spawn a fresh mock when you

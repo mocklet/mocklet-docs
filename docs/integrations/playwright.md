@@ -14,7 +14,7 @@ The `mocklet-playwright` package adds a `mocklet` fixture to Playwright Test. In
   local mock instead of the real API;
 - check a live response against the same recording and fail the test on [drift](/concepts/drift).
 
-Everything runs on your machine through the [CLI](/integrations/cli). No Mocklet account, token or
+Local replay and drift checks run on your machine through the [CLI](/integrations/cli). No Mocklet account, token or
 network access is needed.
 
 ## Install
@@ -64,6 +64,17 @@ test('product page', async ({ page, mocklet }) => {
 
 `route.fetch` sends the request to the replay server from the test process, so the page keeps its
 own origin and no CORS settings are needed.
+
+## Share a mock across tests
+
+With `mocklet-playwright` 0.2.0 or later, pass `mockletSessionHeaders(testInfo)` as the
+`headers` option to `request.get`. Each test and retry gets its own [sequence](/concepts/sequences).
+The package also exports `mockletSessionId(testInfo)` for the value alone and
+`MOCKLET_SESSION_HEADER` for the header name (`X-Mocklet-Session`).
+
+To group sessions in logs, set `MOCKLET_RUN_ID` to a unique value before each Playwright run.
+All workers share the prefix. Without it, each process generates a random prefix.
+See [Parallel tests on one mock](/guides/testing/parallel-sessions#playwright) for a complete example.
 
 ## Check for drift
 
@@ -130,7 +141,7 @@ module.exports = { test, expect };
 Install the CLI in the job before the tests; the package needs nothing else:
 
 ```sh
-curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.6.0/downloads/mocklet_0.6.0_linux_amd64.tar.gz" \
+curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.7.0/downloads/mocklet_0.7.0_linux_amd64.tar.gz" \
   | tar -xz -C /usr/local/bin mocklet
 npm ci
 npx playwright test
