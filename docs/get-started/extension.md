@@ -51,7 +51,7 @@ the next step, but a short, focused recording is easier to work with. See
 1. Choose **Continue in Mocklet**. The recording opens in the [web app](https://app.mocklet.io/) on
    **Choose endpoints to mock**.
 
-   ![Choose endpoints to mock](/screenshots/web/choose-endpoints.png)
+   ![Choose endpoints to mock](/screenshots/web/choose-endpoints.webp)
 
 2. Clear the endpoints you do not want, for example third-party analytics.
 3. Choose **Create Mock (N)**.

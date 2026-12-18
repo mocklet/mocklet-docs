@@ -13,4 +13,4 @@ related: [/reference/limits, /reference/runtime]
 This reference is generated from the [Mocklet OpenAPI contract](https://gitlab.com/keystr0ke/mocklet-contract).
 Download it as [openapi.json](/openapi.json){target="_blank"} to generate a client or import it into your API tool.
 
-<OASpec />
+<ApiReference />

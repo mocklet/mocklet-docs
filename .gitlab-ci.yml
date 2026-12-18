@@ -89,6 +89,14 @@ lint:
     - npm run sync
     - npm run check
 
+# Replays the downloadable examples with the CLI release the quick start names.
+examples:
+  stage: lint
+  rules: *normal_pipeline
+  extends: .npm
+  script:
+    - npm run test:examples
+
 build:
   stage: build
   rules: *normal_pipeline
