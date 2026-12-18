@@ -1,15 +1,100 @@
 ---
 title: "Docker"
-description: "Run the mocklet CLI from its Docker image."
+description: "Run the mocklet CLI from its Docker image: pass a token, mount HAR files, and serve a HAR locally on a published port."
 type: integration
-related: [/integrations/cli, /integrations/ci]
-draft: true
+related: [/integrations/cli, /integrations/ci, /integrations/mcp]
 ---
 
 # Docker
 
-Run the mocklet CLI from its Docker image.
+The CLI is published as the image `keystr0ke/mocklet-cli` for linux/amd64 and linux/arm64. Use it
+when you do not want to install a binary, or to run a local mock next to other containers. Tags
+follow the CLI releases (`0.6.0`) plus `latest`; pin a version in anything you rerun.
 
-::: warning Draft
-This page is being written.
-:::
+```sh
+docker run --rm keystr0ke/mocklet-cli:0.6.0 version
+```
+
+The image runs `mocklet` as its entrypoint, so the arguments after the image name are CLI
+arguments. For the commands themselves see the [CLI reference](/reference/cli/).
+
+## Pass a token
+
+The container has no keyring and keeps nothing between runs, so `mocklet auth login` is no use
+there. Pass a [service token](/reference/api/auth#service-tokens) in `MOCKLET_TOKEN`:
+
+```sh
+read -rs MOCKLET_TOKEN && export MOCKLET_TOKEN   # paste the token; it is not echoed or saved in history
+docker run --rm -e MOCKLET_TOKEN keystr0ke/mocklet-cli:0.6.0 mock list
+```
+
+`-e MOCKLET_TOKEN` without a value copies the variable from your shell, so the token does not appear
+in the command line. Without a token, commands that call the API stop with:
+
+```text
+No token resolved; run `mocklet auth login` or `mocklet auth token set --stdin`
+```
+
+## Work with files
+
+Mount the folder that holds your [HAR](/concepts/glossary#har) files and make it the working
+directory:
+
+```sh
+docker run --rm -e MOCKLET_TOKEN -v "$PWD":/work -w /work \
+  keystr0ke/mocklet-cli:0.6.0 mock validate coffee-shop.har
+```
+
+```text
+HAR validation passed for profile "default" (source=file, entries=7, accepted=7, endpoints=5, warnings=0)
+```
+
+The CLI runs as user `65532`, not root. Reading files works as long as they are world-readable.
+Commands that write a file, such as `template export har -o`, need a folder that user can write to;
+add `--user "$(id -u):$(id -g)"` to write as yourself.
+
+## Serve a HAR locally
+
+`mock serve` runs the Mocklet [runtime](/concepts/glossary#runtime) inside the container, with no
+account and no network access. Listen on all interfaces and publish the port:
+
+```sh
+docker run --rm -p 8080:8080 -v "$PWD":/work -w /work \
+  keystr0ke/mocklet-cli:0.6.0 mock serve coffee-shop.har --listen 0.0.0.0:8080
+```
+
+In a second terminal:
+
+```sh
+curl -s http://localhost:8080/products/1
+```
+
+```json
+{"id": 1, "name": "Espresso cup", "price": 12.5, "in_stock": true}
+```
+
+In Docker Compose, other services reach it by service name:
+
+```yaml
+services:
+  api-mock:
+    image: keystr0ke/mocklet-cli:0.6.0
+    command: ["mock", "serve", "/har/coffee-shop.har", "--listen", "0.0.0.0:8080"]
+    volumes:
+      - ./har:/har:ro
+  web:
+    build: .
+    environment:
+      API_URL: http://api-mock:8080
+```
+
+## Not a CI job image
+
+The image contains only the `mocklet` binary and CA certificates: no shell, no `curl`, no `jq`.
+CI systems that run job scripts inside the image (GitLab CI `image:`, GitHub Actions `container:`)
+need a shell, so install the binary in your usual job image instead. See [CI/CD](/integrations/ci).
+
+## MCP server image
+
+The [MCP server](/integrations/mcp) has its own image, `keystr0ke/mocklet-mcp`, configured with
+`MOCKLET_SERVICE_TOKEN`.
