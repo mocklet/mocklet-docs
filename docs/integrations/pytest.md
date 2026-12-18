@@ -14,7 +14,7 @@ The `mocklet-pytest` plugin adds a `mocklet` fixture to pytest. In each test it 
   talks to a local mock instead of the real API;
 - check a live response against the same recording and fail the test on [drift](/concepts/drift).
 
-Everything runs on your machine through the [CLI](/integrations/cli). No Mocklet account, token or
+Local replay and drift checks run on your machine through the [CLI](/integrations/cli). No Mocklet account, token or
 network access is needed.
 
 ## Install
@@ -65,6 +65,17 @@ def test_product(mocklet):
 The server answers with the recorded responses, walking through [sequences](/concepts/sequences)
 like a cloud mock. It is stopped after every test, also when the test fails, so tests do not share
 state.
+
+## Share a mock across tests
+
+With `mocklet-pytest` 0.2.0 or later, request the `mocklet_session` fixture and pass
+`headers=mocklet_session.headers` on every request to the mock. Each test attempt gets
+its own [sequence](/concepts/sequences). Use `mocklet_session.id` for the value alone.
+
+To build a session ID yourself, import `make_session_id` and `SESSION_HEADER` from
+`mocklet_pytest`. Call `make_session_id(nodeid, run_prefix, worker_id="")` with a unique
+run prefix. `SESSION_HEADER` is `X-Mocklet-Session`.
+See [Parallel tests on one mock](/guides/testing/parallel-sessions#pytest) for a complete example.
 
 ## Check for drift
 
@@ -117,9 +128,9 @@ not mistaken for an API change:
 Install the CLI in the job before the tests; the plugin needs nothing else:
 
 ```sh
-curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.6.0/downloads/mocklet_0.6.0_linux_amd64.tar.gz" \
+curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.7.0/downloads/mocklet_0.7.0_linux_amd64.tar.gz" \
   | tar -xz -C /usr/local/bin mocklet
-pip install mocklet-pytest
+pip install mocklet-pytest requests
 pytest
 ```
 

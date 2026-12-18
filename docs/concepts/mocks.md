@@ -74,9 +74,24 @@ A mock lives for `ttl_seconds` from the moment it is created. When `expires_at` 
 becomes `expired` and the runtime answers every request with `410 mock_gone`. An expired mock cannot
 be brought back: create a new one from the same HAR or template.
 
-You can change the lifetime of an active mock. The new value counts from now and replaces what was
-left. It is not added to it, so calling it twice does not double the time, and a shorter value shortens
-the life of the mock.
+You can reset an active mock's lifetime with the CLI or the [MCP tool](/reference/mcp#mocks)
+`mocklet_extend_mock`. The new lifetime runs **from now** and replaces the time left, so a
+shorter value brings the expiry forward. For a [cross-domain](/concepts/cross-domain) or
+[browser replay](/guides/extension/replay) group, all mocks get the same new expiry.
+
+::: code-group
+
+```sh [CLI]
+mocklet mock extend abc123 --ttl 30d
+```
+
+```sh [CLI in seconds]
+mocklet mock extend abc123 --ttl-seconds 2592000
+```
+
+```json [MCP arguments]
+{"mock_id": "abc123", "ttl_seconds": 2592000}
+```
 
 ```sh [curl]
 curl -X PATCH "https://api.mocklet.io/api/v1/mocks/abc123" \
@@ -84,6 +99,8 @@ curl -X PATCH "https://api.mocklet.io/api/v1/mocks/abc123" \
   -H "Content-Type: application/json" \
   -d '{"ttl_seconds": 2592000}'
 ```
+
+:::
 
 The runtime reads `expires_at` on every request, so the change takes effect at once. Extending an
 expired or deleted mock returns `409 mock_not_active`. For a mock that needs to live for weeks, see

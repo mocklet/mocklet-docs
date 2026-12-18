@@ -23,7 +23,7 @@ returns `pending`, `paid`, `shipped`, then starts again. Two callers without the
 counter (the examples use [jq](https://jqlang.org/) to print one field):
 
 ```sh
-MOCK=https://<mock-id>.mocklet.io
+MOCK='https://<mock-id>.mocklet.io'
 curl -s $MOCK/orders/ord_1001 | jq -r .status   # test A: pending
 curl -s $MOCK/orders/ord_1001 | jq -r .status   # test B: paid  (expected pending)
 ```
@@ -39,7 +39,7 @@ curl -s $MOCK/orders/ord_1001 -H 'X-Mocklet-Session: test-a' | jq -r .status   #
 
 ## Rules for the value
 
-- 1 to 64 characters: letters, digits, `-` and `_`. Anything else gets `400 invalid_session_header`.
+- 1 to 64 characters: ASCII letters, digits, `-` and `_`. In Mocklet Cloud, anything else gets `400 invalid_session_header`.
 - Use a new value per test run, for example the test name plus a random suffix. Reusing a value
   continues where the last run stopped.
 - The header does not take part in [matching](/concepts/matching), so it never causes a miss.
@@ -48,80 +48,61 @@ curl -s $MOCK/orders/ord_1001 -H 'X-Mocklet-Session: test-a' | jq -r .status   #
   counter. See [Limits](/reference/limits).
 - Restarting the mock (`mocklet mock restart <mock-id>`) resets every session.
 
+Without a plugin, set `X-Mocklet-Session` manually to a unique value per test attempt.
+
 ## Playwright
 
-In a project with `@playwright/test` installed, override the `extraHTTPHeaders` option with a
-fixture, so every test gets its own value. It applies
-to the `request` fixture and to every request the page makes:
-
-```js
-// tests/fixtures.js
-const { test: base, expect } = require('@playwright/test');
-
-const test = base.extend({
-  extraHTTPHeaders: async ({}, use, testInfo) => {
-    await use({ 'X-Mocklet-Session': `t-${testInfo.testId}-${testInfo.retry}` });
-  },
-});
-
-module.exports = { test, expect };
-```
+Install [mocklet-playwright](/integrations/playwright) 0.2.0 or later in your Playwright project.
+Pass `mockletSessionHeaders(testInfo)` to requests that go to the mock. Each retry gets a fresh
+session.
 
 ```js
 // tests/orders.spec.js
-const { test, expect } = require('./fixtures');
+const { test, expect, mockletSessionHeaders } = require('mocklet-playwright');
 
-test('order is shipped after two polls', async ({ request }) => {
+test('order is shipped after two polls', async ({ request }, testInfo) => {
+  const headers = mockletSessionHeaders(testInfo);
   for (const status of ['pending', 'paid', 'shipped']) {
-    const res = await request.get(`${process.env.MOCK_URL}/orders/ord_1001`);
+    const res = await request.get(`${process.env.MOCK_URL}/orders/ord_1001`, { headers });
     expect((await res.json()).status).toBe(status);
   }
 });
 ```
 
-Run it with as many workers as you like: `MOCK_URL=https://<mock-id>.mocklet.io npx playwright test --workers 4`.
-Including `retry` gives a retried test a fresh session.
+Replace `<mock-id>` with the ID of your coffee shop mock and run the test.
 
-Pages may send the header to the mock from any origin: the mock allows it in the
+```sh
+MOCK_URL='https://<mock-id>.mocklet.io' npx playwright test --workers 4
+```
+
+If you set `extraHTTPHeaders` for the whole test, the browser also sends the header to
+third-party hosts. Cross-origin requests can trigger a
 [CORS preflight](https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request).
+Mocklet Cloud allows the header, but other servers may reject it.
 
 ## pytest
 
-With `pytest` and `requests` installed (`pip install pytest requests`), give each test an HTTP
-session with its own header:
-
-```python
-# conftest.py
-import re
-import uuid
-
-import pytest
-import requests
-
-
-@pytest.fixture
-def api(request):
-    session = requests.Session()
-    name = re.sub(r"[^A-Za-z0-9_-]", "-", request.node.name)[:48]
-    session.headers["X-Mocklet-Session"] = f"{name}-{uuid.uuid4().hex[:8]}"
-    yield session
-    session.close()
-```
+Install [mocklet-pytest](/integrations/pytest) 0.2.0 or later and `requests`
+(`pip install mocklet-pytest requests`). Use the `mocklet_session` fixture for each test
+and pass its headers on every poll.
 
 ```python
 # test_orders.py
 import os
 
-MOCK_URL = os.environ["MOCK_URL"]
+import requests
 
 
-def test_order_flow(api):
-    statuses = [api.get(f"{MOCK_URL}/orders/ord_1001").json()["status"] for _ in range(3)]
-    assert statuses == ["pending", "paid", "shipped"]
+def test_order_flow(mocklet_session):
+    url = f"{os.environ['MOCK_URL']}/orders/ord_1001"
+    for status in ("pending", "paid", "shipped"):
+        response = requests.get(url, headers=mocklet_session.headers)
+        assert response.json()["status"] == status
 ```
 
-This works with [pytest-xdist](https://pypi.org/project/pytest-xdist/) (`pytest -n 4`). The name is
-cut to 48 characters so that, with the suffix, it stays within 64.
+```sh
+MOCK_URL='https://<mock-id>.mocklet.io' pytest test_orders.py
+```
 
 ## Code under test
 
@@ -131,6 +112,6 @@ own value.
 
 ## Local replay
 
-`mocklet mock serve` and the [Playwright](/integrations/playwright) and [pytest](/integrations/pytest)
-plugins do not use the session header: requests to one local server share one counter. The plugins
-start a separate server for each test instead, which gives the same isolation.
+With CLI 0.7.0 or later, `mocklet mock serve` also honors `X-Mocklet-Session`.
+Sessions reset after an hour of inactivity or a server restart. Missing or invalid IDs
+use the shared counter, as do new IDs once the server has 1,000 active sessions.

@@ -30,6 +30,8 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### CLI
 
+- **0.7.0** (December 18): `mocklet mock extend` resets an active mock's [lifetime](/guides/testing/mock-lifetime).
+  `mock create` and `template spawn` accept `--sequence-mode`. Local `mock serve` honors `X-Mocklet-Session`.
 - **0.6.0** (December 16): `mocklet export` and `mocklet import` copy templates and their workspaces
   between Mocklet servers, for example from Mocklet Cloud to a self-hosted installation. See
   [Export and import templates](/guides/testing/export-import).
@@ -50,10 +52,16 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### MCP server
 
+- **1.5.0** (December 18): `mocklet_extend_mock` changes an active mock's lifetime.
+  `mocklet_create_mock` and `mocklet_spawn_mock` accept `sequence_mode`. See [MCP tools](/reference/mcp).
 - **1.3.0** (December 5): listed in the official MCP Registry as `io.mocklet/mcp`.
 
 ### Test plugins
 
+- [Playwright](/integrations/playwright) **0.2.0** (December 18): `mockletSessionHeaders(testInfo)`
+  gives each test and retry its own response sequence on a shared mock.
+- [pytest](/integrations/pytest) **0.2.0** (December 18): the `mocklet_session` fixture supplies
+  a session ID and headers for each test attempt.
 - The [Playwright](/integrations/playwright) plugin (0.1.0, npm) and the [pytest](/integrations/pytest)
   plugin (0.1.0, PyPI) were published on December 5. Both run mocks through the Mocklet CLI.
 - The [Insomnia](/integrations/insomnia) plugin 0.2.0 (npm, December 5) checks responses for drift
