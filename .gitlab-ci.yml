@@ -4,6 +4,9 @@
 
 workflow:
   rules:
+    - if: &refresh '$CI_PIPELINE_SOURCE == "schedule" && $REFRESH_DEMO_MOCKS == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
       when: never
@@ -11,8 +14,9 @@ workflow:
     - if: $CI_COMMIT_TAG
 
 stages:
-  - verify
+  - lint
   - build
+  - verify
   - release
   - deploy
 
@@ -55,6 +59,9 @@ secret_scan:
   before_script: []
   cache: []
   rules:
+    - &skip_refresh
+      if: *refresh
+      when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
@@ -73,7 +80,10 @@ secret_scan:
       gitleaks git "$CI_PROJECT_DIR" --log-opts="$RANGE" --redact --no-banner --verbose --exit-code 1
 
 lint:
-  stage: verify
+  stage: lint
+  rules: &normal_pipeline
+    - *skip_refresh
+    - when: on_success
   extends: .npm
   script:
     - npm run sync
@@ -81,6 +91,7 @@ lint:
 
 build:
   stage: build
+  rules: *normal_pipeline
   extends: .npm
   variables:
     # Full history: VitePress shows "last updated" from git.
@@ -92,13 +103,25 @@ build:
     paths:
       - docs/.vitepress/dist/
 
+demo_session_e2e:
+  stage: verify
+  image: mcr.microsoft.com/playwright:v1.58.2-noble
+  extends: .npm
+  needs: [build]
+  rules:
+    - *skip_refresh
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - npm run test:demo-session
+
 release_image:
   stage: release
   image: docker:27.3.1
   tags:
     - docker-build
   interruptible: false
-  needs: [build]
+  needs: [build, demo_session_e2e]
   variables:
     GIT_SUBMODULE_STRATEGY: none
     DOCKER_HOST: tcp://docker:2376
@@ -110,6 +133,7 @@ release_image:
       variables:
         HEALTHCHECK_TCP_PORT: "2376"
   rules:
+    - *skip_refresh
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - 'printf %s "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"'
@@ -138,6 +162,7 @@ deploy_docs_production:
     url: https://docs.mocklet.io
   resource_group: production
   rules:
+    - *skip_refresh
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - 'case "${NOMAD_ADDR:-}" in https://*) ;; *) echo "NOMAD_ADDR must be the private HTTPS Nomad endpoint"; exit 1 ;; esac'
@@ -160,6 +185,7 @@ smoke:
     GIT_STRATEGY: none
     DOCS_URL: https://docs.mocklet.io
   rules:
+    - *skip_refresh
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DOCS_PUBLIC == "true"
   script:
     - sleep 20
@@ -179,3 +205,46 @@ smoke:
         fi
       done
       exit $failed
+
+refresh_demo_mocks:
+  stage: deploy
+  image: node:22-bookworm
+  resource_group: demo-mocks
+  dependencies: []
+  rules:
+    - if: *refresh
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
+      when: manual
+      allow_failure: true
+  artifacts:
+    when: on_failure
+    paths: [docs/.vitepress/docs-mocks.json]
+  script:
+    - |
+      node scripts/demo-mocks.mjs > refresh.log || { cat refresh.log; exit 1; }
+      cat refresh.log
+      grep -qx CHANGED=1 refresh.log || exit 0
+      if [ -z "$DOCS_BOT_TOKEN" ]; then
+        echo "DOCS_BOT_TOKEN is required to commit changed demo URLs. Download docs-mocks.json from the job artifacts."
+        exit 1
+      fi
+      node --input-type=module <<'JS'
+      import { readFileSync } from 'node:fs'
+      const { CI_API_V4_URL, CI_PROJECT_ID, CI_DEFAULT_BRANCH, DOCS_BOT_TOKEN } = process.env
+      const file_path = 'docs/.vitepress/docs-mocks.json'
+      const result = await fetch(`${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/commits`, {
+        method: 'POST',
+        redirect: 'error',
+        headers: { 'PRIVATE-TOKEN': DOCS_BOT_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          branch: CI_DEFAULT_BRANCH,
+          author_name: 'keystr0ke',
+          author_email: 'nikolai.ovdienko@pm.me',
+          commit_message: 'chore: refresh docs demo mocks',
+          actions: [{ action: 'update', file_path, content: readFileSync(file_path, 'utf8') }],
+        }),
+      }).catch(() => {
+        throw new Error('GitLab commit request failed')
+      })
+      if (!result.ok) throw new Error(`GitLab commit failed (HTTP ${result.status})`)
+      JS
