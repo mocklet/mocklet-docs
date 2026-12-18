@@ -4,13 +4,114 @@ description: "Upload a HAR file in the web app and call your first mock in five 
 type: tutorial
 prerequisites: [/get-started/recording-har]
 related: [/guides/web/create-mock, /concepts/mocks]
-draft: true
 ---
 
 # Quick start: web app
 
-Upload a HAR file in the web app and call your first mock in five minutes.
+In this tutorial you upload a recording of a small coffee-shop API, turn it into a
+[mock](/concepts/mocks) and call it. It takes about five minutes and needs only a browser and a
+terminal with `curl`.
 
-::: warning Draft
-This page is being written.
-:::
+## 1. Get a HAR file
+
+Download [coffee-shop.har](https://docs.mocklet.io/examples/coffee-shop.har). It is a [HAR](/concepts/glossary#har) file: a recording of seven requests to a made-up
+API at `https://api.example.com`:
+
+| Request | Recorded answer |
+| --- | --- |
+| `GET /products?page=1` | A list of two products |
+| `GET /products/1` | One product |
+| `GET /products/3` | `404`, product not found |
+| `POST /orders` | `201`, a new order |
+| `GET /orders/ord_1001`, three times | The order as `pending`, then `paid`, then `shipped` |
+
+You can use your own recording instead: see [Recording a good HAR](/get-started/recording-har).
+
+## 2. Sign in
+
+Open [app.mocklet.io](https://app.mocklet.io/) and choose **Sign in with email** or
+**Sign in with Google**. To create an account with email, choose **Register** in the sign-in dialog.
+
+![The sign-in dialog of the web app](/screenshots/web/sign-in.png)
+
+## 3. Upload the HAR
+
+On **Upload HAR**, drop `coffee-shop.har` on the page or choose **Browse**.
+
+![The Record Dashboard with the HAR drop zone](/screenshots/web/upload-har.png)
+
+**Secrets: kept** next to the buttons means the file is stored as it is. The example has no secrets.
+For real recordings, read [Secret redaction](/concepts/redaction) first.
+
+## 4. Choose endpoints
+
+Mocklet checks the file and lists what it found. Every endpoint is selected. The three calls to
+`/orders/ord_1001` are grouped as one endpoint with three [variants](/concepts/glossary#response-variant): three recorded answers to the same request.
+
+![Choose endpoints to mock, with all seven recorded requests selected](/screenshots/web/choose-endpoints.png)
+
+Leave everything selected and choose **Create Mock (7)**.
+
+## 5. Create the mock
+
+The dialog asks for a **Lifetime**: 1 hour, 1 day, 7 days or 30 days. Keep **1 day**. Under
+**More options** you can turn off the HTTPS URL or the recorded latency, or have links in responses
+rewritten to the mock. Keep the defaults and choose **Create Mock**.
+
+![The Create Mock dialog showing the new mock URL](/screenshots/web/create-mock-done.png)
+
+The dialog shows the URL of your mock, such as `https://3ycezysiekij4hst.mocklet.io`. Copy it.
+
+## 6. Call the mock
+
+Put your URL in a variable and send the recorded requests:
+
+```sh
+MOCK=https://3ycezysiekij4hst.mocklet.io   # your URL here
+
+curl "$MOCK/products/1"
+```
+
+```json
+{"id": 1, "name": "Espresso cup", "price": 12.5, "in_stock": true}
+```
+
+The order was recorded three times, so the mock answers the same request three ways, in order:
+
+```sh
+curl "$MOCK/orders/ord_1001"   # {"id": "ord_1001", "status": "pending"}
+curl "$MOCK/orders/ord_1001"   # {"id": "ord_1001", "status": "paid"}
+curl "$MOCK/orders/ord_1001"   # {"id": "ord_1001", "status": "shipped"}
+curl "$MOCK/orders/ord_1001"   # back to "pending"
+```
+
+[Response sequences](/concepts/sequences) explains the order and how to keep the last answer instead.
+
+Now ask for something that was not recorded:
+
+```sh
+curl "$MOCK/products?page=2"
+```
+
+```json
+{"code":"endpoint_not_found","message":"No matching endpoint found"}
+```
+
+The mock answers only what was recorded. `page=2` was never requested, so there is nothing to return.
+
+## 7. See what happened
+
+Open **My Mocks** and choose **Stats** next to your mock. You see hits and misses per endpoint and the
+latest requests. The miss on `page=2` is listed with its reason, **Query parameter values differ**,
+and **Inspect miss** shows the difference.
+
+![An example of mock stats with hits and a miss](/screenshots/web/mock-stats.png)
+
+Stats appear a few seconds after the requests.
+
+## Next steps
+
+- Point your app at the mock URL instead of the real API: [Frontend development against a mock](/guides/testing/frontend).
+- Keep the recording for reuse with **Save as Template**: [Templates and revisions](/concepts/templates).
+- Learn the rest of the web app, starting with [Create a mock from a HAR](/guides/web/create-mock).
+- Record your own traffic with the [browser extension](/get-started/extension).
