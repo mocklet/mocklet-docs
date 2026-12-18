@@ -1,15 +1,87 @@
 ---
 title: "From Optic"
-description: "Move from Optic to Mocklet drift checks."
+description: "Move from Optic to Mocklet: keep your OpenAPI file as the source of truth, replace traffic capture with HAR recordings, and use drift checks and contract patches for changes."
 type: guide
-related: [/concepts/drift, /guides/testing/drift-ci]
-draft: true
+related: [/concepts/drift, /guides/testing/drift-ci, /guides/web/contract-patches]
 ---
 
 # From Optic
 
-Move from Optic to Mocklet drift checks.
+[Optic](https://github.com/opticdev/optic) compared an [OpenAPI](https://www.openapis.org/) document with captured traffic and
+with earlier versions of itself, and suggested updates to the document. Mocklet covers the same
+ground with different pieces. This guide maps them and moves one service at a time, with Optic still
+running until the last step.
 
-::: warning Draft
-This page is being written.
-:::
+## How the pieces map
+
+| In Optic | In Mocklet |
+| --- | --- |
+| Captured traffic | A [HAR](/concepts/glossary#har) recording, kept as a file or a [template](/concepts/templates) |
+| Checking live traffic against the spec | [Drift checks](/concepts/drift#drift-checks): live responses against a recording, in CI |
+| Updating the spec from traffic | [Contract patches](/guides/web/contract-patches): a proposed change from one recorded request, reviewed and applied |
+| Breaking-change detection between spec versions | The breaking-change analysis of a contract patch, using the [oasdiff](https://github.com/oasdiff/oasdiff) rules |
+| Mocks | A [mock](/concepts/mocks) built from the recording |
+
+Two differences matter:
+
+- A drift check compares live responses with a **recording**, not with the OpenAPI document. The
+  recording is the baseline.
+- A contract patch is made from **one** request at a time and reviewed by a person. Nothing updates
+  the document on its own.
+
+## Before you start
+
+Keep these until the migration is done:
+
+- the last reviewed OpenAPI file and its history;
+- the Optic configuration and CI jobs, which document what you checked;
+- the list of services, environments and authentication modes Optic saw.
+
+Keep your OpenAPI linter and any spec-to-spec breaking-change check in CI. Mocklet does not lint
+OpenAPI documents.
+
+## 1. Record a baseline
+
+Start with one service and one representative flow, on a development or sandbox environment with
+test accounts. Record it with the [browser extension](/guides/extension/capture), or save HAR from
+your client or a proxy ([Recording a good HAR](/get-started/recording-har)). Record success and error
+cases.
+
+Remove secrets before the file goes anywhere: turn on **Redact secrets before upload**, or remove
+tokens from the file yourself. A token committed to a repository stays in its history. See [Secret redaction](/concepts/redaction).
+
+## 2. Run drift checks in CI
+
+Commit the HAR to the repository, or save it as a template, and add a scheduled job that calls the
+live API and compares each response with the recording. The full setup is in
+[Drift checks in CI](/guides/testing/drift-ci). This replaces Optic's traffic checks: the job fails
+when a field disappears, changes type, or appears unannounced.
+
+## 3. Move the contract
+
+In a [workspace](/concepts/workspaces), import your OpenAPI file on the **Contracts** page. When a
+drift check reports an intended change, record the request and propose a patch from it. Reviewers
+see the diff and the breaking changes, accept or reject each change, and apply. See
+[Contract patches](/guides/web/contract-patches).
+
+A proposal describes the operation only as the one recorded response shows it, so it can replace
+hand-written descriptions and drop `required` fields. Keep the OpenAPI file in version control and
+read the diff of every `REPLACE` before you accept it.
+
+## 4. Use the recording as a mock
+
+The same recording gives the service's consumers a mock to test against; see
+[Create a mock from a HAR](/guides/web/create-mock).
+
+## 5. Retire Optic
+
+Turn off the Optic job for the service once the drift check runs, the contract is in Mocklet or still
+checked in your repository, and the team knows which job now fails on breaking changes. Then repeat
+for the next service.
+
+## Checklist
+
+- The original OpenAPI file and Optic configuration are still in version control.
+- Each migrated service has a recording without live credentials and a scheduled drift check.
+- CI still lints the OpenAPI file and checks it for breaking changes.
+- Someone owns reviewing contract patches.
