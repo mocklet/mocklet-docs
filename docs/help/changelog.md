@@ -45,6 +45,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### CLI
 
+- **0.7.2** (December 18): `mocklet --help` links to the [CLI reference](/reference/cli/), and
+  authentication, network and server errors end with a link to
+  [Troubleshooting](/help/troubleshooting#cli).
 - **0.7.1** (December 18): HTTPS is on by default for `mock create`, `template create`, `template spawn`
   and bundle import. Pass `--ssl-enabled=false` or `--default-ssl=false` to opt out. Local `mock serve`
   stays on HTTP.
@@ -70,12 +73,16 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### MCP server
 
+- **1.5.1** (December 18): the server sends instructions with links to this documentation when a
+  client connects, and its MCP Registry entry links here.
 - **1.5.0** (December 18): `mocklet_extend_mock` changes an active mock's lifetime.
   `mocklet_create_mock` and `mocklet_spawn_mock` accept `sequence_mode`. See [MCP tools](/reference/mcp).
 - **1.3.0** (December 5): listed in the official MCP Registry as `io.mocklet/mcp`.
 
 ### Test plugins
 
+- [Playwright](/integrations/playwright) **0.2.1** and [pytest](/integrations/pytest) **0.2.1**
+  (December 18): the npm and PyPI pages link to this documentation.
 - [Playwright](/integrations/playwright) **0.2.0** (December 18): `mockletSessionHeaders(testInfo)`
   gives each test and retry its own response sequence on a shared mock.
 - [pytest](/integrations/pytest) **0.2.0** (December 18): the `mocklet_session` fixture supplies
