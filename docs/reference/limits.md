@@ -74,18 +74,18 @@ When you hit a limit, the API answers with an error you can read: `413` for a bo
 
 | Limit | Value | Source |
 | --- | --- | --- |
-| [HAR](/concepts/glossary#har) sent through the remote MCP server (`har_content` or an upload) | 5 MB | mocklet-mcp (MCP_MAX_HAR_BYTES default) |
-| Body of one request to `https://mcp.mocklet.io/mcp` | 8 MB | mocklet-mcp (MCP_MAX_BODY_BYTES default) |
-| Requests per account | 20 per second, bursts up to 40, then `429` | mocklet-mcp (MCP_RATE_LIMIT_RPS default) |
-| Uploads through upload links per account | 10 per minute | mocklet-mcp (upload rate limit) |
-| Upload link valid for | 15 minutes, one upload | mocklet-mcp (upload URL signer) |
-| Uploaded HAR kept for | up to 1 day | mocklet-mcp (upload sweeper) |
-| Time for one tool call | 55 seconds | mocklet-mcp (tool call timeout) |
-| OAuth access token lifetime | 1 hour | harmockery `internal/auth/oauth` |
-| OAuth refresh token, valid after its last use | 30 days | harmockery `internal/auth/oauth` |
-| OAuth consent page valid for | 10 minutes | harmockery `internal/auth/oauth` |
+| [HAR](/concepts/glossary#har) sent through the remote MCP server (`har_content` or an upload) | 5 MB | mocklet-mcp `internal/remote/config.go` |
+| Body of one request to `https://mcp.mocklet.io/mcp` | 8 MB | mocklet-mcp `internal/remote/config.go` |
+| Requests per account | 20 per second, bursts up to 40, then `429` | mocklet-mcp `internal/remote/config.go` |
+| Uploads through upload links per account | 10 per minute | mocklet-mcp `internal/uploads/service.go` |
+| Upload link valid for | 15 minutes, one upload | mocklet-mcp `internal/uploads/service.go` |
+| Uploaded HAR kept for | up to 1 day | mocklet-mcp `internal/uploads/service.go` |
+| Time for one tool call | 55 seconds | mocklet-mcp `internal/remote/config.go` |
+| OAuth access token lifetime | 1 hour | harmockery `internal/app/oauthserver/service.go` |
+| OAuth refresh token, valid after its last use | 30 days | harmockery `internal/app/oauthserver/service.go` |
+| OAuth consent page valid for | 10 minutes | harmockery `internal/app/oauthserver/service.go` |
 
-Server values are from harmockery `a3f822b` and mocklet-mcp `main`.
+Server values are from harmockery `a3f822b` and mocklet-mcp `5796a30`.
 <!-- limits:end -->
 
 ## Need more?

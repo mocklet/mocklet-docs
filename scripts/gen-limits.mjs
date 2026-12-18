@@ -62,7 +62,7 @@ function format(row) {
 
 function source(row) {
   if (row.contract || row.source === 'contract') return 'OpenAPI contract'
-  if (row.repo) return `${row.repo} (${row.source.split(' (')[0]})`
+  if (row.repo) return `${row.repo} \`${row.source.split(' ')[0]}\``
   return `harmockery \`${row.source.split(' ')[0]}\``
 }
 

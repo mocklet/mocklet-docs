@@ -89,8 +89,7 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 | `mocklet_list_templates` | List templates | read-only | yes | `mocklet:read` | both |
 | `mocklet_get_template_openapi` | Get template OpenAPI | read-only | yes | `mocklet:read` | both |
 | `mocklet_download_template_har` | Download template HAR | read-only | yes | `mocklet:read` | both |
-| `mocklet_create_upload_url` | | changes data | no | `mocklet:write` | remote |
-| `mocklet_upload_har` | | changes data | no | `mocklet:write` | remote, Claude directory connector only |
+| `mocklet_create_upload_url` | Create HAR upload link | changes data | no | `mocklet:write` | remote |
 | `mocklet_create_mock` | Create mock from HAR | changes data | no | `mocklet:write` | both |
 | `mocklet_spawn_mock` | Spawn mock from template | changes data | no | `mocklet:write` | both |
 | `mocklet_extend_mock` | Change mock lifetime | changes data | no | `mocklet:write` | both |
@@ -114,8 +113,7 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 | Tool | Arguments | What it does |
 | --- | --- | --- |
 | `mocklet_validate_har` | HAR **required** | Uploads the HAR for validation only and returns the validation report. Nothing is stored. |
-| `mocklet_create_upload_url` | none | Remote only. Returns `upload_id`, a one-time `upload_url`, `max_bytes` and `expires_at`, and a ready `curl` command that uploads a file to it. |
-| `mocklet_upload_har` | the file | Remote only. Takes a file attached in Claude and returns its `upload_id`. Available only to the Mocklet connector from the Claude directory. |
+| `mocklet_create_upload_url` | none | Remote only. Returns `upload_id`, a single-use `upload_url`, `method` (`PUT`), `max_bytes`, `expires_at` and a ready `command` that uploads a file with `curl`. |
 
 ### Mocks
 
@@ -156,12 +154,13 @@ TTL: one hour, shorter than the one day the web app and the CLI use.
 
 The four tools that read a HAR (`mocklet_validate_har`, `mocklet_create_mock`,
 `mocklet_create_template`, `mocklet_upload_template_revision`) take exactly one source. Passing
-none or two is an error.
+none or two is an error. The remote server refuses `har_file_path` and says which arguments to use
+instead.
 
 | Argument | Server | How it works |
 | --- | --- | --- |
 | `har_content` | remote | The HAR as a JSON string in the tool call. Works in every client, including ChatGPT and Claude on the web. |
-| `upload_id` | remote | A file uploaded before the call, through `mocklet_create_upload_url` or `mocklet_upload_har`. |
+| `upload_id` | remote | A file uploaded before the call through `mocklet_create_upload_url`. An `upload_id` works once, and only with the credentials that created it. |
 | `har_file_path` | local | An absolute path on the machine (or container) where the local server runs. |
 
 To upload a file, the agent first calls `mocklet_create_upload_url`. The link it returns accepts one
