@@ -10,8 +10,8 @@ related: [/reference/api/auth, /guides/teams/service-tokens, /reference/mcp]
 
 When you connect Claude, ChatGPT, Claude Code or another AI client to the
 [remote MCP server](/integrations/mcp#remote-server-recommended), you approve it once on a Mocklet
-consent page. Each approval is a *connected app*. It keeps working until you revoke it, so check the
-list from time to time.
+consent page. Each approval is a *connected app*. It keeps working until you revoke it or leave it
+unused for 30 days, so check the list from time to time.
 
 ## What you approve
 

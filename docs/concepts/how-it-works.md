@@ -39,7 +39,7 @@ flowchart LR
 
 ## AI assistants
 
-AI assistants reach Mocklet through the MCP server. The remote server at `mcp.mocklet.io` calls the
+AI assistants reach Mocklet through the [MCP](/concepts/glossary#mcp) server. The remote server at `mcp.mocklet.io` calls the
 same Management API on your behalf, after you sign in once and approve the assistant.
 
 ```mermaid

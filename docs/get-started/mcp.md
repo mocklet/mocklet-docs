@@ -8,7 +8,7 @@ related: [/integrations/mcp, /reference/mcp, /guides/teams/connected-apps]
 # Quick start: AI assistants (MCP)
 
 The Mocklet MCP server lets an AI assistant work with Mocklet for you: create a [mock](/concepts/mocks)
-from a HAR file, spawn one from a [template](/concepts/templates), read its stats. It works with any
+from a [HAR](/concepts/glossary#har) file, spawn one from a [template](/concepts/templates), read its stats. It works with any
 client that supports the [Model Context Protocol](https://modelcontextprotocol.io/), such as Claude,
 ChatGPT, Claude Code, Codex, Cursor and VS Code.
 
@@ -68,7 +68,7 @@ shows which app asks for access and the address it returns to:
 - click **Allow**.
 
 The browser returns to the client, which now lists the Mocklet tools. The app keeps access until you
-revoke it under **Settings → Connected apps** in the web app. See
+revoke it under **Settings → Connected apps** in the web app, or until it goes unused for 30 days. See
 [Connected apps](/guides/teams/connected-apps).
 
 ## 3. Ask for a mock
@@ -99,7 +99,8 @@ Other things to try:
 
 If your client should read HAR files straight from disk, work without the remote server, or you
 need files over 5 MB, install the local server. It signs in with a
-[service token](/guides/teams/service-tokens):
+[service token](/guides/teams/service-tokens): create one under **Settings → Automation**, put it in
+`MOCKLET_SERVICE_TOKEN`, then run:
 
 ```sh
 curl -fsSL https://gitlab.com/keystr0ke/mocklet-mcp/-/raw/main/scripts/install.sh | bash -s -- claude --token "$MOCKLET_SERVICE_TOKEN"
