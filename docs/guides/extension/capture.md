@@ -30,6 +30,8 @@ The **Mocklet** tab in the developer tools records the requests of the inspected
    counts what was recorded so far.
 4. Choose **Recording... Stop**.
 
+![The Mocklet tab while recording: Recording... Stop, Captured: 7 requests · 5 endpoints](/screenshots/extension/recording.webp)
+
 **Clear** empties the recording so you can start again.
 
 The panel records only while the developer tools stay open on that tab. If nothing arrives within a

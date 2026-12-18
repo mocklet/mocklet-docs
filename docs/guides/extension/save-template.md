@@ -25,6 +25,8 @@ as a scenario. This guide saves a recording from the extension as a template.
    `Checkout: card declined`, since the replay panel lists scenarios by name.
 6. Choose **Save Template**.
 
+![The Save as Template dialog with the name Checkout: card declined and default lifetime, SSL and latency](/screenshots/web/save-template.webp)
+
 The form also sets the defaults of mocks spawned from the template: lifetime, HTTPS and latency.
 See [Manage templates](/guides/web/templates#save-a-recording-as-a-template).
 
