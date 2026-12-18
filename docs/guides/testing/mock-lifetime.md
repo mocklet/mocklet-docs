@@ -40,7 +40,12 @@ mocklet template update <template-id> --default-ttl 604800   # 7 days
 
 ## Extend a running mock
 
-To keep an active mock for another 30 days, replace `abc123` with its ID. Use either `--ttl`
+In the [web app](https://app.mocklet.io), open **My Mocks** and choose **Extend** next to an active
+mock. Pick **1 day**, **7 days**, **30 days** or **Custom** for 1 to 365 days, then choose **Extend**.
+
+![The Extend mock dialog over the My Mocks list, with Duration set to 1 day](/screenshots/web/extend-mock.png)
+
+From the CLI, to keep an active mock for another 30 days, replace `abc123` with its ID. Use either `--ttl`
 or `--ttl-seconds`. With [MCP](/reference/mcp#mocks), call `mocklet_extend_mock` with the same
 ID and a lifetime in seconds. For the [Management API](/reference/api/), set `$MOCKLET_TOKEN`
 to your [service token](/guides/teams/service-tokens).
