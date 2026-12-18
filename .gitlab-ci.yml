@@ -148,7 +148,8 @@ deploy_docs_production:
       -var "app_node_id=${APP_NODE_ID:?Configure APP_NODE_ID for this environment}"
       deploy/nomad/docs.nomad.hcl
 
-# Checks the public site after a deploy: every sitemap URL answers 200.
+# Checks the public site after a deploy: every sitemap URL answers 200 and can be indexed
+# (no robots noindex meta, no X-Robots-Tag header), and robots.txt and llms.txt are served.
 # Runs once the gateway routes docs.mocklet.io (project variable DOCS_PUBLIC=true).
 smoke:
   stage: .post
@@ -164,10 +165,16 @@ smoke:
     - sleep 20
     - curl -fsS "$DOCS_URL/healthz"
     - curl -fsS "$DOCS_URL/sitemap.xml" -o sitemap.xml
+    - curl -fsS "$DOCS_URL/robots.txt" | grep -qx 'Allow: /'
+    - curl -fsS -o /dev/null "$DOCS_URL/llms.txt"
+    - curl -fsS -o /dev/null "$DOCS_URL/llms-full.txt"
     - |
       failed=0
       for url in $(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g'); do
-        code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+        code=$(curl -s -D headers.txt -o page.html -w '%{http_code}' "$url")
         [ "$code" = 200 ] || { echo "$code $url"; failed=1; }
+        if grep -qi '^x-robots-tag:' headers.txt || grep -qi '<meta name="robots"' page.html; then
+          echo "not indexable: $url"; failed=1
+        fi
       done
       exit $failed
