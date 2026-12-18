@@ -11,12 +11,6 @@ Self-hosted Mocklet is the same server that runs Mocklet Cloud, packaged as one 
 runs the web UI, the API, sign-in and the mock runtime in one process, on infrastructure you control.
 Mocks, recordings and request logs stay inside your network.
 
-::: warning First release pending
-The deployment files and guides are ready, and the first public release of the server image is being
-prepared. Watch the [mocklet-self-hosted releases](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases)
-for it.
-:::
-
 ## Choose how to run Mocklet
 
 | You want | Use |
@@ -55,8 +49,9 @@ After installing, set up [sign-in](/self-hosting/sign-in) and [email](/self-host
 the [CLI and other clients](/self-hosting/compose#connect-clients) at your server. To bring templates over
 from Mocklet Cloud, see [Move templates from Mocklet Cloud](/self-hosting/migrate-from-cloud).
 
-The image will be published as `mocklet/mocklet` on Docker Hub, mirrored to `ghcr.io/mocklet/mocklet`,
-and signed with cosign. See [Security hardening](/self-hosting/security) to verify it.
+The image is published as `mocklet/mocklet` on Docker Hub, mirrored to `ghcr.io/mocklet/mocklet`,
+and signed with cosign. Releases are listed on the
+[mocklet-self-hosted releases page](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases). See [Security hardening](/self-hosting/security) to verify it.
 
 ## License
 
