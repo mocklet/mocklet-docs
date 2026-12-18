@@ -59,7 +59,7 @@ patch is applied.
 
 ## 4. Review the patch
 
-![A non-breaking patch that adds roast to GET /products/{id}, with its unified diff and one pending change](/screenshots/web/contract-review.png)
+![A non-breaking patch that adds roast to GET /products/{id}, with its unified diff and one pending change](/screenshots/web/contract-review.webp)
 
 **4. Review and apply** shows:
 
