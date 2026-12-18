@@ -16,7 +16,7 @@ page and turn the recording into a [mock](/concepts/mocks).
 | Browser | Get it from |
 | --- | --- |
 | Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/mocklet) |
-| Chrome, Edge and other Chromium browsers | [Chrome Web Store](https://chromewebstore.google.com/detail/mocklet-devtools/pibicfgebccefeabinonmjdnifggffno) |
+| Chrome and other Chromium browsers | [Chrome Web Store](https://chromewebstore.google.com/detail/mocklet-devtools/pibicfgebccefeabinonmjdnifggffno) |
 
 The extension is called **Mocklet DevTools**. See [Install](/guides/extension/install) for details on
 permissions.
@@ -30,12 +30,15 @@ permissions.
 
 ## 3. Record
 
-1. Choose **Start Recording**.
+Recording a page where you are signed in with a real account? Read
+[Secrets in recordings](#secrets-in-recordings) first.
+
+1. Choose **Start Recording**. The button changes to **Recording... Stop**.
 2. Use the page: click through the screens whose requests you need. Reload the page if the requests
    happen on load.
-3. Choose **Stop Recording**.
+3. Choose **Recording... Stop**.
 
-The panel counts the captured requests and endpoints as you go.
+**Captured: N** counts the recorded requests as you go.
 
 ::: tip Record only what you need
 The recording can include analytics, fonts and images along with the API calls. You can leave them out in
@@ -45,13 +48,14 @@ the next step, but a short, focused recording is easier to work with. See
 
 ## 4. Choose endpoints and create the mock
 
-The panel lists what it recorded, exactly like the web app does after an upload.
+1. Choose **Continue in Mocklet**. The recording opens in the [web app](https://app.mocklet.io/) on
+   **Choose endpoints to mock**.
 
-![Choose endpoints to mock](/screenshots/web/choose-endpoints.png)
+   ![Choose endpoints to mock](/screenshots/web/choose-endpoints.png)
 
-1. Clear the endpoints you do not want, for example third-party analytics.
-2. Choose **Create Mock**.
-3. Pick a **Lifetime** and choose **Create Mock** in the dialog.
+2. Clear the endpoints you do not want, for example third-party analytics.
+3. Choose **Create Mock (N)**.
+4. Pick a **Lifetime** and choose **Create Mock** in the dialog.
 
 The dialog shows the URL of the new mock. Call it like any API:
 
@@ -62,6 +66,8 @@ curl https://<mock-id>.mocklet.io/<recorded-path>   # your mock URL and a path f
 The mock answers recorded requests with the recorded responses. Anything else gets
 `404 endpoint_not_found`.
 
+To keep the recording as a file instead, choose **Download HAR** in the Mocklet panel.
+
 ## Secrets in recordings
 
 A recording made while you are signed in to a site contains your session cookies and tokens. By
@@ -71,7 +77,7 @@ default the extension keeps them. Before you record a real account, turn on
 
 ## Next steps
 
-- Keep the recording with **Save as Template**: [Save as template](/guides/extension/save-template).
+- Keep the recording as a template, to spawn mocks and replay it later: [Save as template](/guides/extension/save-template).
 - Play a recording back on the live site, without changing its code:
   [Replay on a live site](/guides/extension/replay).
 - Learn the recording options: [Capture traffic](/guides/extension/capture).
