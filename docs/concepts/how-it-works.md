@@ -37,6 +37,25 @@ flowchart LR
   directly from a HAR or spawn one from a template.
 - **Runtime.** The public server that answers requests sent to a mock's URL.
 
+## AI assistants
+
+AI assistants reach Mocklet through the MCP server. The remote server at `mcp.mocklet.io` calls the
+same Management API on your behalf, after you sign in once and approve the assistant.
+
+```mermaid
+flowchart LR
+    ai["AI client<br/>(Claude, ChatGPT, Claude Code)"] -->|"MCP over HTTPS"| mcp["Remote MCP server<br/>mcp.mocklet.io"]
+    ai -.->|"sign-in and consent<br/>(once)"| auth["Authorization server<br/>auth.mocklet.io"]
+    mcp -->|"checks the grant"| auth
+    mcp -->|"acts as you"| api["Management API<br/>api.mocklet.io"]
+    api --> mock["Mocks and templates"]
+```
+
+The assistant gets a token that works only with the MCP server, and only with the access you
+approved. You can revoke it under [Connected apps](/guides/teams/connected-apps). A
+[local MCP server](/integrations/mcp#local-server-stdio) runs on your machine instead and uses a
+service token.
+
 ## What happens to a request
 
 The mock ID is the first label of the runtime host name. A request to
@@ -66,7 +85,7 @@ All clients talk to the same Management API, so a mock created in one shows up i
 | [Web app](/get-started/web) | Uploading a HAR, choosing endpoints, reading stats |
 | [Browser extension](/get-started/extension) | Recording traffic and replaying it on a live site |
 | [CLI](/get-started/cli) | Scripts and CI pipelines |
-| [MCP server](/get-started/mcp) | Letting an AI assistant create and inspect mocks |
+| [MCP server](/get-started/mcp) | Letting an AI assistant create and inspect mocks, from Claude, ChatGPT or a coding agent |
 | [Playwright](/integrations/playwright) and [pytest](/integrations/pytest) | Starting a mock per test run |
 | [Insomnia](/integrations/insomnia) | Checking live responses for [drift](/concepts/drift) while you work |
 

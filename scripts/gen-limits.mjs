@@ -62,6 +62,7 @@ function format(row) {
 
 function source(row) {
   if (row.contract || row.source === 'contract') return 'OpenAPI contract'
+  if (row.repo) return `${row.repo} (${row.source.split(' (')[0]})`
   return `harmockery \`${row.source.split(' ')[0]}\``
 }
 
@@ -70,7 +71,8 @@ for (const section of data.sections) {
   out += `\n## ${section.title}\n\n| Limit | Value | Source |\n| --- | --- | --- |\n`
   for (const row of section.rows) out += `| ${row.limit} | ${format(row)} | ${source(row)} |\n`
 }
-out += `\nServer values are from harmockery \`${data.harmockery_ref}\`.\n`
+out += `\nServer values are from harmockery \`${data.harmockery_ref}\`` +
+  (data['mocklet-mcp_ref'] ? ` and mocklet-mcp \`${data['mocklet-mcp_ref']}\``: '') + '.\n'
 
 const page = readFileSync(pagePath, 'utf8')
 const start = page.indexOf(START)

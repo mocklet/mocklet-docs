@@ -31,7 +31,7 @@ features:
     details: Create mocks and run contract drift checks from scripts and pipelines.
     link: /get-started/cli
   - title: AI assistants
-    details: Let Claude, Cursor and other MCP clients create and inspect mocks.
+    details: Add mcp.mocklet.io to Claude, ChatGPT, Cursor or Codex and let the assistant create and inspect mocks.
     link: /get-started/mcp
   - title: Test frameworks
     details: Plug mocks into Playwright and pytest, with isolated sessions per worker.
