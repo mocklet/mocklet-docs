@@ -59,7 +59,7 @@ The mock answers at `base_url` as soon as the call returns.
 | Setting | Default in the API | What it does |
 | --- | --- | --- |
 | `ttl_seconds` | none, required | Lifetime in seconds, from 1 to 31,536,000 (one year) |
-| `ssl_enabled` | `false` | Return an `https://` URL in `base_url`. The mock answers over HTTPS either way |
+| `ssl_enabled` | `true` | Return an `https://` URL in `base_url`. The mock answers over HTTPS either way; pass `ssl_enabled=false` for an `http://` URL |
 | `latency_emulation` | `false` | Wait about as long as the recorded response took; see [Latency, SSL and failures](/guides/web/latency-failures) |
 | `sequence_mode` | `cycle` | `cycle` or `stick_last`; see [Response sequences](/concepts/sequences) |
 | `redact_secrets` | `true` | Replace secrets with `[REDACTED]`; see [Secret redaction](/concepts/redaction) |

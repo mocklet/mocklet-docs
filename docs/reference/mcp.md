@@ -59,8 +59,7 @@ For `mocklet_create_mock` and `mocklet_spawn_mock`, `sequence_mode` accepts `cyc
 `stick_last`. Omit it to use the server's [sequence default](/concepts/sequences).
 
 `mocklet_create_mock` does not set `ssl_enabled`, so the server default applies: `base_url` starts
-with `http://`. The mock answers over HTTPS too, and plain HTTP requests are redirected to it with
-`301`. Note the default TTL: one hour, shorter than the one day the web app and the CLI use.
+with `https://`. Plain HTTP requests to the mock are redirected to HTTPS with `301`. Note the default TTL: one hour, shorter than the one day the web app and the CLI use.
 
 ### Templates
 

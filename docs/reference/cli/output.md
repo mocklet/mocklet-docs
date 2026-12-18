@@ -37,7 +37,7 @@ hide `json` output.
 With [jq](https://jqlang.org/) you can pick fields from `json` output:
 
 ```sh
-MOCK=$(mocklet mock create checkout.har --ttl-seconds 3600 --ssl-enabled --output json | jq -r .base_url)
+MOCK=$(mocklet mock create checkout.har --ttl-seconds 3600 --output json | jq -r .base_url)
 ```
 
 ## Exit codes

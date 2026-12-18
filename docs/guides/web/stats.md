@@ -83,8 +83,8 @@ From the difference you can tell what to do:
 - A path your app should not call at all: fix the app.
 
 ::: warning Stored requests contain what the client sent
-Up to 500 unmatched requests are kept per mock. Credentials in headers are masked, but bodies, other
-headers and the client's IP address in forwarding headers are stored as sent. Do not send real
+Up to 500 unmatched requests are kept per mock. Credentials in headers are masked, but bodies and other
+headers are stored as sent. The client's IP address and CDN headers are not stored. Do not send real
 personal data to a mock. See [Secret redaction](/concepts/redaction).
 :::
 

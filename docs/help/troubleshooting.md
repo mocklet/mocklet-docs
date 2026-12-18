@@ -49,8 +49,9 @@ closest recorded request. Stats can take up to 5 seconds to show a new request.
 `Authorization` headers and cookies unless you allow sensitive data in DevTools. If your app sends the
 header, add an ignore rule for it. See [Record a HAR file](/get-started/recording-har).
 
-**`GET /health` returns `{"status":"ok"}` instead of the recorded response.** `/health` on a mock host
-is answered by the runtime itself, so a recorded `/health` is never served. See [Runtime behaviour](/reference/runtime#reserved-path).
+**`GET /health` returns `{"status":"ok"}` instead of the recorded response.** The runtime answers
+`/health` itself only when no recording matches. Check that the HAR has a `GET` or `HEAD /health` entry
+and that it is not excluded from the mock. See [Runtime behaviour](/reference/runtime#reserved-path).
 
 **Repeated requests return responses in an unexpected order.** Requests recorded more than once form a
 [sequence](/concepts/sequences). Restart the mock to go back to the first response. When tests run in
