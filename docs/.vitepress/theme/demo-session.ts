@@ -11,9 +11,9 @@ export const SESSION_HEADER = 'X-Mocklet-Session'
 const STORAGE_KEY = 'mocklet-docs-session'
 
 const demoOrigins = new Set(
-  (demoMocks.mocks as Array<{ origin: string }>).flatMap((mock) => {
+  (demoMocks.mocks as Array<{ base_url: string }>).flatMap((mock) => {
     try {
-      return [new URL(mock.origin).origin]
+      return [new URL(mock.base_url).origin]
     } catch {
       return []
     }
