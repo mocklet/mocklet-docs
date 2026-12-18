@@ -27,11 +27,21 @@ and gets the response at that position. What happens after the last response dep
 `stick_last` suits polling: once the job reports `done`, it stays done. Mocks spawned for
 [browser replay](/guides/extension/replay) use `stick_last` unless you choose otherwise.
 
-Set the mode when you create or spawn the mock:
+Set `--sequence-mode` to `cycle` or `stick_last` when you create or spawn the mock. With
+[MCP](/reference/mcp), pass the same value as `sequence_mode` to `mocklet_create_mock` or
+`mocklet_spawn_mock`. Omit the option to use the server default.
 
 `$MOCKLET_TOKEN` in the examples is your API token: see [Service users and tokens](/guides/teams/service-tokens).
 
 ::: code-group
+
+```sh [CLI]
+mocklet mock create job-polling.har --ttl-seconds 3600 --sequence-mode stick_last
+```
+
+```sh [CLI: spawn]
+mocklet template spawn 01hxyztemplateid --sequence-mode stick_last
+```
 
 ```sh [curl]
 curl -X POST "https://api.mocklet.io/api/v1/mocks?ttl_seconds=3600&sequence_mode=stick_last" \
@@ -69,7 +79,7 @@ X-Mocklet-Session: checkout-test-7
 
 - Each session value has its own counter for every recorded request. A new session starts at the
   first response.
-- The value is 1 to 64 characters: letters, digits, `-` and `_`. Any other value returns
+- The value is 1 to 64 characters: ASCII letters, digits, `-` and `_`. In Mocklet Cloud, any other value returns
   `400 invalid_session_header`.
 - The header is not part of the [request key](/concepts/matching#the-request-key), so it never
   causes a miss.
@@ -79,6 +89,7 @@ X-Mocklet-Session: checkout-test-7
 - A mock keeps up to 10,000 sessions at a time in Mocklet Cloud, and up to 1,000 in a
   [hybrid runner](/self-hosting/hybrid-runner) or a self-hosted server without Redis. Requests from sessions beyond
   the limit use the common counter.
+- Local `mocklet mock serve` keeps up to 1,000 sessions. Invalid IDs use the common counter.
 - Browsers may send the header from other origins: the runtime allows it in CORS preflight.
 
 Restarting a mock resets session counters too. [Parallel tests on one mock](/guides/testing/parallel-sessions)
