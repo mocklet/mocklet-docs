@@ -10,11 +10,15 @@
     "preview": "vitepress preview docs",
     "check": "node scripts/check-pages.mjs && node scripts/gen-limits.mjs --check && markdownlint-cli2",
     "gen:limits": "node scripts/gen-limits.mjs",
-    "gen:cli": "node scripts/gen-cli-reference.mjs"
+    "gen:cli": "node scripts/gen-cli-reference.mjs",
+    "gen:api-har": "node scripts/gen-api-demo-har.mjs",
+    "demo-mocks": "node scripts/demo-mocks.mjs",
+    "test:demo-session": "playwright test tests/demo-session.spec.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
+    "@playwright/test": "1.58.2",
     "markdownlint-cli2": "^0.24.2",
     "medium-zoom": "^1.1.2",
     "mermaid": "^11.17.2",
