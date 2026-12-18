@@ -39,3 +39,29 @@ paths:
                   next_page:
                     type: integer
                     nullable: true
+  /products/{id}:
+    get:
+      summary: Get one product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The product
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, name, price, in_stock]
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  price:
+                    type: number
+                  in_stock:
+                    type: boolean

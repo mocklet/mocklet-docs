@@ -19,9 +19,9 @@ editors can import, review and apply; viewers can only read.
 Download the two example files:
 
 - [coffee-shop-openapi.yaml](https://docs.mocklet.io/examples/coffee-shop-openapi.yaml), a contract
-  with one operation, `GET /products`;
+  with two operations, `GET /products` and `GET /products/{id}`;
 - [products-with-roast.har](https://docs.mocklet.io/examples/products-with-roast.har), one recorded
-  `GET /products?page=1` whose products have a new field, `roast`.
+  `GET /products/1` whose product has a new field, `roast`.
 
 ## 1. Import a starting contract
 
@@ -49,7 +49,7 @@ contract. Choose the file under **3. Propose a patch from traffic** and choose *
 To cut one entry out of a larger recording, use [jq](https://jqlang.org/):
 
 ```sh
-jq '.log.entries |= [.[] | select(.request.method == "GET" and (.request.url | endswith("/products?page=1")))][:1]' \
+jq '.log.entries |= [.[] | select(.request.method == "GET" and (.request.url | endswith("/products/1")))][:1]' \
   recording.har > one-entry.har
 ```
 
@@ -59,7 +59,7 @@ patch is applied.
 
 ## 4. Review the patch
 
-![A proposed patch with its unified diff and pending changes](/screenshots/web/contract-review.png)
+![A non-breaking patch that adds roast to GET /products/{id}, with its unified diff and one pending change](/screenshots/web/contract-review.png)
 
 **4. Review and apply** shows:
 
@@ -70,16 +70,16 @@ patch is applied.
   [oasdiff](https://github.com/oasdiff/oasdiff);
 - **Unified diff** between the current contract and the proposal;
 - **Stable changes**: each change with its operation and location, such as
-  `REPLACE /paths/~1products/get`, and **Accept change** / **Reject change**.
+  `REPLACE /paths/~1products~1{id}/get`, and **Accept change** / **Reject change**.
 
 Read the diff, not only the badge. The proposal is merged into the existing operation, so the summary,
 description, parameters and `required` lists you wrote stay. Only what the recorded response adds or
-contradicts shows up as a change. In the example it adds `roast` as a nullable string to the products
-in the response.
+contradicts shows up as a change. In the example the only change is `roast`, added as a string to
+the product in the response.
 
-A concrete path from the request is matched to a templated path the contract already has: a recorded
-`/products/1` becomes a change to `/products/{id}`. A request to a path the contract does not have yet
-is proposed as `ADD`. Such a patch is usually non-breaking.
+A concrete path from the request is matched to a templated path the contract already has: the
+recorded `/products/1` becomes a change to `/products/{id}`. A request to a path the contract does
+not have yet is proposed as `ADD`. Such a patch is usually non-breaking.
 
 ## Propose a patch from text
 
