@@ -32,13 +32,13 @@ You can use your own recording instead: see [Recording a good HAR](/get-started/
 Open [app.mocklet.io](https://app.mocklet.io/) and choose **Sign in with email** or
 **Sign in with Google**. To create an account with email, choose **Register** in the sign-in dialog.
 
-![The sign-in dialog of the web app](/screenshots/web/sign-in.png)
+![The sign-in dialog of the web app](/screenshots/web/sign-in.webp)
 
 ## 3. Upload the HAR
 
 On **Upload HAR**, drop `coffee-shop.har` on the page or choose **Browse**.
 
-![The Record Dashboard with the HAR drop zone](/screenshots/web/upload-har.png)
+![The Record Dashboard with the HAR drop zone](/screenshots/web/upload-har.webp)
 
 **Secrets: kept** next to the buttons means the file is stored as it is. The example has no secrets.
 For real recordings, read [Secret redaction](/concepts/redaction) first.
@@ -48,7 +48,7 @@ For real recordings, read [Secret redaction](/concepts/redaction) first.
 Mocklet checks the file and lists what it found. Every endpoint is selected. The three calls to
 `/orders/ord_1001` are grouped as one endpoint with three [variants](/concepts/glossary#response-variant): three recorded answers to the same request.
 
-![Choose endpoints to mock, with all seven recorded requests selected](/screenshots/web/choose-endpoints.png)
+![Choose endpoints to mock, with all seven recorded requests selected](/screenshots/web/choose-endpoints.webp)
 
 Leave everything selected and choose **Create Mock (7)**.
 
@@ -58,7 +58,7 @@ The dialog asks for a **Lifetime**: 1 hour, 1 day, 7 days or 30 days. Keep **1 d
 **More options** you can turn off the HTTPS URL or the recorded latency, or have links in responses
 rewritten to the mock. Keep the defaults and choose **Create Mock**.
 
-![The Create Mock dialog showing the new mock URL](/screenshots/web/create-mock-done.png)
+![The Create Mock dialog showing the new mock URL](/screenshots/web/create-mock-done.webp)
 
 The dialog shows the URL of your mock, such as `https://3ycezysiekij4hst.mocklet.io`. Copy it.
 
@@ -105,7 +105,7 @@ Open **My Mocks** and choose **Stats** next to your mock. You see hits and misse
 latest requests. The miss on `page=2` is listed with its reason, **Query parameter values differ**,
 and **Inspect miss** shows the difference.
 
-![An example of mock stats with hits and a miss](/screenshots/web/mock-stats.png)
+![An example of mock stats with hits and a miss](/screenshots/web/mock-stats.webp)
 
 Stats appear a few seconds after the requests.
 

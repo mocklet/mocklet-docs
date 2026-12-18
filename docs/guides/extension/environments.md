@@ -39,6 +39,8 @@ one part of the host name that differs. On `https://shop.stage-2.example.test`, 
 | `https://shop.stage-1.example.test` | `https://shop.stage-2.example.test` |
 | `https://api.stage-1.example.test` | `https://api.stage-2.example.test` |
 
+![The replay panel asking where the stage-1 addresses should point on stage-2, with Cancel, Edit and Save and start](/screenshots/extension/environment-mapping.webp)
+
 A suggestion is marked **Suggested from the tab address**. When the extension cannot suggest one, the
 row says **not found — choose**. Choose **Edit** and enter the address, such as
 `https://api.example.test`, scheme included and without a path.

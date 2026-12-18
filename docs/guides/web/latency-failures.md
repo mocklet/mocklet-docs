@@ -24,6 +24,8 @@ in milliseconds.
 | CLI | `mocklet mock create <har> --latency-emulation` | off |
 | Template default | `mocklet template update <template-id> --default-latency` | as saved |
 
+![The Create Mock dialog with More options expanded](/screenshots/web/create-mock-options.webp)
+
 The wait counts from when the request reaches Mocklet, and network time comes on top of it. A response
 recorded at 90 ms reaches you after roughly 90 ms plus the round trip.
 
@@ -78,6 +80,8 @@ To make an endpoint fail that succeeded when recorded:
    your app reads an error message from it.
 3. Choose **Save** and confirm the new revision.
 4. Choose **Spawn Mock**.
+
+![The template editor with the response of GET /products/1, status changed to 503](/screenshots/web/template-editor.webp)
 
 The new mock returns `503` for that request and the recorded answers for everything else:
 

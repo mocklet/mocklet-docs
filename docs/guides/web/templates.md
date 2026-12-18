@@ -31,7 +31,7 @@ revision, `v1`. Ignore rules you set on the endpoints page are saved with it.
 
 ## The Templates page
 
-![Templates page with the revisions of Coffee shop expanded](/screenshots/web/template-revisions.png)
+![Templates page with the revisions of Coffee shop expanded](/screenshots/web/template-revisions.webp)
 
 Each row shows the name, the current revision (`v2 · 5 endpoints`), the tag **Secrets redacted** if
 secrets were replaced in it, and the creation date. The actions:
@@ -62,7 +62,7 @@ an entry. Its tabs are:
 - **Match**: what a request needs to get this response, with **Compare** / **Ignore** per field, as on
   the [endpoints page](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
 
-![The template editor with the response of GET /products/1, status changed to 503](/screenshots/web/template-editor.png)
+![The template editor with the response of GET /products/1, status changed to 503](/screenshots/web/template-editor.webp)
 
 Change what you need, for example the `status` of a response. **Format** reindents the JSON,
 **Reset entry draft** drops your changes to this entry, and **Modified** shows only the entries you
