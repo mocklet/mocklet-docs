@@ -128,7 +128,7 @@ not mistaken for an API change:
 Install the CLI in the job before the tests; the plugin needs nothing else:
 
 ```sh
-curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.7.1/downloads/mocklet_0.7.1_linux_amd64.tar.gz" \
+curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.7.2/downloads/mocklet_0.7.2_linux_amd64.tar.gz" \
   | tar -xz -C /usr/local/bin mocklet
 pip install mocklet-pytest requests
 pytest
