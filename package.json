@@ -13,7 +13,8 @@
     "gen:cli": "node scripts/gen-cli-reference.mjs",
     "gen:api-har": "node scripts/gen-api-demo-har.mjs",
     "demo-mocks": "node scripts/demo-mocks.mjs",
-    "test:demo-session": "playwright test tests/demo-session.spec.mjs"
+    "test:demo-session": "playwright test tests/demo-session.spec.mjs",
+    "test:examples": "node scripts/check-examples.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.8",
