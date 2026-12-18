@@ -1,7 +1,7 @@
 {
   "_comment": "Source of docs/reference/limits.md. Entries with \"contract\" read their value from external/contract/openapi.yaml; the others are Mocklet Cloud settings, each with the file it comes from (harmockery is private, so its values are copied here). Rows with \"repo\" come from that repository instead, at the ref in <repo>_ref. Run `npm run gen:limits` after changing this file or the contract.",
   "harmockery_ref": "a3f822b",
-  "mocklet-mcp_ref": "main",
+  "mocklet-mcp_ref": "5796a30",
   "sections": [
     {
       "title": "Uploads",
@@ -59,16 +59,16 @@
     {
       "title": "Remote MCP server",
       "rows": [
-        { "limit": "[HAR](/concepts/glossary#har) sent through the remote MCP server (`har_content` or an upload)", "value": 5242880, "format": "bytes", "repo": "mocklet-mcp", "source": "MCP_MAX_HAR_BYTES default" },
-        { "limit": "Body of one request to `https://mcp.mocklet.io/mcp`", "value": 8388608, "format": "bytes", "repo": "mocklet-mcp", "source": "MCP_MAX_BODY_BYTES default" },
-        { "limit": "Requests per account", "value": "20 per second, bursts up to 40, then `429`", "repo": "mocklet-mcp", "source": "MCP_RATE_LIMIT_RPS default" },
-        { "limit": "Uploads through upload links per account", "value": "10 per minute", "repo": "mocklet-mcp", "source": "upload rate limit" },
-        { "limit": "Upload link valid for", "value": "15 minutes, one upload", "repo": "mocklet-mcp", "source": "upload URL signer" },
-        { "limit": "Uploaded HAR kept for", "value": "up to 1 day", "repo": "mocklet-mcp", "source": "upload sweeper" },
-        { "limit": "Time for one tool call", "value": "55 seconds", "repo": "mocklet-mcp", "source": "tool call timeout" },
-        { "limit": "OAuth access token lifetime", "value": "1 hour", "source": "internal/auth/oauth (access token TTL)" },
-        { "limit": "OAuth refresh token, valid after its last use", "value": "30 days", "source": "internal/auth/oauth (refresh token TTL)" },
-        { "limit": "OAuth consent page valid for", "value": "10 minutes", "source": "internal/auth/oauth (pending request TTL)" }
+        { "limit": "[HAR](/concepts/glossary#har) sent through the remote MCP server (`har_content` or an upload)", "value": 5242880, "format": "bytes", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultMaxHARBytes, MCP_MAX_HAR_BYTES)" },
+        { "limit": "Body of one request to `https://mcp.mocklet.io/mcp`", "value": 8388608, "format": "bytes", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultMaxBodyBytes, MCP_MAX_BODY_BYTES)" },
+        { "limit": "Requests per account", "value": "20 per second, bursts up to 40, then `429`", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultRateLimitRPS, MCP_RATE_LIMIT_RPS)" },
+        { "limit": "Uploads through upload links per account", "value": "10 per minute", "repo": "mocklet-mcp", "source": "internal/uploads/service.go (Allow)" },
+        { "limit": "Upload link valid for", "value": "15 minutes, one upload", "repo": "mocklet-mcp", "source": "internal/uploads/service.go (DefaultLinkTTL)" },
+        { "limit": "Uploaded HAR kept for", "value": "up to 1 day", "repo": "mocklet-mcp", "source": "internal/uploads/service.go (RunSweeper)" },
+        { "limit": "Time for one tool call", "value": "55 seconds", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultToolTimeout)" },
+        { "limit": "OAuth access token lifetime", "value": "1 hour", "source": "internal/app/oauthserver/service.go (DefaultAccessTokenTTL)" },
+        { "limit": "OAuth refresh token, valid after its last use", "value": "30 days", "source": "internal/app/oauthserver/service.go (DefaultRefreshTokenTTL)" },
+        { "limit": "OAuth consent page valid for", "value": "10 minutes", "source": "internal/app/oauthserver/service.go (DefaultRequestTTL)" }
       ]
     }
   ]
