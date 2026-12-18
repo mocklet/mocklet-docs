@@ -1,15 +1,163 @@
 ---
 title: "CLI"
-description: "Install and configure the mocklet CLI on macOS, Linux and Windows."
+description: "Install, verify, configure and upgrade the mocklet CLI on Linux, macOS and Windows, with shell completion and token storage."
 type: integration
-related: [/get-started/cli, /reference/cli/]
-draft: true
+related: [/get-started/cli, /reference/cli/, /reference/cli/output, /integrations/docker, /integrations/ci]
 ---
 
 # CLI
 
-Install and configure the mocklet CLI on macOS, Linux and Windows.
+`mocklet` is a single binary that manages mocks, templates, workspaces and service tokens, serves a
+[HAR](/concepts/glossary#har) file locally, and checks live responses for [drift](/concepts/drift).
+This page covers installation and setup. For a first run see the
+[CLI quick start](/get-started/cli); for every command and flag see the [CLI reference](/reference/cli/).
 
-::: warning Draft
-This page is being written.
+## Install
+
+Builds exist for Linux and macOS (`tar.gz`) and Windows (`zip`), each on amd64 and arm64. They are
+attached to every release on the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases).
+
+::: code-group
+
+```sh [Linux]
+VERSION=0.6.0
+ARCH=amd64   # or arm64
+curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_${ARCH}.tar.gz"
+tar -xzf "mocklet_${VERSION}_linux_${ARCH}.tar.gz" mocklet
+sudo install mocklet /usr/local/bin/
+```
+
+```sh [macOS]
+VERSION=0.6.0
+ARCH=arm64   # amd64 on Intel Macs
+curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_${ARCH}.tar.gz"
+tar -xzf "mocklet_${VERSION}_darwin_${ARCH}.tar.gz" mocklet
+sudo install mocklet /usr/local/bin/
+```
+
+```powershell [Windows]
+$Version = "0.6.0"
+$Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
+Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
+Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
+# Add %LOCALAPPDATA%\mocklet to your PATH, then open a new terminal.
+```
+
+```sh [Docker]
+docker run --rm keystr0ke/mocklet-cli:0.6.0 version
+```
+
 :::
+
+Check the install:
+
+```sh
+mocklet version
+```
+
+```text
+mocklet v0.6.0
+```
+
+Using Docker? See [Docker](/integrations/docker) for mounting files and passing a token.
+
+### Verify the download
+
+Each release has a `checksums.txt` with the SHA-256 of every archive, and an SBOM (`.sbom.json`)
+for each archive. Check the archive before you unpack it:
+
+```sh
+curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/checksums.txt"
+sha256sum --ignore-missing -c checksums.txt
+```
+
+```text
+mocklet_0.6.0_linux_amd64.tar.gz: OK
+```
+
+On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`.
+
+## Sign in and store the token
+
+Most commands call the [Management API](/concepts/glossary#management-api) and need a token. The
+CLI looks for one in this order:
+
+1. the `--token` flag;
+2. the `MOCKLET_TOKEN` environment variable;
+3. the token saved by `mocklet auth login`.
+
+`mocklet auth login` saves the token in the system keyring (macOS Keychain, Windows Credential
+Manager, Secret Service on Linux). Where no keyring is available, it falls back to a file readable
+only by you (mode `0600`) in the configuration folder.
+
+On a laptop, sign in once:
+
+```sh
+mocklet auth login --google
+```
+
+In CI and containers, use a [service token](/reference/api/auth#service-tokens) in `MOCKLET_TOKEN`
+instead, so nothing is written to disk. See [CI/CD](/integrations/ci).
+
+Commands that work without a token: `mocklet mock serve` (a local runtime) and
+`mocklet drift check --baseline <file>` (a local HAR baseline).
+
+## Configuration folder
+
+The CLI keeps [profiles](/reference/cli/#profiles) and, without a keyring, tokens in a folder:
+
+| System | Default folder |
+| --- | --- |
+| Linux | `~/.config/mocklet` (or `$XDG_CONFIG_HOME/mocklet`) |
+| macOS | `~/Library/Application Support/mocklet` |
+| Windows | `%AppData%\mocklet` |
+
+Set `MOCKLET_CONFIG_DIR` to use another folder, for example a temporary one in tests.
+
+## Shell completion
+
+`mocklet completion` prints a completion script for bash, zsh, fish or PowerShell:
+
+::: code-group
+
+```sh [bash]
+mocklet completion bash | sudo tee /etc/bash_completion.d/mocklet > /dev/null
+```
+
+```sh [zsh]
+mocklet completion zsh > "${fpath[1]}/_mocklet"
+```
+
+```sh [fish]
+mocklet completion fish > ~/.config/fish/completions/mocklet.fish
+```
+
+```powershell [PowerShell]
+mocklet completion powershell | Out-String | Invoke-Expression
+```
+
+:::
+
+Open a new shell to load it.
+
+## Self-hosted servers
+
+By default the CLI talks to Mocklet Cloud at `https://api.mocklet.io`. For a
+[self-hosted](/self-hosting/) installation, keep its URLs in a profile:
+
+```sh
+mocklet --profile selfhost --api-base-url https://mocklet.example.com \
+  --auth-base-url https://mocklet.example.com auth login --google
+mocklet --profile selfhost mock list
+```
+
+## Upgrade
+
+Install the new release over the old binary the same way. The configuration folder and the saved
+token are kept. Release notes are on the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases).
+
+## Next steps
+
+- Every command and flag: [CLI reference](/reference/cli/).
+- Output formats and exit codes for scripts: [Output and exit codes](/reference/cli/output).
+- Run the CLI in a pipeline: [CI/CD](/integrations/ci).
