@@ -228,4 +228,4 @@ optional and lists the fields that failed validation. Authentication failures:
 | `401` | `invalid_token` | The token is malformed, unknown, expired or revoked. |
 | `401` | `session_revoked` | The JWT was issued before a password reset. |
 | `403` | depends on the endpoint | The token is valid but your role does not allow the action, for example a workspace viewer deleting someone else's mock. |
-| `429` | `rate_limit_exceeded` | Too many requests from your account (or, without a valid token, from your IP). Wait for the time in `Retry-After`. |
+| `429` | `rate_limit_exceeded` | Too many requests from your account (service tokens count toward the account that owns them) or, without a valid token, from your IP. Wait for the time in `Retry-After`. |

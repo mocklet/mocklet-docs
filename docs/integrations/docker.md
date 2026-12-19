@@ -96,6 +96,6 @@ need a shell, so install the binary in your usual job image instead. See [CI/CD]
 
 ## MCP server image
 
-The [MCP server](/integrations/mcp) has its own image, `mocklet/mcp` (also `ghcr.io/mocklet/mcp`),
+The [MCP server](/integrations/mcp) has its own image, `mocklet/mcp`,
 configured with `MOCKLET_SERVICE_TOKEN`. You do not need it for the remote server at
 `https://mcp.mocklet.io/mcp`.

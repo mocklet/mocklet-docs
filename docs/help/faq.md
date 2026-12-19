@@ -134,7 +134,7 @@ ChatGPT, Claude Code, Codex, Cursor or another MCP client and sign in with your 
 ### Where is a HAR I upload through the MCP server kept?
 
 A HAR the assistant uploads to the remote server is kept in Mocklet's object storage only until a
-tool uses it, and is deleted within one day either way. Once you create a mock or a template from it,
+tool uses it, and is deleted within about a day either way. Once you create a mock or a template from it,
 its data is kept with that mock or template, as with an upload from the web app or the CLI. See
 [HAR sources](/reference/mcp#har-sources).
 
@@ -147,10 +147,9 @@ within 55 seconds, so the limit keeps every call fast. 5 MB covers most recorded
 
 ### Does the remote MCP server work with self-hosted Mocklet?
 
-Yes, as an optional component that the administrator turns on. It then runs at
-`https://<your-domain>/mcp`. Claude and ChatGPT on the web connect from their own cloud, so they reach
-only an installation that is open to the internet; Claude Code, Codex and Cursor connect from your
-computer and also work inside a closed network. See [Self-hosting](/self-hosting/).
+Not yet. The remote server at `mcp.mocklet.io` works with Mocklet Cloud. With a
+[self-hosted](/self-hosting/) Mocklet, use the [local MCP server](/integrations/mcp#local-server-stdio)
+and point `MOCKLET_API_URL` at your installation.
 
 ### How do I disconnect an AI assistant?
 

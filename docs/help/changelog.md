@@ -38,7 +38,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   through a one-time upload link. New tools: `mocklet_whoami`, `mocklet_get_mock`,
   `mocklet_create_upload_url`. Every tool is now annotated as read-only or changing data. See
   [MCP tools](/reference/mcp).
-- The Docker image of the MCP server moved to `mocklet/mcp` (`mocklet/mcp:1.6.0`, also `ghcr.io/mocklet/mcp`).
+- The Docker image of the MCP server moved to `mocklet/mcp` (`mocklet/mcp:1.6.0`).
 
 ### Mocklet Cloud
 

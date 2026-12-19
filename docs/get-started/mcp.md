@@ -29,11 +29,10 @@ claude.ai/customize/connectors:
 ```
 
 ```text [ChatGPT]
-chatgpt.com/plugins:
-1. + → Add custom MCP server.
-2. Name: Mocklet. Server URL: https://mcp.mocklet.io/mcp.
-3. Authentication: OAuth → I understand and want to continue → Create as a plugin.
-4. Install the plugin.
+In ChatGPT on the web:
+1. Add a custom MCP server (custom app) named Mocklet.
+2. Server URL: https://mcp.mocklet.io/mcp. Authentication: OAuth.
+3. Add it to your account and sign in to Mocklet.
 ```
 
 ```sh [Claude Code]
