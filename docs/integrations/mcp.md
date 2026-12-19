@@ -455,7 +455,7 @@ standard error; most clients show it in their MCP logs.
 
 ## Remote or local?
 
-| | Remote server | Local server |
+| | Remote server (Mocklet Cloud) | Local server |
 | --- | --- | --- |
 | Install | Nothing | Binary or Docker image |
 | Sign-in | Your Mocklet account (OAuth), or a service token | A service token |
@@ -465,7 +465,7 @@ standard error; most clients show it in their MCP logs.
 | Updates | Always the latest version | Update the binary yourself |
 
 Both offer the same tools on the same account, so mocks created through one are visible through the
-other. A [self-hosted](/self-hosting/) Mocklet can run its own remote server at
-`https://<your-domain>/mcp`. It is an optional component that the administrator turns on; it needs
+other. The remote column describes Mocklet Cloud. A [self-hosted](/self-hosting/) Mocklet can run
+its own remote server at `https://<your-domain>/mcp`. It is an optional component that the administrator turns on; it needs
 Mocklet server 1.2.0 or later and the `mocklet/mcp` image 1.6.1 or later. See
 [Remote MCP server](/self-hosting/mcp).
