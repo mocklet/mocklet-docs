@@ -21,7 +21,7 @@ stages:
   - deploy
 
 default:
-  image: node:22-bookworm
+  image: node:22
   interruptible: true
 
 variables:
@@ -125,7 +125,7 @@ demo_session_e2e:
 
 release_image:
   stage: release
-  image: docker:27.3.1
+  image: docker:28-cli
   tags:
     - docker-build
   interruptible: false
@@ -137,7 +137,7 @@ release_image:
     DOCKER_CERT_PATH: "/certs/client"
     DOCKER_TLS_VERIFY: "1"
   services:
-    - name: docker:27.3.1-dind
+    - name: docker:28-dind
       variables:
         HEALTHCHECK_TCP_PORT: "2376"
   rules:
@@ -216,7 +216,7 @@ smoke:
 
 refresh_demo_mocks:
   stage: deploy
-  image: node:22-bookworm
+  image: node:22
   resource_group: demo-mocks
   dependencies: []
   rules:
