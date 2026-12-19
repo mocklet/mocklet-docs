@@ -20,25 +20,29 @@ The consent page appears after you sign in. Before you click **Allow**, check:
 - **The app name.** It comes from the client itself, so treat it as a claim, not a proof.
 - **The address the browser returns to.** For Claude it is on `claude.ai`, for ChatGPT on
   `chatgpt.com`. Tools on your own computer, such as Claude Code or Codex, return to `localhost`; the
-  page warns you about it. If you did not start a connection from a tool on this computer, click
-  **Deny**.
-- **The access.** *Read* lets the app list and read mocks, templates and stats. *Write* also lets
-  it create, change and delete them. See [scopes](/reference/mcp#sign-in-and-scopes).
+  page shows the warning **An app on this computer**. If you did not start a connection from a tool
+  on this computer just now, click **Deny**.
+- **What it will be able to do.** With read access the app can see your mocks, templates and
+  contracts, their traffic and statistics, and download HAR and OpenAPI files. With write access it
+  can also create, change, extend and delete mocks and templates. See
+  [scopes](/reference/mcp#sign-in-and-scopes).
+- **The workspaces.** All workspaces you belong to, including ones you join later, with your role
+  in each.
 
 The app acts as you: it sees your personal mocks and templates and every
 [workspace](/concepts/workspaces) you belong to, with your role in each. A viewer in a workspace
 stays a viewer through the app.
 
-## See and revoke connected apps
+## See and disconnect connected apps
 
 1. Open [app.mocklet.io](https://app.mocklet.io) and go to **Settings → Connected apps**.
-2. The list shows each app with its access and the dates it was connected and last used.
-3. Click **Revoke** next to an app you no longer use or do not recognise.
+2. The table shows each **App** with its **Access** (**Read only** or **Read and change**) and when it was **Connected** and **Last used**.
+3. Click **Disconnect** next to an app you no longer use or do not recognise.
 
 The app can no longer renew its sign-in, and its calls stop working within 5 minutes. To use it
 again, connect it again from the client.
 
-Revoke an app when:
+Disconnect an app when:
 
 - you stop using it, or uninstall the client;
 - you do not recognise it, or its last use does not match when you used it;
@@ -55,7 +59,7 @@ listed under **Settings → Automation**, not under **Connected apps**.
 | Created by | Signing in from the client | You, in **Settings → Automation** or the CLI |
 | Access | Read, or read and write | Full |
 | Lifetime | Until revoked; unused for 30 days, it must sign in again | Its TTL, at most one year |
-| Revoke in | **Settings → Connected apps** | **Settings → Automation** |
+| Revoke in | **Settings → Connected apps**, **Disconnect** | **Settings → Automation**, **Revoke** |
 
 The same list is available through the API: see
 [OAuth for AI clients](/reference/api/auth#connected-apps-and-revocation).

@@ -170,8 +170,8 @@ The MCP server publishes its protected resource metadata (RFC 9728) at
 | Item | Value |
 | --- | --- |
 | Access token | JWT signed with ES256, `aud` = `https://mcp.mocklet.io/mcp`. Lives 1 hour. |
-| Refresh token | Opaque, issued with the `offline_access` scope. Valid for 30 days after its last use. Every refresh returns a new one; reusing an old one revokes the whole chain. |
-| Scopes | `mocklet:read` (read-only tools), `mocklet:write` (everything else), `offline_access`. Without a scope parameter, the client gets `mocklet:read mocklet:write`. |
+| Refresh token | Opaque, starts with `mor_`, issued with the `offline_access` scope. Valid for 30 days after its last use. Every refresh returns a new one. Presenting an old one again within 30 seconds (a retry) is tolerated; later reuse revokes the grant. |
+| Scopes | `mocklet:read` (read-only tools), `mocklet:write` (everything else), `offline_access`. Without a scope parameter, the client gets `mocklet:read mocklet:write`. Unknown scopes are ignored. |
 
 An access token works only with the MCP server, not with the Management API. Scopes narrow what
 the client can do, never widen it: the client acts as you, with your
@@ -179,7 +179,7 @@ the client can do, never widen it: the client acts as you, with your
 
 ### Connected apps and revocation
 
-Each approved client is a *grant*, listed in the web app under **Settings → Connected apps**. See
+Each approved client is a *grant*, listed in the web app under **Settings → Connected apps**, where **Disconnect** revokes it. See
 [Connected apps](/guides/teams/connected-apps). The same list is in the API, called with your web
 sign-in (tokens of AI clients are refused with `403 oauth_token_not_allowed`):
 
@@ -228,4 +228,4 @@ optional and lists the fields that failed validation. Authentication failures:
 | `401` | `invalid_token` | The token is malformed, unknown, expired or revoked. |
 | `401` | `session_revoked` | The JWT was issued before a password reset. |
 | `403` | depends on the endpoint | The token is valid but your role does not allow the action, for example a workspace viewer deleting someone else's mock. |
-| `429` | `rate_limit_exceeded` | Too many requests from your IP. Wait for the time in `Retry-After`. |
+| `429` | `rate_limit_exceeded` | Too many requests from your account (or, without a valid token, from your IP). Wait for the time in `Retry-After`. |
