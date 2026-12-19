@@ -147,9 +147,12 @@ within 55 seconds, so the limit keeps every call fast. 5 MB covers most recorded
 
 ### Does the remote MCP server work with self-hosted Mocklet?
 
-Not yet. The remote server at `mcp.mocklet.io` works with Mocklet Cloud. With a
-[self-hosted](/self-hosting/) Mocklet, use the [local MCP server](/integrations/mcp#local-server-stdio)
-and point `MOCKLET_API_URL` at your installation.
+Yes, from self-hosted 1.2.0 with the `mocklet/mcp` image 1.6.1 or later, as an optional component
+that the administrator turns on. It then runs at `https://<your-domain>/mcp`. Claude (claude.ai and
+Claude Desktop) and ChatGPT connect from their own cloud, so they reach only an installation that
+is open to the internet; Claude Code, Codex and Cursor connect from your computer and also work inside a closed
+network. See [Remote MCP server](/self-hosting/mcp). Older installations can use the
+[local MCP server](/integrations/mcp#local-server-stdio) with `MOCKLET_API_URL`.
 
 ### How do I disconnect an AI assistant?
 

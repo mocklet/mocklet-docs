@@ -134,6 +134,7 @@ export const sidebar: DefaultTheme.Sidebar = [
       { text: 'Email', link: '/self-hosting/email' },
       { text: 'HAR storage', link: '/self-hosting/storage' },
       { text: 'Hybrid runner', link: '/self-hosting/hybrid-runner' },
+      { text: 'Remote MCP server', link: '/self-hosting/mcp' },
       { text: 'Monitoring', link: '/self-hosting/monitoring' },
       { text: 'Audit log', link: '/self-hosting/audit-log' },
       { text: 'Telemetry', link: '/self-hosting/telemetry' },
