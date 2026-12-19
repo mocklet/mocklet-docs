@@ -25,8 +25,9 @@ The remote server is stateless: it keeps no MCP session between requests and doe
 `GET` stream. It serves the protocol revision `2026-07-28` and, for older clients, `2025-11-25`.
 Browser requests are accepted only from the `claude.ai`, `claude.com` and `chatgpt.com` origins;
 others get `403`. A self-hosted installation (server 1.2.0 or later, `mocklet/mcp` 1.6.1 or later)
-serves the same remote server at `https://<your-domain>/mcp` when its administrator turns it on.
-See [Remote MCP server](/self-hosting/mcp).
+serves the same tools at `https://<your-domain>/mcp` when its administrator turns it on; its
+allowed origins and HAR size limit are set by the administrator. See
+[Remote MCP server](/self-hosting/mcp).
 
 ## Sign-in and scopes
 
