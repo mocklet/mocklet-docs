@@ -47,7 +47,7 @@
     {
       "title": "Rate limits",
       "rows": [
-        { "limit": "Management and auth API calls per account (signed-in requests; others per client IP address)", "value": "10 per second, then `429`", "source": "internal/infrastructure/config/defaults.go (defaultRateLimiterMaxRequests, defaultRateLimiterPeriod)" },
+        { "limit": "Management and auth API calls per account (service tokens count toward the account that owns them; requests without a valid token per client IP address)", "value": "10 per second, then `429`", "source": "internal/infrastructure/config/defaults.go (defaultRateLimiterMaxRequests, defaultRateLimiterPeriod)" },
         { "limit": "Sign-in attempts per IP address", "value": "10 per 5 minutes", "source": "internal/infrastructure/config/defaults.go (defaultLoginIPLimiter*)" },
         { "limit": "Registrations per IP address", "value": "5 per hour", "source": "internal/infrastructure/config/defaults.go (defaultRegistrationIPLimiter*)" },
         { "limit": "Password reset requests per IP address", "value": "5 per hour", "source": "internal/infrastructure/config/defaults.go (defaultPasswordResetIPLimiter*)" },
@@ -61,10 +61,10 @@
       "rows": [
         { "limit": "[HAR](/concepts/glossary#har) sent through the remote MCP server (`har_content` or an upload)", "value": 5242880, "format": "bytes", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultMaxHARBytes, MCP_MAX_HAR_BYTES)" },
         { "limit": "Body of one request to `https://mcp.mocklet.io/mcp`", "value": 8388608, "format": "bytes", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultMaxBodyBytes, MCP_MAX_BODY_BYTES)" },
-        { "limit": "Requests per account", "value": "20 per second, bursts up to 40, then `429`", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultRateLimitRPS, MCP_RATE_LIMIT_RPS)" },
-        { "limit": "Uploads through upload links per account", "value": "10 per minute", "repo": "mocklet-mcp", "source": "main_http.go (upload limiter: 10 per 60 s)" },
+        { "limit": "Requests per signed-in account or per service token", "value": "20 per second, bursts up to 40, then `429`", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultRateLimitRPS, MCP_RATE_LIMIT_RPS)" },
+        { "limit": "Uploads through upload links per signed-in account or service token", "value": "10 per minute", "repo": "mocklet-mcp", "source": "main_http.go (upload limiter: 10 per 60 s)" },
         { "limit": "Upload link valid for", "value": "15 minutes, one upload", "repo": "mocklet-mcp", "source": "internal/uploads/service.go (DefaultLinkTTL)" },
-        { "limit": "Uploaded HAR kept for", "value": "up to 1 day", "repo": "mocklet-mcp", "source": "internal/remote/config.go (MCP_UPLOAD_TTL default 24h)" },
+        { "limit": "Uploaded HAR kept for", "value": "about 1 day", "repo": "mocklet-mcp", "source": "internal/remote/config.go (MCP_UPLOAD_TTL default 24h)" },
         { "limit": "Time for one tool call", "value": "55 seconds", "repo": "mocklet-mcp", "source": "internal/remote/config.go (DefaultToolTimeout)" },
         { "limit": "OAuth access token lifetime", "value": "1 hour", "source": "internal/app/oauthserver/service.go (DefaultAccessTokenTTL)" },
         { "limit": "OAuth refresh token, valid after its last use", "value": "30 days", "source": "internal/app/oauthserver/service.go (DefaultRefreshTokenTTL)" },

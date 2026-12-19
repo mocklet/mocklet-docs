@@ -43,9 +43,9 @@ local MCP server, shared scripts. See
 ## Self-hosted servers
 
 The CLI, the MCP server and the Insomnia plugin work with a [self-hosted](/self-hosting/) Mocklet:
-set its URL in a CLI profile (`--api-base-url`), in `MOCKLET_API_URL`, or in the plugin settings. A
-self-hosted installation can also run the remote MCP server at `https://<your-domain>/mcp`. The
-Playwright and pytest plugins need no server at all.
+set its URL in a CLI profile (`--api-base-url`), in `MOCKLET_API_URL`, or in the plugin settings. For
+the MCP server that means the local server; the remote server at `mcp.mocklet.io` works with Mocklet
+Cloud. The Playwright and pytest plugins need no server at all.
 
 ## Source code
 

@@ -24,8 +24,7 @@ prompts; it has no resources. To connect a client, see [MCP server](/integration
 The remote server is stateless: it keeps no MCP session between requests and does not offer the
 `GET` stream. It serves the protocol revision `2026-07-28` and, for older clients, `2025-11-25`.
 Browser requests are accepted only from the `claude.ai`, `claude.com` and `chatgpt.com` origins;
-others get `403`. A self-hosted installation serves the same remote server at
-`https://<your-domain>/mcp` when its administrator turns it on.
+others get `403`.
 
 ## Sign-in and scopes
 
@@ -60,9 +59,7 @@ has full access, like in the API. A token in the query string is refused with `4
 | `MOCKLET_API_URL` | `https://mocklet.io` | Base URL of the Management API. Change it only for a self-hosted server. |
 | `MOCKLET_API_HOST` | none | `Host` header sent with every API request. Set it only when `MOCKLET_API_URL` is an internal address of a self-hosted server that answers only for its public domain. |
 
-The server logs to stderr only, so stdout stays free for the MCP protocol. The variables of the
-remote mode (`--transport http`) are for self-hosted administrators and are described in the
-[self-hosting configuration](/self-hosting/configuration).
+The server logs to stderr only, so stdout stays free for the MCP protocol.
 
 ## Tools
 
@@ -172,7 +169,7 @@ curl -sS -T ./checkout.har "<upload_url from the result>"
 ```
 
 Pass the returned `upload_id` to the next tool. Uploaded files are kept in Mocklet's object storage
-only until they are used, and are deleted within one day either way.
+only until they are used, and are deleted within about a day either way.
 
 ## Limits
 
@@ -180,8 +177,8 @@ only until they are used, and are deleted within one day either way.
 | --- | --- | --- |
 | HAR size, any source | 5 MB | 100 MB (the API limit) |
 | Body of one request to `/mcp` | 8 MB | not applicable |
-| Requests per account | 20 per second (bursts up to 40), then `429` with `Retry-After` | the [API limits](/reference/limits) |
-| Uploads through upload links | 10 per minute per account | not applicable |
+| Requests per signed-in account or per service token | 20 per second (bursts up to 40), then `429` with `Retry-After` | the [API limits](/reference/limits) |
+| Uploads through upload links | 10 per minute per account or service token | not applicable |
 | Time for one tool call | 55 seconds | none of its own |
 
 A HAR in `har_content` is escaped inside JSON, which is why the request body may be larger than the
