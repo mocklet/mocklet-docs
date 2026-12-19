@@ -26,6 +26,11 @@ Answering the requests of a live web page from a template, through the
 [browser extension](/guides/extension/replay). Mocklet spawns a [cross-domain group](#cross-domain-group)
 for it.
 
+## Connected app
+
+An AI client, such as Claude or ChatGPT, that you approved to use your account through the remote
+MCP server. See [Connected apps](/guides/teams/connected-apps).
+
 ## Contract
 
 An OpenAPI 3 document owned by a [workspace](#workspace), with immutable versions. See
@@ -66,6 +71,11 @@ A mock option that makes each response wait about as long as the recorded one to
 
 The authenticated API at `api.mocklet.io` that every client uses to create and manage mocks,
 templates and workspaces. See the [API reference](/reference/api/).
+
+## MCP
+
+Model Context Protocol, the standard that lets AI assistants call tools. The Mocklet MCP server
+gives assistants tools to create and inspect mocks. See [MCP server](/integrations/mcp).
 
 ## Mock
 

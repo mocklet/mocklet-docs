@@ -1,83 +1,90 @@
 ---
 title: "Quick start: AI assistants (MCP)"
-description: "Connect Claude, Cursor or another MCP client to Mocklet and let the assistant create mocks for you."
+description: "Connect Claude, ChatGPT, Claude Code or another MCP client to Mocklet, sign in, and let the assistant create mocks for you."
 type: tutorial
-related: [/integrations/mcp, /reference/mcp]
+related: [/integrations/mcp, /reference/mcp, /guides/teams/connected-apps]
 ---
 
 # Quick start: AI assistants (MCP)
 
 The Mocklet MCP server lets an AI assistant work with Mocklet for you: create a [mock](/concepts/mocks)
-from a HAR file, spawn one from a [template](/concepts/templates), read its stats. It works with any
-client that supports the [Model Context Protocol](https://modelcontextprotocol.io/), such as Claude
-Code, Claude Desktop, Cursor, Codex, Zed and Cline.
+from a [HAR](/concepts/glossary#har) file, spawn one from a [template](/concepts/templates), read its stats. It works with any
+client that supports the [Model Context Protocol](https://modelcontextprotocol.io/), such as Claude,
+ChatGPT, Claude Code, Codex, Cursor and VS Code.
 
-## 1. Create a service token
+You need a Mocklet account. [Sign up](https://app.mocklet.io) first if you have none.
 
-The server signs in with a [service token](/guides/teams/service-tokens), not your password.
+## 1. Add the server
 
-::: code-group
-
-```text [Web app]
-Settings → Automation:
-1. Create Service User (for example "ai-assistant").
-2. Choose Create Service Token for it and copy the token. It is shown only once.
-```
-
-```sh [CLI]
-mocklet auth service-user create --name ai-assistant
-mocklet auth service-token issue --service-user-id 101 --name laptop --show-token
-```
-
-:::
-
-In the CLI, use the service user ID that `service-user create` printed. The token starts with `mst_`.
-Treat it like a password: anyone who has it can manage your mocks.
-
-## 2. Install the server
-
-On Linux and macOS the install script downloads the server and registers it with your client:
+The server runs at `https://mcp.mocklet.io/mcp`. Add it to your client:
 
 ::: code-group
+
+```text [Claude]
+claude.ai/customize/connectors:
+1. + Add → Add custom connector.
+2. URL: https://mcp.mocklet.io/mcp → Continue.
+3. Sign-in method: OAuth → Add.
+4. Connect.
+```
+
+```text [ChatGPT]
+In ChatGPT on the web:
+1. Add a custom MCP server (custom app) named Mocklet.
+2. Server URL: https://mcp.mocklet.io/mcp. Authentication: OAuth.
+3. Add it to your account and sign in to Mocklet.
+```
 
 ```sh [Claude Code]
-curl -fsSL https://gitlab.com/keystr0ke/mocklet-mcp/-/raw/main/scripts/install.sh | bash -s -- claude --token "$MOCKLET_SERVICE_TOKEN"
+claude mcp add --transport http mocklet https://mcp.mocklet.io/mcp
+# then run /mcp in Claude Code and choose mocklet
 ```
 
 ```sh [Codex]
-curl -fsSL https://gitlab.com/keystr0ke/mocklet-mcp/-/raw/main/scripts/install.sh | bash -s -- codex --token "$MOCKLET_SERVICE_TOKEN"
+codex mcp add mocklet --url https://mcp.mocklet.io/mcp
+codex mcp login mocklet
 ```
 
-```json [Docker (any client)]
+```json [Cursor (~/.cursor/mcp.json)]
 {
   "mcpServers": {
-    "mocklet": {
-      "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "MOCKLET_SERVICE_TOKEN", "keystr0ke/mocklet-mcp"],
-      "env": { "MOCKLET_SERVICE_TOKEN": "mst_..." }
-    }
+    "mocklet": { "url": "https://mcp.mocklet.io/mcp" }
   }
 }
 ```
 
 :::
 
-Set `MOCKLET_SERVICE_TOKEN` to your token first, or paste it in place of the variable. If the script
-does not find your client's command, it prints the configuration to add by hand. The server is also
-listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.mocklet/mcp`.
-Instructions for Claude Desktop, Cursor, Zed and Windows are in the [MCP integration](/integrations/mcp).
+Other clients, team plans and the details of each step are in the
+[MCP integration](/integrations/mcp#remote-server-recommended).
 
-Restart the client so it loads the server.
+## 2. Sign in
+
+The client opens a Mocklet page in your browser. Sign in with your password or Google. The next page
+shows which app asks for access and the address it returns to:
+
+- check that the app is the one you are connecting, for example Claude or ChatGPT;
+- click **Allow**.
+
+The browser returns to the client, which now lists the Mocklet tools. The app keeps access until you
+disconnect it under **Settings → Connected apps** in the web app, or until it goes unused for 30 days. See
+[Connected apps](/guides/teams/connected-apps).
 
 ## 3. Ask for a mock
 
-Download [coffee-shop.har](https://docs.mocklet.io/examples/coffee-shop.har) and ask the assistant, giving the full path:
+Download [coffee-shop.har](https://docs.mocklet.io/examples/coffee-shop.har). How you hand it to the
+assistant depends on the client:
 
-> Create a Mocklet mock from /home/me/Downloads/coffee-shop.har for one hour, then call
-> GET /orders/ord_1001 on it three times and tell me what changed.
+- **Claude, ChatGPT:** open the file in a text editor, copy its contents and paste them into the chat
+  with your request.
+- **Claude Code, Codex, Cursor:** give the path. The agent uploads the file with the `curl` command
+  that Mocklet returns.
 
-The assistant calls `mocklet_create_mock` with the file path, gets the mock URL and calls the mock.
-The file is read by the MCP server on your machine, so the path must exist there.
+> Create a Mocklet mock from coffee-shop.har for one hour, then call GET /orders/ord_1001 on it three
+> times and tell me what changed.
+
+The assistant calls `mocklet_create_mock`, gets the mock URL and calls the mock. A HAR sent this way
+can be up to 5 MB.
 
 Other things to try:
 
@@ -86,6 +93,20 @@ Other things to try:
 - "Save coffee-shop.har as a template named coffee-shop and spawn a mock from it."
   (`mocklet_create_template`, `mocklet_spawn_mock`)
 - "Why did my last request to the mock miss?" The stats include the reason for each miss.
+
+## Run the server locally instead
+
+If your client should read HAR files straight from disk, work without the remote server, or you
+need files over 5 MB, install the local server. It signs in with a
+[service token](/guides/teams/service-tokens): create one under **Settings → Automation**, put it in
+`MOCKLET_SERVICE_TOKEN`, then run:
+
+```sh
+curl -fsSL https://gitlab.com/keystr0ke/mocklet-mcp/-/raw/main/scripts/install.sh | bash -s -- claude --token "$MOCKLET_SERVICE_TOKEN"
+```
+
+Replace `claude` with `codex` or `agy` for Codex or Antigravity. The other options are in
+[Local server](/integrations/mcp#local-server-stdio).
 
 ## Next steps
 
