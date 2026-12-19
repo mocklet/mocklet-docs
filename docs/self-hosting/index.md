@@ -22,6 +22,9 @@ Mocks, recordings and request logs stay inside your network.
 The hybrid runner is the same image in a mode that needs no database. It serves the mocks of one cloud
 workspace and sends nothing about the requests it answers back to the cloud.
 
+AI clients such as Claude, ChatGPT and Claude Code can connect to a self-hosted Mocklet through the
+optional [remote MCP server](/self-hosting/mcp) (1.2.0 or later), which is off by default.
+
 ## Requirements
 
 - **A hostname and its wildcard.** Each mock gets its own subdomain, so you need DNS records for, say,
@@ -87,7 +90,7 @@ version and install method, with no installation ID. [Telemetry](/self-hosting/t
 
 ## Updates and support
 
-Releases are tagged `vX.Y.Z`, and the image tag drops the `v` (`mocklet/mocklet:1.1.0`). The latest
+Releases are tagged `vX.Y.Z`, and the image tag drops the `v` (`mocklet/mocklet:1.2.0`). The latest
 minor version gets bug and security fixes; the previous one gets security fixes for three months. See
 the [Support policy](/self-hosting/support-policy).
 
