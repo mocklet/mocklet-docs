@@ -18,7 +18,7 @@ terminals, pipelines, test suites and AI assistants.
 | Create and manage mocks and templates from a terminal or script | [CLI](/integrations/cli) | Yes, except `mock serve` and local drift checks |
 | Run the CLI without installing it, or a local mock next to other containers | [Docker](/integrations/docker) | Same as the CLI |
 | Give each pipeline its own mock, or fail a build when an API changes | [CI/CD](/integrations/ci) | Yes, a service token |
-| Let an AI assistant create and debug mocks | [MCP server](/integrations/mcp) | Yes, a service token |
+| Let an AI assistant create and debug mocks | [MCP server](/integrations/mcp) | Yes: sign in from the assistant, or a service token |
 | Replay a recording in Playwright tests and catch drift | [Playwright](/integrations/playwright) | No |
 | Replay a recording in pytest tests and catch drift | [pytest](/integrations/pytest) | No |
 | See drift while you send requests in Insomnia | [Insomnia](/integrations/insomnia) | Only for template baselines |
@@ -35,15 +35,17 @@ Most integrations are built on the [CLI](/integrations/cli):
   [Management API](/reference/api/) directly.
 
 Anything that calls the API directly needs a token (RapidAPI uses your RapidAPI key instead). Use your own sign-in on your machine
-(`mocklet auth login`) and a [service token](/reference/api/auth#service-tokens) for anything that runs
-unattended: CI jobs, the MCP server, shared scripts. See
+(`mocklet auth login`, or signing in from the AI assistant for the remote MCP server) and a
+[service token](/reference/api/auth#service-tokens) for anything that runs unattended: CI jobs, the
+local MCP server, shared scripts. See
 [Service users and tokens](/guides/teams/service-tokens).
 
 ## Self-hosted servers
 
 The CLI, the MCP server and the Insomnia plugin work with a [self-hosted](/self-hosting/) Mocklet:
-set its URL in a CLI profile (`--api-base-url`), in `MOCKLET_API_URL`, or in the plugin settings. The
-Playwright and pytest plugins need no server at all.
+set its URL in a CLI profile (`--api-base-url`), in `MOCKLET_API_URL`, or in the plugin settings. For
+the MCP server that means the local server; the remote server at `mcp.mocklet.io` works with Mocklet
+Cloud. The Playwright and pytest plugins need no server at all.
 
 ## Source code
 
