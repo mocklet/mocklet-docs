@@ -24,7 +24,9 @@ prompts; it has no resources. To connect a client, see [MCP server](/integration
 The remote server is stateless: it keeps no MCP session between requests and does not offer the
 `GET` stream. It serves the protocol revision `2026-07-28` and, for older clients, `2025-11-25`.
 Browser requests are accepted only from the `claude.ai`, `claude.com` and `chatgpt.com` origins;
-others get `403`.
+others get `403`. A self-hosted installation (server 1.2.0 or later, `mocklet/mcp` 1.6.1 or later)
+serves the same remote server at `https://<your-domain>/mcp` when its administrator turns it on.
+See [Remote MCP server](/self-hosting/mcp).
 
 ## Sign-in and scopes
 
@@ -59,7 +61,9 @@ has full access, like in the API. A token in the query string is refused with `4
 | `MOCKLET_API_URL` | `https://mocklet.io` | Base URL of the Management API. Change it only for a self-hosted server. |
 | `MOCKLET_API_HOST` | none | `Host` header sent with every API request. Set it only when `MOCKLET_API_URL` is an internal address of a self-hosted server that answers only for its public domain. |
 
-The server logs to stderr only, so stdout stays free for the MCP protocol.
+The server logs to stderr only, so stdout stays free for the MCP protocol. The variables of the
+remote mode (`--transport http`) are for self-hosted administrators and are listed in
+[Configuration](/self-hosting/configuration#remote-mcp-server).
 
 ## Tools
 

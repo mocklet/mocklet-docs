@@ -13,6 +13,7 @@ export const selfHostedPages = {
   'self-hosting/email.md': 'docs/email.md',
   'self-hosting/storage.md': 'docs/storage.md',
   'self-hosting/hybrid-runner.md': 'docs/hybrid-runner.md',
+  'self-hosting/mcp.md': 'docs/mcp.md',
   'self-hosting/monitoring.md': 'docs/monitoring.md',
   'self-hosting/audit-log.md': 'docs/audit-log.md',
   'self-hosting/telemetry.md': 'docs/telemetry.md',
