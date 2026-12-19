@@ -109,11 +109,16 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.2.0** (December 19): the optional [remote MCP server](/self-hosting/mcp) at
+  `https://<your-domain>/mcp`, off by default, with an OAuth server for AI clients and
+  **Settings → Connected apps** in the web UI. Uses the `mocklet/mcp` image 1.6.1. One database
+  migration (the OAuth tables), applied by `MOCKLET_AUTO_MIGRATE` or the Helm migration job; back
+  up before you upgrade. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.2.0).
 - **1.1.0** (December 18): mock lifetime extension, response sequences per test session, HTTPS by
   default, recorded `/health` replay, unmatched requests without client IPs, and the web UI 0.12.0.
   Includes three database migrations; back up before you upgrade. See the
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.1.0. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.2.0. See
   [Overview and license](/self-hosting/).
