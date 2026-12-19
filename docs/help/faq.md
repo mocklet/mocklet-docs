@@ -154,7 +154,7 @@ computer and also work inside a closed network. See [Self-hosting](/self-hosting
 
 ### How do I disconnect an AI assistant?
 
-Revoke it in the web app under **Settings → Connected apps**. See
+Click **Disconnect** next to it in the web app under **Settings → Connected apps**. See
 [Connected apps](/guides/teams/connected-apps).
 
 ### Can I run Mocklet on my own servers?

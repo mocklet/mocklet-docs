@@ -68,7 +68,7 @@ shows which app asks for access and the address it returns to:
 - click **Allow**.
 
 The browser returns to the client, which now lists the Mocklet tools. The app keeps access until you
-revoke it under **Settings → Connected apps** in the web app, or until it goes unused for 30 days. See
+disconnect it under **Settings → Connected apps** in the web app, or until it goes unused for 30 days. See
 [Connected apps](/guides/teams/connected-apps).
 
 ## 3. Ask for a mock

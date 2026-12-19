@@ -58,6 +58,7 @@ has full access, like in the API. A token in the query string is refused with `4
 | --- | --- | --- |
 | `MOCKLET_SERVICE_TOKEN` | none | Token sent as `Authorization: Bearer`. Use a [service token](/reference/api/auth#service-tokens). Without it the server starts, prints a warning to stderr, and every call fails with `401`. |
 | `MOCKLET_API_URL` | `https://mocklet.io` | Base URL of the Management API. Change it only for a self-hosted server. |
+| `MOCKLET_API_HOST` | none | `Host` header sent with every API request. Set it only when `MOCKLET_API_URL` is an internal address of a self-hosted server that answers only for its public domain. |
 
 The server logs to stderr only, so stdout stays free for the MCP protocol. The variables of the
 remote mode (`--transport http`) are for self-hosted administrators and are described in the
@@ -155,7 +156,7 @@ TTL: one hour, shorter than the one day the web app and the CLI use.
 The four tools that read a HAR (`mocklet_validate_har`, `mocklet_create_mock`,
 `mocklet_create_template`, `mocklet_upload_template_revision`) take exactly one source. Passing
 none or two is an error. The remote server refuses `har_file_path` and says which arguments to use
-instead.
+instead. An upload can be used by one tool call only; for another call, create a new link.
 
 | Argument | Server | How it works |
 | --- | --- | --- |
@@ -218,7 +219,8 @@ Other errors:
 
 | Message | Cause |
 | --- | --- |
-| `Could not reach the Mocklet API: …` | Network error before a response arrived. |
+| `Could not reach the Mocklet API: …` | Local server: network error before a response arrived. |
+| `The Mocklet API is unreachable right now. Try again later.` | Remote server: the same, without internal details. |
 | `The Mocklet API did not answer in time. …` | The API took too long, often for a large HAR. Try again. |
 | `Could not read the HAR file: …` | Local server: the file at `har_file_path` could not be read. |
 | `<argument> must be a non-empty string` | A required argument is missing or has the wrong type. |

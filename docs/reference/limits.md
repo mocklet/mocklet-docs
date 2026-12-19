@@ -62,7 +62,7 @@ When you hit a limit, the API answers with an error you can read: `413` for a bo
 
 | Limit | Value | Source |
 | --- | --- | --- |
-| Management and auth API calls per client IP address | 10 per second, then `429` | harmockery `internal/infrastructure/config/defaults.go` |
+| Management and auth API calls per account (signed-in requests; others per client IP address) | 10 per second, then `429` | harmockery `internal/infrastructure/config/defaults.go` |
 | Sign-in attempts per IP address | 10 per 5 minutes | harmockery `internal/infrastructure/config/defaults.go` |
 | Registrations per IP address | 5 per hour | harmockery `internal/infrastructure/config/defaults.go` |
 | Password reset requests per IP address | 5 per hour | harmockery `internal/infrastructure/config/defaults.go` |
@@ -77,15 +77,16 @@ When you hit a limit, the API answers with an error you can read: `413` for a bo
 | [HAR](/concepts/glossary#har) sent through the remote MCP server (`har_content` or an upload) | 5 MB | mocklet-mcp `internal/remote/config.go` |
 | Body of one request to `https://mcp.mocklet.io/mcp` | 8 MB | mocklet-mcp `internal/remote/config.go` |
 | Requests per account | 20 per second, bursts up to 40, then `429` | mocklet-mcp `internal/remote/config.go` |
-| Uploads through upload links per account | 10 per minute | mocklet-mcp `internal/uploads/service.go` |
+| Uploads through upload links per account | 10 per minute | mocklet-mcp `main_http.go` |
 | Upload link valid for | 15 minutes, one upload | mocklet-mcp `internal/uploads/service.go` |
-| Uploaded HAR kept for | up to 1 day | mocklet-mcp `internal/uploads/service.go` |
+| Uploaded HAR kept for | up to 1 day | mocklet-mcp `internal/remote/config.go` |
 | Time for one tool call | 55 seconds | mocklet-mcp `internal/remote/config.go` |
 | OAuth access token lifetime | 1 hour | harmockery `internal/app/oauthserver/service.go` |
 | OAuth refresh token, valid after its last use | 30 days | harmockery `internal/app/oauthserver/service.go` |
 | OAuth consent page valid for | 10 minutes | harmockery `internal/app/oauthserver/service.go` |
+| OAuth protocol requests (`auth.mocklet.io/oauth/*`) per IP address | 100 per second | harmockery `cmd/internal/roles/auth/oauth.go` |
 
-Server values are from harmockery `a3f822b` and mocklet-mcp `5796a30`.
+Server values are from harmockery `90862ae` and mocklet-mcp `v1.6.0`.
 <!-- limits:end -->
 
 ## Need more?

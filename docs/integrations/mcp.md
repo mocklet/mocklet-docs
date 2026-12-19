@@ -33,7 +33,7 @@ The first time a client connects, it opens a Mocklet sign-in page in your browse
 (password or Google), check the client name and the address it returns to, and click **Allow**. The
 client then works with your account: your personal mocks and templates and the
 [workspaces](/concepts/workspaces) you belong to, with your role in each. The client stays signed in
-until you revoke it under **Settings → Connected apps**, or until it goes unused for 30 days. See [Connected apps](/guides/teams/connected-apps).
+until you click **Disconnect** under **Settings → Connected apps**, or until it goes unused for 30 days. See [Connected apps](/guides/teams/connected-apps).
 
 Clients without a browser, such as a CI job, send a [service token](#service-token-for-ci-and-headless-agents)
 instead.
@@ -238,8 +238,8 @@ signed in, whether it can make changes, and which workspaces it can reach.
 | --- | --- |
 | The client says it cannot connect or sign in | Check the URL: it is `https://mcp.mocklet.io/mcp`, with `/mcp` at the end. A proxy or firewall in your network may block it. |
 | The sign-in page says the request expired | You took more than 10 minutes. Start the connection again from the client. |
-| Write tools fail with `insufficient_scope` | You granted read-only access. Revoke the app under **Settings → Connected apps** and connect again. |
-| Tools fail after you revoked the app | Expected. Connect again to sign in. |
+| Write tools fail with `insufficient_scope` or "This connection is read-only" | You granted read-only access. Disconnect the app under **Settings → Connected apps** and connect again. |
+| Tools fail after you disconnected the app | Expected. Connect again to sign in. |
 | `401` with a service token | The token is mistyped, expired or revoked. Create a new one. |
 | `413` or a message about 5 MB | The HAR is larger than 5 MB. Trim it or use the CLI. |
 | `429` | More than 20 requests per second. The client retries after the time in `Retry-After`. |
@@ -251,7 +251,7 @@ standard input and output. It needs two things:
 
 - a [service token](/reference/api/auth#service-tokens), created in the web app under
   **Settings → Automation** or with `mocklet auth service-token issue`;
-- the server itself: a native binary, or the Docker image `mocklet/mcp`.
+- the server itself: a native binary, or the Docker image `mocklet/mcp` (for example `mocklet/mcp:1.6.0`).
 
 The server reads two environment variables:
 

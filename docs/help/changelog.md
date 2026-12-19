@@ -30,7 +30,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Remote MCP server
 
-- **December 19**: the [MCP server](/integrations/mcp) runs remotely at `https://mcp.mocklet.io/mcp`.
+- **December 19**: MCP server **1.6.0**. The [MCP server](/integrations/mcp) runs remotely at `https://mcp.mocklet.io/mcp`.
   Add the URL to Claude, ChatGPT, Claude Code, Codex, Cursor or VS Code and sign in with your Mocklet
   account; nothing to install. Approved clients are listed under
   [Connected apps](/guides/teams/connected-apps). Agents without a browser can send a
@@ -38,7 +38,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   through a one-time upload link. New tools: `mocklet_whoami`, `mocklet_get_mock`,
   `mocklet_create_upload_url`. Every tool is now annotated as read-only or changing data. See
   [MCP tools](/reference/mcp).
-- The Docker image of the MCP server moved to `mocklet/mcp` (also `ghcr.io/mocklet/mcp`).
+- The Docker image of the MCP server moved to `mocklet/mcp` (`mocklet/mcp:1.6.0`, also `ghcr.io/mocklet/mcp`).
 
 ### Mocklet Cloud
 
