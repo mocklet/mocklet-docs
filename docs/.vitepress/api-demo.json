@@ -1,0 +1,780 @@
+{
+  "operations": {
+    "GET /health": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/version": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/auth/register": {
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "user@example.com",
+        "password": "DEMO_PASSWORD",
+        "display_name": "John Doe"
+      }
+    },
+    "POST /api/v1/auth/registration/start": {
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "user@example.com",
+        "display_name": "John Doe",
+        "captcha_token": "DEMO_TOKEN"
+      }
+    },
+    "POST /api/v1/auth/registration/complete": {
+      "path": {},
+      "query": {},
+      "body": {
+        "token": "DEMO_TOKEN",
+        "password": "DEMO_PASSWORD"
+      }
+    },
+    "POST /api/v1/auth/registration/resend": {
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "user@example.com"
+      }
+    },
+    "POST /api/v1/auth/login": {
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "user@example.com",
+        "password": "DEMO_PASSWORD"
+      }
+    },
+    "GET /api/v1/auth/me": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/auth/config": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/auth/setup/status": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/auth/setup/admin": {
+      "path": {},
+      "query": {},
+      "body": {
+        "setup_token": "DEMO_TOKEN",
+        "email": "admin@example.com",
+        "password": "DEMO_PASSWORD"
+      }
+    },
+    "POST /api/v1/auth/password-reset/request": {
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "user@example.com"
+      }
+    },
+    "POST /api/v1/auth/password-reset/complete": {
+      "path": {},
+      "query": {},
+      "body": {
+        "token": "DEMO_TOKEN",
+        "password": "DEMO_PASSWORD"
+      }
+    },
+    "GET /api/v1/auth/google": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/auth/google/callback": {
+      "path": {},
+      "query": {
+        "code": "demo-code",
+        "state": "demo-state"
+      }
+    },
+    "POST /api/v1/auth/cli/google/start": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/auth/cli/google/exchange": {
+      "path": {},
+      "query": {},
+      "body": {
+        "one_time_code": "DEMO_TOKEN"
+      }
+    },
+    "GET /api/v1/auth/oauth/requests/{request_id}": {
+      "path": {
+        "request_id": "3q2-7wEXAMPLEu1Wb0kF2Q"
+      },
+      "query": {}
+    },
+    "POST /api/v1/auth/oauth/consent": {
+      "path": {},
+      "query": {},
+      "body": {
+        "request_id": "3q2-7wEXAMPLEu1Wb0kF2Q",
+        "decision": "approve"
+      }
+    },
+    "GET /api/v1/auth/oauth/grants": {
+      "path": {},
+      "query": {}
+    },
+    "DELETE /api/v1/auth/oauth/grants/{grant_id}": {
+      "path": {
+        "grant_id": "42"
+      },
+      "query": {}
+    },
+    "POST /internal/v1/mcp/token-exchange": {
+      "path": {},
+      "query": {},
+      "body": {
+        "access_token": "DEMO_TOKEN"
+      }
+    },
+    "POST /api/v1/users": {
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "user@example.com",
+        "display_name": "John Doe"
+      }
+    },
+    "POST /api/v1/har/validate": {
+      "path": {},
+      "query": {},
+      "body": {
+        "log": {
+          "version": "1.2",
+          "creator": {
+            "name": "Mocklet CLI",
+            "version": "1.0.0"
+          },
+          "entries": [
+            {
+              "request": {
+                "method": "GET",
+                "url": "https://api.example.com/users?id=42"
+              },
+              "response": {
+                "status": 200
+              }
+            }
+          ]
+        }
+      }
+    },
+    "POST /api/v1/har/validate-file": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/workspaces": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/workspaces": {
+      "path": {},
+      "query": {},
+      "body": {
+        "name": "Payments API"
+      }
+    },
+    "GET /api/v1/workspaces/{workspace_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/workspaces/{workspace_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {},
+      "body": {
+        "name": "Payments API"
+      }
+    },
+    "DELETE /api/v1/workspaces/{workspace_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "DELETE /api/v1/workspaces/{workspace_id}/members/me": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/workspaces/{workspace_id}/members": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/workspaces/{workspace_id}/members/{user_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid",
+        "user_id": 42
+      },
+      "query": {},
+      "body": {
+        "role": "owner"
+      }
+    },
+    "DELETE /api/v1/workspaces/{workspace_id}/members/{user_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid",
+        "user_id": 42
+      },
+      "query": {}
+    },
+    "GET /api/v1/workspaces/{workspace_id}/invitations": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspaces/{workspace_id}/invitations": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {},
+      "body": {
+        "email": "teammate@example.com",
+        "role": "owner"
+      }
+    },
+    "DELETE /api/v1/workspaces/{workspace_id}/invitations/{invitation_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid",
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspaces/{workspace_id}/invitations/{invitation_id}/resend": {
+      "path": {
+        "workspace_id": "01hworkspaceid",
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspaces/{workspace_id}/invitations/{invitation_id}/link": {
+      "path": {
+        "workspace_id": "01hworkspaceid",
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/workspace-invitations/{invitation_token}": {
+      "path": {
+        "invitation_token": "DEMO_INVITATION_TOKEN_PLACEHOLDER"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspace-invitations/{invitation_token}/accept": {
+      "path": {
+        "invitation_token": "DEMO_INVITATION_TOKEN_PLACEHOLDER"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspace-invitations/{invitation_token}/decline": {
+      "path": {
+        "invitation_token": "DEMO_INVITATION_TOKEN_PLACEHOLDER"
+      },
+      "query": {}
+    },
+    "GET /api/v1/me/workspace-invitations": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/me/workspace-invitations/{invitation_id}/accept": {
+      "path": {
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/me/workspace-invitations/{invitation_id}/decline": {
+      "path": {
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/workspaces/{workspace_id}/contracts": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspaces/{workspace_id}/contracts": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/contracts/{contract_id}": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/patches": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {},
+      "body": {
+        "base_version": 3,
+        "har": {
+          "log": {
+            "version": "1.2",
+            "creator": {
+              "name": "Mocklet CLI",
+              "version": "1.0.0"
+            },
+            "entries": [
+              {
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.example.com/users?id=42"
+                },
+                "response": {
+                  "status": 200
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "GET /api/v1/contracts/{contract_id}/patches/{patch_id}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "patch_id": "01hcontractpatchid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/contracts/{contract_id}/patches/{patch_id}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "patch_id": "01hcontractpatchid"
+      },
+      "query": {},
+      "body": {
+        "decisions": [
+          {
+            "change_id": "change-01",
+            "decision": "accepted"
+          }
+        ]
+      }
+    },
+    "POST /api/v1/contracts/{contract_id}/patches/{patch_id}/apply": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "patch_id": "01hcontractpatchid"
+      },
+      "query": {},
+      "body": {
+        "base_version": 3
+      }
+    },
+    "POST /api/v1/mocks": {
+      "path": {},
+      "query": {
+        "ttl_seconds": 86400
+      },
+      "body": {
+        "har": {
+          "log": {
+            "version": "1.2",
+            "creator": {
+              "name": "Mocklet CLI",
+              "version": "1.0.0"
+            },
+            "entries": [
+              {
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.example.com/users?id=42"
+                },
+                "response": {
+                  "status": 200
+                }
+              }
+            ]
+          }
+        },
+        "matching_rules": {
+          "ignore": {
+            "0": {
+              "query_parameters": [
+                "timestamp"
+              ],
+              "body_parameters": [],
+              "multipart_parameters": [],
+              "headers": [
+                "X-Trace-Id"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/mocks": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/mocks/file": {
+      "path": {},
+      "query": {
+        "ttl_seconds": 86400
+      }
+    },
+    "GET /api/v1/mocks/{mock_id}": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/mocks/{mock_id}": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {},
+      "body": {
+        "ttl_seconds": 2592000
+      }
+    },
+    "DELETE /api/v1/mocks/{mock_id}": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "POST /api/v1/mocks/{mock_id}/restart": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "GET /api/v1/mocks/{mock_id}/replay-manifest": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "GET /api/v1/mocks/{mock_id}/stats": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "GET /api/v1/mocks/{mock_id}/unmatched/{unmatched_id}": {
+      "path": {
+        "mock_id": "abc123",
+        "unmatched_id": 42
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/templates": {
+      "path": {},
+      "query": {},
+      "body": {
+        "name": "My API",
+        "har": {
+          "log": {
+            "version": "1.2",
+            "creator": {
+              "name": "Mocklet CLI",
+              "version": "1.0.0"
+            },
+            "entries": [
+              {
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.example.com/users?id=42&timestamp=1735689600"
+                },
+                "response": {
+                  "status": 200
+                }
+              }
+            ]
+          }
+        },
+        "matching_rules": {
+          "ignore": {
+            "0": {
+              "query_parameters": [
+                "timestamp"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "POST /api/v1/templates/file": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/templates/{template_id}": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {},
+      "body": {
+        "name": "New name",
+        "description": "Updated description",
+        "default_ttl_seconds": 7200,
+        "default_ssl_enabled": true,
+        "default_latency_emulation": false,
+        "docs_public": true,
+        "replay": {}
+      }
+    },
+    "DELETE /api/v1/templates/{template_id}": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/openapi.yaml": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/postman.json": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/docs": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/revisions": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/templates/{template_id}/revisions": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {},
+      "body": {
+        "har": {
+          "log": {
+            "version": "1.2",
+            "creator": {
+              "name": "Mocklet CLI",
+              "version": "1.0.0"
+            },
+            "entries": [
+              {
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.example.com/users?id=42"
+                },
+                "response": {
+                  "status": 200
+                }
+              }
+            ]
+          }
+        },
+        "matching_rules": {
+          "ignore": {
+            "0": {
+              "query_parameters": [
+                "timestamp"
+              ]
+            }
+          }
+        },
+        "redact_secrets": true
+      }
+    },
+    "POST /api/v1/templates/{template_id}/revisions/file": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/revisions/{version}/openapi.yaml": {
+      "path": {
+        "template_id": "01hxyztemplateid",
+        "version": 3
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/har": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/templates/{template_id}/matching-rules": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/templates/{template_id}/mocks": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {},
+      "body": {
+        "ttl_seconds": 3600,
+        "ssl_enabled": false,
+        "latency_emulation": false,
+        "mode": "standard",
+        "sequence_mode": "cycle",
+        "origin_bindings": [
+          {
+            "recorded_origin": "https://api.stage-1.example.test",
+            "live_origin": "https://api.stage-2.example.test"
+          }
+        ],
+        "replace_links": true
+      }
+    },
+    "POST /api/v1/service-users": {
+      "path": {},
+      "query": {},
+      "body": {
+        "name": "ci-bot",
+        "description": "CI pipeline automation user"
+      }
+    },
+    "GET /api/v1/service-users": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/service-users/{service_user_id}/tokens": {
+      "path": {
+        "service_user_id": 101
+      },
+      "query": {},
+      "body": {
+        "name": "nightly-deploy",
+        "expires_in_seconds": 2592000
+      }
+    },
+    "GET /api/v1/service-users/{service_user_id}/tokens": {
+      "path": {
+        "service_user_id": 101
+      },
+      "query": {}
+    },
+    "DELETE /api/v1/service-users/{service_user_id}/tokens/{token_id}": {
+      "path": {
+        "service_user_id": 101,
+        "token_id": 9001
+      },
+      "query": {}
+    },
+    "GET /api/v1/workspaces/{workspace_id}/runner-tokens": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/workspaces/{workspace_id}/runner-tokens": {
+      "path": {
+        "workspace_id": "01hworkspaceid"
+      },
+      "query": {},
+      "body": {}
+    },
+    "DELETE /api/v1/workspaces/{workspace_id}/runner-tokens/{runner_token_id}": {
+      "path": {
+        "workspace_id": "01hworkspaceid",
+        "runner_token_id": "01hrunnertokenid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/runner/mocks": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/runner/mocks/{mock_id}/snapshot": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "GET /api/v1/admin/settings": {
+      "path": {},
+      "query": {}
+    },
+    "PATCH /api/v1/admin/settings": {
+      "path": {},
+      "query": {},
+      "body": {
+        "changes": {
+          "smtp.host": "smtp.example.com",
+          "smtp.password": "DEMO_PASSWORD"
+        }
+      }
+    },
+    "POST /api/v1/admin/settings/test-email": {
+      "path": {},
+      "query": {},
+      "body": {
+        "settings": {
+          "smtp.host": "smtp.example.com"
+        }
+      }
+    },
+    "GET /api/v1/admin/audit-events": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/admin/telemetry": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/admin/telemetry/delete-data": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/admin/telemetry/reset-id": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/admin/telemetry/prompt": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/admin/telemetry/prompt": {
+      "path": {},
+      "query": {},
+      "body": {
+        "action": "later"
+      }
+    }
+  }
+}
