@@ -92,6 +92,10 @@ Errors have a JSON body with a machine-readable `code` and a `message`:
 | `400` | `invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` |
 | `429` | `too_many_requests` | Too many responses are waiting on emulated latency |
 
+The local runtime of the CLI (`mocklet mock serve`, 0.8.0 or later) answers an unmatched request
+with the same `404 endpoint_not_found` body, so tests can handle both runtimes the same way. It
+does not store the request.
+
 The runtime accepts request bodies up to the size given in [Limits](/reference/limits).
 
 ## Reserved path
