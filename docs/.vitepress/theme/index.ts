@@ -7,6 +7,7 @@ import 'virtual:group-icons.css'
 import '@fontsource-variable/inter'
 import '@fontsource/jetbrains-mono/400.css'
 import PageMeta from './components/PageMeta.vue'
+import DemoVideo from './components/DemoVideo.vue'
 import { installDemoSession } from './demo-session'
 import './custom.css'
 
@@ -19,6 +20,7 @@ export default {
     })
   },
   enhanceApp({ app }) {
+    app.component('DemoVideo', DemoVideo)
     app.component('ApiReference', defineAsyncComponent(async () => (await import('./openapi')).setupOpenapi(app)))
     if (inBrowser) installDemoSession()
   },
