@@ -20,21 +20,21 @@ your system from the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/
 ::: code-group
 
 ```sh [Linux]
-VERSION=0.7.2
+VERSION=0.8.0
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_amd64.tar.gz"
 tar -xzf "mocklet_${VERSION}_linux_amd64.tar.gz" mocklet
 sudo mv mocklet /usr/local/bin/
 ```
 
 ```sh [macOS]
-VERSION=0.7.2
+VERSION=0.8.0
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_arm64.tar.gz"
 tar -xzf "mocklet_${VERSION}_darwin_arm64.tar.gz" mocklet
 sudo mv mocklet /usr/local/bin/
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.7.2 version
+docker run --rm keystr0ke/mocklet-cli:0.8.0 version
 ```
 
 :::
@@ -47,7 +47,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.7.2
+mocklet v0.8.0
 ```
 
 ## 2. Sign in

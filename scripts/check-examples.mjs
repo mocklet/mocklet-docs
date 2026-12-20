@@ -81,11 +81,13 @@ if (binary) {
     const statuses = []
     for (let i = 0; i < 4; i++) statuses.push((await call('/orders/ord_1001')).body.status)
     check(statuses.join() === 'pending,paid,shipped,pending', `GET /orders/ord_1001 x4: ${statuses.join()}`)
-    // The cloud runtime answers {"code":"endpoint_not_found"}; `mock serve` has its own body,
-    // which the pages do not show, so only the status is checked here.
+    // `mock serve` answers a miss like the cloud runtime, as the pages show.
     for (const path of ['/products/7', '/products?page=2']) {
       const miss = await call(path)
-      check(miss.status === 404, `GET ${path}: expected 404, got ${miss.status} ${JSON.stringify(miss.body)}`)
+      check(
+        miss.status === 404 && miss.body?.code === 'endpoint_not_found' && miss.body?.message === 'No matching endpoint found',
+        `GET ${path}: expected 404 endpoint_not_found, got ${miss.status} ${JSON.stringify(miss.body)}`
+      )
     }
   } finally {
     server.kill()
