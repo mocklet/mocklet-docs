@@ -70,6 +70,18 @@ has the current steps.
 Workspace admins in ChatGPT Business and Enterprise can restrict custom MCP servers; ask yours if the
 option is missing.
 
+The video below shows Mocklet in ChatGPT from start to finish: connecting, listing mocks, creating a
+mock from an attached HAR file, starting one from a template, generating an OpenAPI document, reading
+hit and miss statistics, deleting mocks and disconnecting. It has no sound; waiting for answers is
+sped up.
+
+<DemoVideo
+  src="/videos/mocklet-chatgpt-walkthrough.mp4"
+  poster="/videos/mocklet-chatgpt-walkthrough.webp"
+  label="Mocklet in ChatGPT: connecting the app, working with mocks and templates, disconnecting"
+  download="Download the video (MP4, 3 min 40 s)"
+/>
+
 ### Claude Code
 
 ```sh
