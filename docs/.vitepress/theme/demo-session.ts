@@ -74,6 +74,30 @@ export function isDemoRequest(input: RequestInfo | URL, origins: Set<string> = d
   return url !== null && origins.has(url.origin)
 }
 
+// The OpenAPI playground sends multipart operations as a JSON string with a bare
+// `multipart/form-data` Content-Type (no boundary), which no server can parse.
+// For demo requests, rebuild it as a real multipart body.
+export function fixMultipart(headers: Headers, body: unknown): BodyInit | null | undefined {
+  const type = headers.get('Content-Type') ?? ''
+  if (!/^multipart\/form-data\s*$/i.test(type) || typeof body !== 'string') return body as BodyInit | null | undefined
+  let fields: unknown
+  try {
+    fields = JSON.parse(body)
+  } catch {
+    return body
+  }
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return body
+  const form = new FormData()
+  for (const [name, value] of Object.entries(fields)) {
+    if (value === undefined || value === null) continue
+    if (typeof value === 'object') form.append(name, new Blob([JSON.stringify(value)], { type: 'application/json' }))
+    else form.append(name, String(value))
+  }
+  // fetch sets Content-Type with the boundary itself.
+  headers.delete('Content-Type')
+  return form
+}
+
 let installed = false
 
 export function installDemoSession(): void {
@@ -84,6 +108,7 @@ export function installDemoSession(): void {
     if (!isDemoRequest(input)) return originalFetch(input, init)
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
     if (!headers.has(SESSION_HEADER)) headers.set(SESSION_HEADER, sessionId())
-    return originalFetch(input, { ...init, headers })
+    const body = fixMultipart(headers, init?.body)
+    return originalFetch(input, { ...init, headers, ...(init && 'body' in init && { body }) })
   }
 }
