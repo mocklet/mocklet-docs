@@ -1,5 +1,5 @@
 # docs.mocklet.io pipeline:
-#   secret_scan -> lint -> build -> release_image -> deploy (master only, automatic) -> smoke
+#   secret_scan -> lint (+ demo_mocks_update) -> build -> e2e -> release_image -> deploy (master only, automatic) -> smoke
 # Only maintainers can merge to master, so every merge deploys.
 
 workflow:
@@ -97,10 +97,43 @@ examples:
   script:
     - npm run test:examples
 
+# A merge that changes a demo HAR or its matching rules gets a new demo mock before
+# the build, so the deployed docs never point Try it out at a mock of the old HAR.
+demo_mocks_update:
+  stage: lint
+  image: node:22
+  resource_group: demo-mocks
+  interruptible: false
+  rules:
+    - *skip_refresh
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - docs/public/examples/*.har
+        - docs/public/examples/*.rules.json
+        - scripts/demo-mocks.mjs
+  artifacts:
+    when: always
+    paths: [docs/.vitepress/docs-mocks.json]
+  variables:
+    COMMIT_MESSAGE: "chore: demo mocks for the new demo HAR [skip ci]"
+  script: &refresh_script
+    - |
+      node scripts/demo-mocks.mjs > refresh.log || { cat refresh.log; exit 1; }
+      cat refresh.log
+      node scripts/check-api-demo.mjs
+      grep -qx CHANGED=1 refresh.log || exit 0
+      node scripts/commit-demo-mocks.mjs
+
 build:
   stage: build
   rules: *normal_pipeline
   extends: .npm
+  needs:
+    - lint
+    - examples
+    - job: demo_mocks_update
+      optional: true
+      artifacts: true
   variables:
     # Full history: VitePress shows "last updated" from git.
     GIT_DEPTH: "0"
@@ -111,17 +144,23 @@ build:
     paths:
       - docs/.vitepress/dist/
 
+# Try it out on every API operation (against the recorded answers, no network) and the
+# invisible session header.
 demo_session_e2e:
   stage: verify
   image: mcr.microsoft.com/playwright:v1.58.2-noble
   extends: .npm
-  needs: [build]
+  needs:
+    - build
+    - job: demo_mocks_update
+      optional: true
+      artifacts: true
   rules:
     - *skip_refresh
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    - npm run test:demo-session
+    - npm run test:e2e
 
 release_image:
   stage: release
@@ -214,6 +253,25 @@ smoke:
       done
       exit $failed
 
+# The deployed docs' demo mock answers every operation (and edited requests).
+api_demo_live:
+  stage: .post
+  image: node:22
+  interruptible: false
+  needs:
+    - deploy_docs_production
+    - job: demo_mocks_update
+      optional: true
+      artifacts: true
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  rules:
+    - *skip_refresh
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - sleep 20
+    - node scripts/check-api-demo.mjs
+
 refresh_demo_mocks:
   stage: deploy
   image: node:22
@@ -227,32 +285,4 @@ refresh_demo_mocks:
   artifacts:
     when: on_failure
     paths: [docs/.vitepress/docs-mocks.json]
-  script:
-    - |
-      node scripts/demo-mocks.mjs > refresh.log || { cat refresh.log; exit 1; }
-      cat refresh.log
-      grep -qx CHANGED=1 refresh.log || exit 0
-      if [ -z "$DOCS_BOT_TOKEN" ]; then
-        echo "DOCS_BOT_TOKEN is required to commit changed demo URLs. Download docs-mocks.json from the job artifacts."
-        exit 1
-      fi
-      node --input-type=module <<'JS'
-      import { readFileSync } from 'node:fs'
-      const { CI_API_V4_URL, CI_PROJECT_ID, CI_DEFAULT_BRANCH, DOCS_BOT_TOKEN } = process.env
-      const file_path = 'docs/.vitepress/docs-mocks.json'
-      const result = await fetch(`${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/commits`, {
-        method: 'POST',
-        redirect: 'error',
-        headers: { 'PRIVATE-TOKEN': DOCS_BOT_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          branch: CI_DEFAULT_BRANCH,
-          author_name: 'keystr0ke',
-          author_email: 'nikolai.ovdienko@pm.me',
-          commit_message: 'chore: refresh docs demo mocks',
-          actions: [{ action: 'update', file_path, content: readFileSync(file_path, 'utf8') }],
-        }),
-      }).catch(() => {
-        throw new Error('GitLab commit request failed')
-      })
-      if (!result.ok) throw new Error(`GitLab commit failed (HTTP ${result.status})`)
-      JS
+  script: *refresh_script

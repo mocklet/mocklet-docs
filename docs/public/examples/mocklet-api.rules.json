@@ -1,0 +1,720 @@
+{
+  "ignore": {
+    "0": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "1": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "2": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email",
+        "password",
+        "display_name"
+      ]
+    },
+    "3": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email",
+        "display_name",
+        "captcha_token"
+      ]
+    },
+    "4": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "token",
+        "password"
+      ]
+    },
+    "5": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email"
+      ]
+    },
+    "6": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email",
+        "password"
+      ]
+    },
+    "7": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "8": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "9": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "10": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "setup_token",
+        "email",
+        "password"
+      ]
+    },
+    "11": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email"
+      ]
+    },
+    "12": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "token",
+        "password"
+      ]
+    },
+    "13": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "14": {
+      "query_parameters": [
+        "code",
+        "state"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "15": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "16": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "one_time_code"
+      ]
+    },
+    "17": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "18": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "request_id",
+        "decision"
+      ]
+    },
+    "19": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "20": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "21": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "access_token"
+      ]
+    },
+    "22": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email",
+        "display_name"
+      ]
+    },
+    "23": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "log"
+      ]
+    },
+    "24": {
+      "headers": [
+        "Authorization"
+      ],
+      "multipart_parameters": [
+        "file"
+      ]
+    },
+    "25": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "26": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "name"
+      ]
+    },
+    "27": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "28": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "name"
+      ]
+    },
+    "29": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "30": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "31": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "32": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "role"
+      ]
+    },
+    "33": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "34": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "35": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email",
+        "role"
+      ]
+    },
+    "36": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "37": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "38": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "39": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "40": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "41": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "42": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "43": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "44": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "45": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "46": {
+      "headers": [
+        "Authorization"
+      ],
+      "multipart_parameters": [
+        "name",
+        "format",
+        "file"
+      ]
+    },
+    "47": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "48": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "base_version",
+        "har",
+        "document"
+      ]
+    },
+    "49": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "50": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "decisions"
+      ]
+    },
+    "51": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "base_version"
+      ]
+    },
+    "52": {
+      "query_parameters": [
+        "workspace_id",
+        "ttl_seconds",
+        "ssl_enabled",
+        "latency_emulation",
+        "replace_links",
+        "cross_domain_main_domain",
+        "redact_secrets",
+        "sequence_mode"
+      ],
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "har",
+        "matching_rules",
+        "log"
+      ]
+    },
+    "53": {
+      "query_parameters": [
+        "workspace_id",
+        "limit",
+        "cursor"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "54": {
+      "query_parameters": [
+        "workspace_id",
+        "ttl_seconds",
+        "ssl_enabled",
+        "latency_emulation",
+        "replace_links",
+        "cross_domain_main_domain",
+        "redact_secrets",
+        "sequence_mode"
+      ],
+      "headers": [
+        "Authorization"
+      ],
+      "multipart_parameters": [
+        "file",
+        "matching_rules"
+      ]
+    },
+    "55": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "56": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "ttl_seconds"
+      ]
+    },
+    "57": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "58": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "59": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "60": {
+      "query_parameters": [
+        "history_limit"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "61": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "62": {
+      "query_parameters": [
+        "workspace_id",
+        "limit"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "63": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "workspace_id",
+        "name",
+        "description",
+        "har",
+        "matching_rules",
+        "default_ttl_seconds",
+        "default_ssl_enabled",
+        "default_latency_emulation",
+        "redact_secrets"
+      ]
+    },
+    "64": {
+      "headers": [
+        "Authorization"
+      ],
+      "multipart_parameters": [
+        "file",
+        "name",
+        "description",
+        "default_ttl_seconds",
+        "default_ssl_enabled",
+        "default_latency_emulation",
+        "workspace_id",
+        "redact_secrets",
+        "matching_rules"
+      ]
+    },
+    "65": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "66": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "name",
+        "description",
+        "default_ttl_seconds",
+        "default_ssl_enabled",
+        "default_latency_emulation",
+        "docs_public",
+        "replay"
+      ]
+    },
+    "67": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "68": {
+      "query_parameters": [
+        "format"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "69": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "70": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "71": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "72": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "har",
+        "matching_rules",
+        "redact_secrets"
+      ]
+    },
+    "73": {
+      "headers": [
+        "Authorization"
+      ],
+      "multipart_parameters": [
+        "file",
+        "redact_secrets",
+        "matching_rules"
+      ]
+    },
+    "74": {
+      "query_parameters": [
+        "format"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "75": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "76": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "77": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "ttl_seconds",
+        "ssl_enabled",
+        "latency_emulation",
+        "mode",
+        "revision_version",
+        "sequence_mode",
+        "origin_bindings",
+        "replace_links"
+      ]
+    },
+    "78": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "name",
+        "description"
+      ]
+    },
+    "79": {
+      "query_parameters": [
+        "limit"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "80": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "name",
+        "expires_in_seconds"
+      ]
+    },
+    "81": {
+      "query_parameters": [
+        "limit"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "82": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "83": {
+      "query_parameters": [
+        "cursor",
+        "limit"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "84": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "name",
+        "expires_in_seconds"
+      ]
+    },
+    "85": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "86": {
+      "query_parameters": [
+        "cursor",
+        "limit"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "87": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "88": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "89": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "changes"
+      ]
+    },
+    "90": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "settings"
+      ]
+    },
+    "91": {
+      "query_parameters": [
+        "limit",
+        "cursor",
+        "action",
+        "actor_user_id",
+        "outcome",
+        "since",
+        "until"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "92": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "93": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "94": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "95": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "96": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "action"
+      ]
+    }
+  }
+}
