@@ -82,6 +82,26 @@ sped up.
   download="Download the video (MP4, 3 min 40 s)"
 />
 
+::: details What the video shows
+
+1. **Connect.** On the Mocklet plugin page, click **Connect**. ChatGPT explains what it shares with the
+   app and opens the Mocklet consent page, which lists the requested access (read and write) and your
+   workspaces. Click **Allow**.
+2. *Show my active Mocklet mocks.* ChatGPT lists the active mocks with their URLs, expiry and hits.
+3. *Create a Mocklet mock from this HAR file and give me its URL*, with
+   [coffee-shop.har](https://docs.mocklet.io/examples/coffee-shop.har) attached. ChatGPT returns the new mock's URL, and
+   `GET /products?page=1` on it returns the recorded product list.
+4. *Start a mock of my Weather API template for 2 hours.* ChatGPT starts a mock from the template.
+5. *Generate an OpenAPI spec for my Coffee Shop API template.* ChatGPT returns an OpenAPI 3.0 file.
+6. *How many requests has my Coffee Shop API mock served, and did any of them miss?* ChatGPT shows hits
+   and misses, including `GET /coupons`, which matched no recording.
+7. Questions that need no Mocklet data (a pizza recipe, a mock exam about the French Revolution, REST
+   versus GraphQL): ChatGPT answers without calling Mocklet.
+8. *Delete the Mocklet mocks I created in this walkthrough.* ChatGPT deletes both mocks.
+9. **Disconnect.** In ChatGPT settings, open the Mocklet plugin and click **Disconnect**.
+
+:::
+
 ### Claude Code
 
 ```sh
