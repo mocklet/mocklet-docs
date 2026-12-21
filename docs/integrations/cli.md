@@ -2,7 +2,7 @@
 title: "CLI"
 description: "Install, verify, configure and upgrade the mocklet CLI on Linux, macOS and Windows, with shell completion and token storage."
 type: integration
-related: [/get-started/cli, /reference/cli/, /reference/cli/output, /integrations/docker, /integrations/ci]
+related: [/get-started/cli, /guides/cli/record, /reference/cli/, /reference/cli/output, /integrations/docker, /integrations/ci]
 ---
 
 # CLI
@@ -170,6 +170,7 @@ token are kept. Release notes are on the [releases page](https://gitlab.com/keys
 
 ## Next steps
 
+- Record the traffic of any program into a HAR: [Record traffic from any app](/guides/cli/record).
 - Every command and flag: [CLI reference](/reference/cli/).
 - Output formats and exit codes for scripts: [Output and exit codes](/reference/cli/output).
 - Run the CLI in a pipeline: [CI/CD](/integrations/ci).
