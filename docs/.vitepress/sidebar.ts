@@ -59,6 +59,14 @@ export const sidebar: DefaultTheme.Sidebar = [
         ],
       },
       {
+        text: 'CLI',
+        collapsed: true,
+        items: [
+          { text: 'Record traffic from any app', link: '/guides/cli/record' },
+          { text: 'Replay a recording to a program', link: '/guides/cli/replay' },
+        ],
+      },
+      {
         text: 'Teams',
         collapsed: true,
         items: [

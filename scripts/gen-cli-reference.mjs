@@ -67,6 +67,16 @@ function flagTable(rows) {
   return t
 }
 
+// A description paragraph whose lines are all indented (a list of example commands) becomes a
+// code block; Markdown would otherwise join its lines into one paragraph.
+function describe(text) {
+  return text.split(/\n{2,}/).map((p) => {
+    const lines = p.split('\n')
+    if (lines.every((l) => l.startsWith('  '))) return '```text\n' + lines.map((l) => l.slice(2)).join('\n') + '\n```\n\n'
+    return `${esc(p)}\n\n`
+  }).join('')
+}
+
 function render(path, depth) {
   const parsed = sections(help(path))
   const children = commands(parsed.body['Available Commands']).filter((c) => !SKIP.has(c.name))
@@ -74,7 +84,7 @@ function render(path, depth) {
   if (path.length) {
     md += `\n${'#'.repeat(Math.min(depth + 1, 4))} mocklet ${path.join(' ')}\n\n`
     const description = parsed.description.join('\n').trim()
-    if (description) md += `${esc(description)}\n\n`
+    if (description) md += describe(description)
     const usage = (parsed.body.Usage ?? []).map((l) => l.trim()).filter((l) => l && !l.endsWith('[command]'))
     if (usage.length && !children.length) md += '```sh\n' + usage.join('\n') + '\n```\n\n'
     const examples = (parsed.body.Examples ?? []).join('\n').replace(/^\n+|\s+$/g, '')
