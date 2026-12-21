@@ -15,7 +15,7 @@ a local recording proxy and writes every HTTP(S) exchange, for every host, into 
 locally.
 
 `mocklet record` needs CLI v0.9.0 or later; `--transparent` and `--redact-secrets` need v0.10.0 or
-later; `ca trust`, the system trust store in `--transparent` and `--pid` need v0.11.0 or later. To install the CLI, see [Quick start: CLI](/get-started/cli).
+later; `ca trust`, the system trust store in `--transparent` and `--pid` need v0.11.0 or later; `record android` needs v0.12.0 or later. To install the CLI, see [Quick start: CLI](/get-started/cli).
 
 ::: warning Every request goes to the real server
 The recorder forwards requests; it does not fake them. Record only your own applications, with a
@@ -29,6 +29,7 @@ test account and test data.
 | Command | `mocklet record -o out.har -- <command>` | Programs that honour `HTTP_PROXY` and `HTTPS_PROXY`: most CLI tools, test runners, Node.js, Python, Go, curl |
 | Transparent (Linux) | `mocklet record -o out.har --transparent -- <command>` | Programs that ignore proxy variables |
 | Running process (Linux) | `mocklet record -o out.har --transparent --pid <pid>` | A process that already runs |
+| Android emulator | `mocklet record android -o out.har --app <package>` | Android apps on an emulator |
 | Proxy | `mocklet record -o out.har --listen 127.0.0.1:8888` | Clients you configure by hand: a browser, an emulator, another shell |
 | Reverse proxy | `mocklet record -o out.har --upstream https://api.example.com --listen 127.0.0.1:8080` | Clients where you can only change the API base URL |
 
@@ -172,6 +173,50 @@ the same as for `--transparent`, and:
 - The process must belong to you: a process of another user is refused (unless `mocklet` runs as
   root), and so are `mocklet`'s own shell and PID 1.
 
+## Record an app on an Android emulator {#android}
+
+`mocklet record android` records the apps you choose on an Android emulator:
+
+```bash
+mocklet record android -o app.har --app com.example.shop --launch
+```
+
+```text
+Installed the recording CA on emulator-5554 until it reboots (Certificate Transparency checks off).
+Installed the Mocklet Record companion app on emulator-5554.
+mocklet record → app.har   (emulator-5554: com.example.shop)   Ctrl+C to stop
+```
+
+What you need:
+
+- `adb` from the Android SDK platform-tools. `mocklet` looks in `ANDROID_HOME`, `ANDROID_SDK_ROOT`,
+  `PATH` and the SDK's default location.
+- A running emulator with a **Google APIs** system image, Android 10 (API 29) or later. "Google
+  Play" images and physical devices do not give `adb root` and are refused.
+- Exactly one emulator, or `--serial emulator-5554` to choose one.
+
+What it does:
+
+1. With `adb root` for the time of the setup, it adds the recording CA to the system CA store of
+   the running emulator, also inside the Conscrypt module that Android 14 and later read it from,
+   and turns off Certificate Transparency checks (Android 17 requires them for apps that target
+   it, and the recorder's certificates cannot pass them). Then `adb` goes back to non-root. Both
+   changes are in memory and end when the emulator reboots; nothing is written to the system image.
+2. It installs **Mocklet Record**, a small companion app
+   ([source](https://gitlab.com/keystr0ke/mocklet-android)), downloaded from its release and
+   checked against the SHA-256 built into the CLI, and allows its VPN without a dialog.
+3. The companion starts a VPN for the chosen apps only. It hands their TCP connections to the
+   recorder on your computer (`10.0.2.2`, the emulator's address for the host) and relays DNS. Other
+   apps and the emulator itself use the network as usual.
+
+Without `--app` you choose from the installed apps (in a terminal), or get the list. Give `--app`
+more than once, or comma-separated, to record several apps. `--launch` restarts the first app once the recording runs.
+Press Ctrl+C to stop, or **Stop** in the companion's notification on the emulator.
+
+The companion sends the traffic only to the recorder, which accepts it only with the token of the
+current recording. Apps that pin their certificates, and Chrome, which keeps its own list of
+CAs, cannot be recorded. QUIC (HTTP/3) is blocked so that apps fall back to HTTPS over TCP.
+
 ## Record a client you configure yourself
 
 `--listen` starts a plain HTTP proxy and waits. Export the CA first (see
@@ -292,5 +337,7 @@ still holds. The `-o` name cannot end in `.partial`. The spool is never redacted
 - When nothing was recorded and the run failed (the command cannot start, the address is taken), no
   HAR is written and an existing file at `-o` is left unchanged.
 - `--transparent` and `--pid` work only on Linux.
+- `record android` works with emulators that have a Google APIs image, not with physical devices or
+  Google Play images. Apps that pin certificates cannot be recorded.
 
 All flags are listed under [`mocklet record`](/reference/cli/#mocklet-record) in the CLI reference.

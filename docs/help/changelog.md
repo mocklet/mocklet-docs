@@ -57,6 +57,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### CLI
 
+- **0.12.0** (December 21): `mocklet record android` records the apps you choose on an Android
+  emulator (Google APIs image) through the Mocklet Record companion app. See
+  [Record traffic from any app](/guides/cli/record#android).
 - **0.11.1** (December 21): `mocklet replay` passes WebSocket connections through to the network
   instead of refusing them as misses.
 - **0.11.0** (December 21): `mocklet replay` runs a program against a HAR file or cloud mocks
