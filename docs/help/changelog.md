@@ -100,6 +100,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Browser extension
 
+- **0.13.1** (December 21): released to Firefox Add-ons and submitted to the Chrome Web Store, so
+  the Chrome extension catches up with 0.12.0 and 0.13.0. Secondary text on selected rows keeps a
+  readable contrast, and the store screenshots show the current UI.
 - **0.12.0** (December 18): a workspace menu with invitations, workspaces with several owners,
   **Extend** for active mocks, and links to this documentation. Published on Firefox Add-ons; the
   Chrome Web Store update follows.
@@ -112,6 +115,8 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### MCP server
 
+- **1.10.0** (December 20): tools that create or update data return structured output
+  (`structuredContent` with an output schema), so AI clients read results without parsing text.
 - **1.5.1** (December 18): the server sends instructions with links to this documentation when a
   client connects, and its MCP Registry entry links here.
 - **1.5.0** (December 18): `mocklet_extend_mock` changes an active mock's lifetime.
@@ -133,6 +138,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.2.2** (December 21): the web UI 0.13.1 and the `mocklet/mcp` image 1.10.0 by default. No
+  database migrations and no configuration changes. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.2.2).
 - **1.2.1** (December 20): the stable web UI 0.13.0 (consent page, **Connected apps**, **Connect an
   AI agent**), ChatGPT can sign in to the remote MCP server, correct template timestamps, and the
   `mocklet/mcp` image 1.9.2 by default. No database migrations. See the
@@ -148,5 +156,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.2.1. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.2.2. See
   [Overview and license](/self-hosting/).
