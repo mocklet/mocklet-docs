@@ -3,7 +3,7 @@ title: "Record traffic from any app"
 description: "Use mocklet record to capture the HTTP(S) traffic of a CLI tool, test suite, backend service or any other client into a HAR file, and turn it into a mock."
 type: guide
 prerequisites: [/get-started/cli]
-related: [/get-started/recording-har, /concepts/redaction, /reference/cli/, /guides/testing/frontend]
+related: [/guides/cli/replay, /get-started/recording-har, /concepts/redaction, /reference/cli/, /guides/testing/frontend]
 ---
 
 # Record traffic from any app
@@ -15,7 +15,7 @@ a local recording proxy and writes every HTTP(S) exchange, for every host, into 
 locally.
 
 `mocklet record` needs CLI v0.9.0 or later; `--transparent` and `--redact-secrets` need v0.10.0 or
-later. To install the CLI, see [Quick start: CLI](/get-started/cli).
+later; `ca trust`, the system trust store in `--transparent` and `--pid` need v0.11.0 or later. To install the CLI, see [Quick start: CLI](/get-started/cli).
 
 ::: warning Every request goes to the real server
 The recorder forwards requests; it does not fake them. Record only your own applications, with a
@@ -28,6 +28,7 @@ test account and test data.
 | --- | --- | --- |
 | Command | `mocklet record -o out.har -- <command>` | Programs that honour `HTTP_PROXY` and `HTTPS_PROXY`: most CLI tools, test runners, Node.js, Python, Go, curl |
 | Transparent (Linux) | `mocklet record -o out.har --transparent -- <command>` | Programs that ignore proxy variables |
+| Running process (Linux) | `mocklet record -o out.har --transparent --pid <pid>` | A process that already runs |
 | Proxy | `mocklet record -o out.har --listen 127.0.0.1:8888` | Clients you configure by hand: a browser, an emulator, another shell |
 | Reverse proxy | `mocklet record -o out.har --upstream https://api.example.com --listen 127.0.0.1:8080` | Clients where you can only change the API base URL |
 
@@ -96,6 +97,24 @@ mocklet record ca export --format der -o mocklet-record-ca.der
 The export holds only the certificate, never the key. Remove it from the trust store when you no
 longer record.
 
+On Linux, `mocklet record ca trust` does this for you, and `mocklet record ca untrust` undoes it:
+
+```bash
+mocklet record ca trust
+mocklet record ca untrust
+```
+
+`ca trust` adds the CA to the system trust store through `sudo` (`update-ca-trust` on Arch and
+Fedora, `update-ca-certificates` on Debian, Ubuntu and openSUSE) and, as your user, to the NSS
+database `~/.pki/nssdb` that Chrome and Electron apps read, when that database exists and `certutil`
+is installed. Firefox keeps its own store: import the certificate in its settings.
+
+::: warning Who may run mocklet through sudo
+The root helpers accept only a certificate that looks like a Mocklet CA, but anyone who may run
+`mocklet` through `sudo` can install such a certificate and change firewall rules. Allow it only to
+people who administer the machine anyway.
+:::
+
 A client that refuses the recorder's certificate (an untrusted CA, or certificate pinning: the app accepts only
 the real server's certificate) cannot
 connect: its requests fail, and the summary counts them as TLS (HTTPS handshake) failures. Leave such hosts out of
@@ -127,7 +146,31 @@ as you. The rule and the cgroup are removed when the recording ends, also when `
 Processes that the command left running are moved back out of the cgroup.
 
 The command still has to trust the recorder's CA for HTTPS; it gets the same CA variables as in
-command mode.
+command mode. For programs that ignore them, the CA is also added to the system trust store and the
+NSS database for the time of the recording, as with [`ca trust`](#trust-the-ca), unless it is there
+already. It is removed when the recording ends; after a crash, the next `--transparent` run removes
+it.
+`--no-system-trust` leaves both stores alone.
+
+## Record a program that already runs (Linux) {#record-a-running-process}
+
+To record a process you did not start with `mocklet`, give its process ID to `--pid`:
+
+```bash
+mocklet record -o app.har --transparent --pid "$(pgrep -n my-app)"
+```
+
+The process and its running children of the same user and cgroup move into the recording cgroup
+until you press Ctrl+C or the process exits; then they move back where they were. Requirements are
+the same as for `--transparent`, and:
+
+- Only connections opened after the start are recorded. A connection the process keeps open (HTTP
+  keep-alive, a long-lived stream) passes by until the process opens a new one.
+- The process gets no CA variables. For HTTPS it must trust the CA through the system trust store,
+  which `mocklet` fills for the recording, and read the store when it connects; a process that
+  loaded its certificates at start needs a restart, or a [`ca trust`](#trust-the-ca) before it starts.
+- The process must belong to you: a process of another user is refused (unless `mocklet` runs as
+  root), and so are `mocklet`'s own shell and PID 1.
 
 ## Record a client you configure yourself
 
@@ -228,6 +271,9 @@ To replay the file locally, without Mocklet Cloud:
 mocklet mock serve checkout.har --listen 127.0.0.1:8080
 ```
 
+To run the same program again against the recording, without changing its base URLs, use
+[`mocklet replay`](/guides/cli/replay).
+
 ## Recover an interrupted recording
 
 While recording, entries are appended to a spool file, `<har-file>.partial`. If the recorder is killed before it
@@ -245,6 +291,6 @@ still holds. The `-o` name cannot end in `.partial`. The spool is never redacted
 - Only HTTP and HTTPS are recorded. WebSocket and other protocols pass through.
 - When nothing was recorded and the run failed (the command cannot start, the address is taken), no
   HAR is written and an existing file at `-o` is left unchanged.
-- `--transparent` works only on Linux.
+- `--transparent` and `--pid` work only on Linux.
 
 All flags are listed under [`mocklet record`](/reference/cli/#mocklet-record) in the CLI reference.

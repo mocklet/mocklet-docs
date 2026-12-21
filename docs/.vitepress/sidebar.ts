@@ -63,6 +63,7 @@ export const sidebar: DefaultTheme.Sidebar = [
         collapsed: true,
         items: [
           { text: 'Record traffic from any app', link: '/guides/cli/record' },
+          { text: 'Replay a recording to a program', link: '/guides/cli/replay' },
         ],
       },
       {
