@@ -57,6 +57,27 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### CLI
 
+- **0.12.0** (December 21): `mocklet record android` records the apps you choose on an Android
+  emulator (Google APIs image) through the Mocklet Record companion app. See
+  [Record traffic from any app](/guides/cli/record#android).
+- **0.11.1** (December 21): `mocklet replay` passes WebSocket connections through to the network
+  instead of refusing them as misses.
+- **0.11.0** (December 21): `mocklet replay` runs a program against a HAR file or cloud mocks
+  without changing its base URLs; requests the recording cannot answer fail, go to the real server,
+  or are added to the recording. On Linux, `mocklet record ca trust` adds the recording CA to the
+  system trust store and the NSS database of Chrome and Electron, `--transparent` does that for the
+  time of a recording, and `--transparent --pid` records a process that already runs. See
+  [Replay a recording to a program](/guides/cli/replay) and
+  [Record traffic from any app](/guides/cli/record).
+- **0.10.1** (December 21): `sudo mocklet record --transparent` works when `mocklet` itself runs as
+  root.
+- **0.10.0** (December 21): `mocklet record --redact-secrets` writes the local HAR with secrets
+  replaced by `[REDACTED]`, and `--transparent` (Linux) records programs that ignore proxy variables.
+  Redaction before upload also covers form-encoded bodies, cut-off JSON bodies, passwords in URLs and
+  tokens in redirect URLs. See [Record traffic from any app](/guides/cli/record).
+- **0.9.0** (December 21): `mocklet record` writes the HTTP(S) traffic of any program into one HAR
+  file, as a command wrapper, a proxy or a reverse proxy, and can create a mock from it. Local
+  `mock serve` no longer replays the recorded `Content-Encoding` header with a decoded body.
 - **0.8.0** (December 20): local `mock serve` answers a request it cannot match the same way a cloud
   mock does: `404` with `{"code":"endpoint_not_found","message":"No matching endpoint found"}`
   (it was `{"error":"no matching HAR entry"}`). See [Runtime behaviour](/reference/runtime).

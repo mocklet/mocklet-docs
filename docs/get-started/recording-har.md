@@ -2,7 +2,7 @@
 title: "Recording a good HAR"
 description: "Record a HAR file in Chrome, Firefox or Safari that contains everything Mocklet needs."
 type: guide
-related: [/get-started/web, /concepts/redaction]
+related: [/get-started/web, /concepts/redaction, /guides/cli/record]
 ---
 
 # Recording a good HAR

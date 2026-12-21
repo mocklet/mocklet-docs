@@ -54,6 +54,9 @@ With the web app setting on, the HAR is also redacted in your browser before it 
 already contains `[REDACTED]`, the web app and the extension ask the server to redact it whatever the
 setting, so that the placeholders and live values are treated alike.
 
+`mocklet record` writes its local HAR file as recorded; add `--redact-secrets` to redact it too. See
+[Record traffic from any app](/guides/cli/record#keep-secrets-out-of-the-file).
+
 Some outputs are always redacted, whatever you chose:
 
 - OpenAPI documents and Postman collections generated from a [template](/concepts/templates);

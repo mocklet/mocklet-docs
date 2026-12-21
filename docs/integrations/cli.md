@@ -2,7 +2,7 @@
 title: "CLI"
 description: "Install, verify, configure and upgrade the mocklet CLI on Linux, macOS and Windows, with shell completion and token storage."
 type: integration
-related: [/get-started/cli, /reference/cli/, /reference/cli/output, /integrations/docker, /integrations/ci]
+related: [/get-started/cli, /guides/cli/record, /reference/cli/, /reference/cli/output, /integrations/docker, /integrations/ci]
 ---
 
 # CLI
@@ -20,7 +20,7 @@ attached to every release on the [releases page](https://gitlab.com/keystr0ke/mo
 ::: code-group
 
 ```sh [Linux]
-VERSION=0.8.0
+VERSION=0.12.0
 ARCH=amd64   # or arm64
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_linux_${ARCH}.tar.gz" mocklet
@@ -28,7 +28,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```sh [macOS]
-VERSION=0.8.0
+VERSION=0.12.0
 ARCH=arm64   # amd64 on Intel Macs
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_darwin_${ARCH}.tar.gz" mocklet
@@ -36,7 +36,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```powershell [Windows]
-$Version = "0.8.0"
+$Version = "0.12.0"
 $Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
 Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
 Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
@@ -44,7 +44,7 @@ Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.8.0 version
+docker run --rm keystr0ke/mocklet-cli:0.12.0 version
 ```
 
 :::
@@ -56,7 +56,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.8.0
+mocklet v0.12.0
 ```
 
 Using Docker? See [Docker](/integrations/docker) for mounting files and passing a token.
@@ -72,7 +72,7 @@ sha256sum --ignore-missing -c checksums.txt
 ```
 
 ```text
-mocklet_0.8.0_linux_amd64.tar.gz: OK
+mocklet_0.12.0_linux_amd64.tar.gz: OK
 ```
 
 On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`.
@@ -170,6 +170,7 @@ token are kept. Release notes are on the [releases page](https://gitlab.com/keys
 
 ## Next steps
 
+- Record the traffic of any program into a HAR: [Record traffic from any app](/guides/cli/record).
 - Every command and flag: [CLI reference](/reference/cli/).
 - Output formats and exit codes for scripts: [Output and exit codes](/reference/cli/output).
 - Run the CLI in a pipeline: [CI/CD](/integrations/ci).
