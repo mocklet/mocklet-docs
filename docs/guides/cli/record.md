@@ -33,6 +33,25 @@ test account and test data.
 | Proxy | `mocklet record -o out.har --listen 127.0.0.1:8888` | Clients you configure by hand: a browser, an emulator, another shell |
 | Reverse proxy | `mocklet record -o out.har --upstream https://api.example.com --listen 127.0.0.1:8080` | Clients where you can only change the API base URL |
 
+## Platform support {#platforms}
+
+| Feature | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| Record a command (proxy variables) | Yes | Yes | Yes |
+| Proxy and reverse proxy (`--listen`, `--upstream`) | Yes | Yes | Yes |
+| [`mocklet replay`](/guides/cli/replay) | Yes | Yes | Yes |
+| [Android emulator](#android) (`record android`) | Yes | Not tested yet | Not tested yet |
+| [`ca trust`](#trust-the-ca) (system trust store) | Yes | By hand | By hand |
+| [`--transparent`](#record-a-program-that-ignores-proxy-variables-linux) and [`--pid`](#record-a-running-process) | Yes | No | No |
+
+The difference is intentional. Capturing a program's traffic without its cooperation needs a
+different piece of each operating system: nftables or iptables and cgroups on Linux, a packet
+filter or a signed network extension on macOS, a kernel driver on Windows. Each one has to be built,
+tested on real systems and kept working through OS updates. We would rather ship one well-tested
+implementation than three that work some of the time, so that part is Linux only. Everything that
+works through a proxy setting is the same code on every platform. On macOS and Windows, run the
+program with proxy variables, or record it on Linux (a virtual machine, a container or CI).
+
 ## Record a command
 
 Put the command after `--`. The recorder starts a proxy on a free loopback port, runs the command with
@@ -97,6 +116,22 @@ mocklet record ca export --format der -o mocklet-record-ca.der
 
 The export holds only the certificate, never the key. Remove it from the trust store when you no
 longer record.
+
+On macOS, add it to the System keychain, and remove it by its fingerprint when you are done:
+
+```bash
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain mocklet-record-ca.pem
+sudo security delete-certificate -Z "$(openssl x509 -in mocklet-record-ca.pem -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)" /Library/Keychains/System.keychain
+```
+
+On Windows, add it to your user's trusted root store (Windows asks you to confirm), and remove it
+by the SHA-1 hash of the DER file, which is the certificate's thumbprint:
+
+```powershell
+certutil -user -addstore Root mocklet-record-ca.der
+certutil -hashfile mocklet-record-ca.der SHA1
+certutil -user -delstore Root <the hash printed above>
+```
 
 On Linux, `mocklet record ca trust` does this for you, and `mocklet record ca untrust` undoes it:
 
