@@ -40,14 +40,17 @@ Some fields change on every call: timestamps, nonces, request IDs, CSRF tokens. 
 key, a replayed request never matches. Ignore rules remove such fields from the key. They are set per
 recorded request and can name:
 
-- query parameters, by name;
-- headers, by name (useful for `Authorization`, the only header in the key);
-- top-level fields of a JSON body;
-- fields of a `multipart/form-data` body.
+- query parameters, by name (`query_parameters`);
+- headers, by name (`headers`; useful for `Authorization`, the only header in the key);
+- top-level fields of a JSON object body or of a form body (`application/x-www-form-urlencoded`)
+  (`body_parameters`);
+- fields of a `multipart/form-data` body (`multipart_parameters`).
 
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
 fields and are written in a canonical order. Two requests that differ only in ignored fields then match.
+For example, `body_parameters: ["nonce"]` makes `amount=10&nonce=81723` and `nonce=99102&amount=10`
+match.
 
 A body counts as JSON when it parses as a JSON object, whatever its `Content-Type` (`text/plain`, none,
 or a wrong one), unless the type is a form or `multipart/*`. Many RPC clients post JSON as `text/plain`;

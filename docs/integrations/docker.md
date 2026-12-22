@@ -49,9 +49,45 @@ docker run --rm -e MOCKLET_TOKEN -v "$PWD":/work -w /work \
 HAR validation passed for profile "default" (source=file, entries=7, accepted=7, endpoints=5, warnings=0)
 ```
 
-The CLI runs as user `65532`, not root. Reading files works as long as they are world-readable.
-Commands that write a file, such as `template export har -o`, need a folder that user can write to;
-add `--user "$(id -u):$(id -g)"` to write as yourself.
+The CLI runs as user `65532`, not root, with the home directory `/home/mocklet` (`HOME`) and a
+writable `/tmp`. Reading files works as long as they are world-readable. The default working
+directory `/` is not writable, so a command that writes a file, such as `template export har -o` or
+`record`, needs an output path in a folder that user can write to: a mounted folder or `/tmp`. Add
+`--user "$(id -u):$(id -g)"` to write into a mounted folder as yourself. `/home/mocklet` belongs to user
+`65532`, so with `--user` also set `-e HOME=/tmp` for commands that keep files there, such as `record`
+and `replay`.
+
+## Record and replay in a container
+
+`mocklet record` and `mocklet replay` work in the image from CLI v0.14.0. Give `record` an output path
+with `-o`. This records a client that calls `http://localhost:8080` instead of the real API (a
+[reverse proxy](/guides/cli/record#reverse-proxy)) into `api.har` in the current folder:
+
+```sh
+docker run --rm -p 8080:8080 -v "$PWD":/work --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  keystr0ke/mocklet-cli:0.14.0 record -o /work/api.har \
+  --upstream https://api.example.com --listen 0.0.0.0:8080 --allow-remote
+```
+
+`--listen 0.0.0.0:8080` with `--allow-remote` lets the published port reach the recorder. Ctrl+C stops
+the recording and writes the HAR.
+
+HTTPS recording and replay use a local CA, created on first use in
+`/home/mocklet/.config/mocklet/ca` (mode `0700`). A container started with `--rm` loses it, and every
+run creates a new one. The reverse proxy above does not need it, since its client speaks plain HTTP.
+To keep the CA and give its certificate to another container, mount a named
+volume at `/home/mocklet` and export the certificate from it:
+
+```sh
+docker volume create mocklet-home
+docker run --rm -v mocklet-home:/home/mocklet keystr0ke/mocklet-cli:0.14.0 record ca export > mocklet-ca.pem
+```
+
+Then run the CLI with `-v mocklet-home:/home/mocklet` (and without `--user`) every time, and mount `mocklet-ca.pem` read-only
+into the container whose client must trust the recorder, for example
+`-v "$PWD/mocklet-ca.pem":/etc/mocklet-ca.pem:ro` with `NODE_EXTRA_CA_CERTS=/etc/mocklet-ca.pem` for a
+Node.js client. The CA key never leaves the volume. See
+[Trust the recorder's certificate](/guides/cli/record#trust-the-ca).
 
 ## Serve a HAR locally
 

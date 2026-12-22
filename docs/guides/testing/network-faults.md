@@ -81,6 +81,8 @@ request, even when the first one does not fire.
 | `path_prefix` | Paths that start with it, for example `/api/` |
 | `path_glob` | A pattern where `*` matches within one segment, for example `/api/*/tx` |
 | `query` | Query parameters that must all be present with these values |
+| `entry_index` | Requests that match this recorded HAR entry (zero-based), see [Select one operation](#select-one-operation) |
+| `body_parameters` | Requests whose body has these top-level fields with these values, see [Select one operation](#select-one-operation) |
 | `nth` | The calls (1-based, counted by this rule) on which it fires, for example `[1]` or `[2, 3]` |
 | `every` | Every Nth call: `3` fires on calls 3, 6, 9 |
 
@@ -89,6 +91,38 @@ or `every`, not both. Without `nth` and `every` the rule fires on every call it 
 
 Paths are compared decoded, as the runtime routes them; the query as the client sent it, before
 [ignore rules](/concepts/matching#ignore-rules) and redaction.
+
+### Select one operation {#select-one-operation}
+
+GraphQL, JSON-RPC and many search APIs send every call to one method and path, so `path` cannot pick
+one operation. Two fields select by what the request is:
+
+- **`body_parameters`** compares top-level body fields (at most 20). A form body
+  (`application/x-www-form-urlencoded`) is compared field by field. Any other body must be a JSON
+  object: a string field compares by its value, a number, `true`, `false` or `null` by its JSON text,
+  so `{"id": "1"}` matches both `"id": 1` and `"id": "1"`. Objects and arrays never match, nor do
+  multipart bodies or bodies over 10 MiB. The body is compared as sent, before redaction and ignore
+  rules.
+- **`entry_index`** selects requests that match the recorded HAR entry with this zero-based index,
+  the index of [ignore rules](/concepts/matching#ignore-rules) and `mocklet mock validate`. The request
+  is matched as usual; when the same request was recorded several times, any of those entries selects
+  every call of it, whichever recorded response would answer. A request that matches no entry is never
+  selected.
+
+To make one GraphQL operation fail while the others work:
+
+```json
+[
+  {
+    "match": { "method": "POST", "path": "/graphql", "body_parameters": { "operationName": "Checkout" } },
+    "action": { "type": "status", "status": 503 }
+  }
+]
+```
+
+`entry_index` needs a recording stored with entry indexes. Mocks and template revisions stored before
+entry indexes were introduced on December 22, 2026 reject a rule with `entry_index`
+(`400 invalid_fault_rules`): create the mock again, or upload a new revision and spawn from it.
 
 ### Before or after the service: the phase
 
@@ -111,6 +145,7 @@ question is idempotency; keep `before_match` when it is plain retry logic.
 | `hang` | Nothing, until the hold ends; then the connection is closed | `duration_ms` (default: up to the 300 s cap) | `before_match` (default) or `on_response` |
 | `truncate` | Status, headers and part of the body, then a closed connection | `bytes` (default half the body), `declare_full_length` (default `true`; `false` uses chunked encoding) | `on_response` |
 | `drip` | The full body, slowly | `duration_ms` (default 10000), `chunk_bytes` (default 1) | `on_response` |
+| `stall` | Status, headers and the first bytes of the body, then silence; then a closed connection or the rest of the body | `bytes` (default 0) or `after_events`, `duration_ms` (default: up to the 300 s cap), `then` (`close`, the default, or `continue`) | `on_response` |
 | `delay` | The full response, late | `duration_ms` (required) | `on_response` |
 | `status` | Another status, headers and body instead of the recording | `status` (required, 200 to 599), `headers`, `body`, `body_from` (`literal` or `base64`) | `on_response` |
 
@@ -130,6 +165,31 @@ More examples:
 ]
 ```
 
+### Timing of drip and stall
+
+`drip` writes the body on a fixed schedule: write `i` of `n` goes out `duration_ms × i / n` after the
+headers. So the first bytes come after `duration_ms / n`, not at once. With `duration_ms: 6000` and
+three chunks they come at 2, 4 and 6 seconds, and a client read timeout shorter than one interval fires
+before any body byte arrives.
+
+`stall` models a server or a stream that sends part of an answer and then goes silent. It sends the
+status, the headers (with the `Content-Length` of the full body) and a prefix of the body at once,
+sends nothing for `duration_ms`, and then closes the connection (`then: close`; the client sees a short
+body) or sends the rest (`then: continue`; the answer completes late). The prefix is `bytes` long
+(default 0: status and headers only) or, with `after_events: N`, the body up to the end of the N-th
+[Server-Sent Event](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events). The prefix
+never holds the whole body, so the answer cannot complete before the silence; an empty body is sent
+unchanged. For example, an LLM stream that sends two events and then hangs for 30 seconds:
+
+```json
+[
+  {
+    "match": { "method": "POST", "path": "/v1/chat/completions" },
+    "action": { "type": "stall", "after_events": 2, "duration_ms": 30000 }
+  }
+]
+```
+
 The `status` override replaces the whole recorded response: only the headers you give are sent, plus
 `Content-Length`. Its body is sent as given and is never redacted.
 
@@ -145,11 +205,18 @@ runtime. Faults on the socket reach your client as those proxies translate them:
 | `delay` | The response, late | The response, late; `524` past about 100 seconds |
 | `truncate` | A short body and a closed connection | A short body, then an aborted response |
 | `drip` | The body, slowly | The body, slowly |
+| `stall` | The prefix, silence, then a closed connection or the rest | The same; a silence over about 100 seconds may end the response early |
 | `status` | The status you set | The same |
 
-So to test a real connection reset or a raw hang, run the mock locally with the
-[CLI](#local-cli) or reach a [self-hosted](/self-hosting/) runtime directly. Exact codes
-depend on CDN and proxy settings. Each client request counts once: the edge does not retry it.
+Exact codes depend on CDN and proxy settings. Each client request counts once: the edge does not
+retry it. A `delay_ms` over about 100 seconds gives a `524` whatever the action.
+
+::: warning Test transport faults locally
+A `502` from the edge is not what your client gets from a real outage. A client that handles a `502`
+well can still mishandle a reset connection or a body that stops halfway, and a cloud test would not
+show it. Test `reset`, `close`, `hang`, `truncate` and `stall` with the [local CLI](#local-cli) or a
+[self-hosted](/self-hosting/) runtime reached directly, where each fault reaches the client as it is.
+:::
 
 ## TLS handshake failures
 
@@ -160,8 +227,8 @@ below.
 
 ## Faults in the local CLI {#local-cli}
 
-The [`mocklet` CLI](/integrations/cli) (v0.13.0 or later)
-applies the same rules to its local runtimes, from a file:
+The [`mocklet` CLI](/integrations/cli) (v0.13.0 or later; `stall`, `entry_index` and `body_parameters`
+need v0.14.0) applies the same rules to its local runtimes, from a file:
 
 ```sh
 mocklet mock serve checkout.har --fault-rules-file faults.json
@@ -171,7 +238,9 @@ mocklet replay e2e.har --fault-rules-file faults.json -- npm run e2e
 The file holds a JSON array of rules, or the body of the cloud call, `{"fault_rules": [...]}`. It is
 checked when the command starts; an invalid rule stops it with exit code 11. `mocklet replay` takes
 it in every mode: with a command, `--listen`, `--transparent` and the `--upstream` reverse proxy. A
-replay of a cloud mock (`--mock`) takes no file: set the rules on the cloud mock.
+replay of a cloud mock (`--mock`) takes no file: set the rules on the cloud mock. Without a HAR
+file, `replay` puts the faults in front of a live service: see
+[Faults in front of a live service](/guides/cli/replay#faults-in-front-of-a-live-service).
 
 Locally there is no edge in between, so every fault is what the action says: `reset` is a TCP reset (a
 stream reset for a cleartext HTTP/2 client), `hang` is a silent connection, not a `502`. Two more things work only locally:
@@ -198,9 +267,12 @@ Trust the CA with `mocklet record ca trust`, or export it with `mocklet record c
 in the client; see
 [Record traffic from any app](/guides/cli/record#trust-the-ca).
 
-Local counters live as long as the process: restart the command to reset them. Each fault that fires
-prints a line on standard error (hidden by `--quiet`), such as `fault rule 1: reset (before_match) GET /pay`, and the
-`replay` summary counts them as `faulted`. With HTTP fault rules, `replay` offers only HTTP/1.1 to the HTTPS
+Local counters live as long as the process: restart the command to reset them. `mock serve` prints a
+line on standard error for each fault that fires (hidden by `--quiet`), such as
+`fault rule 1: reset (before_match) GET /pay`. `replay` logs every request with the status actually
+sent and the fault that fired, and its summary counts faulted requests as `faulted`; see
+[Read the result](/guides/cli/replay#read-the-result). A `stall` locally works on recorded bodies; in
+front of a live stream that stays open, it waits for the stream to end before it sends the prefix. With HTTP fault rules, `replay` offers only HTTP/1.1 to the HTTPS
 clients it decrypts, and `mock serve --tls` always serves HTTP/1.1.
 
 ## Counters and test runs
@@ -223,7 +295,7 @@ instances and start at zero when the rules are set.
 - At most 50 rules per mock.
 - `delay_ms` plus `duration_ms` is at most 300,000 ms (5 minutes). A held connection never outlives
   the mock: it is closed when the mock expires or is deleted.
-- Each runtime instance holds at most 256 connections per mock for `hang`, `drip`, `delay` and
+- Each runtime instance holds at most 256 connections per mock for `hang`, `drip`, `stall`, `delay` and
   `delay_ms`; beyond that the connection is closed at once.
 - [Recorded latency](/guides/web/latency-failures#latency) is applied first; fault timing adds to it.
 - [Hybrid runners](/self-hosting/hybrid-runner) and [browser replay](/guides/extension/replay) do not

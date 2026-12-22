@@ -24,10 +24,29 @@ with an ordinary name stays. The safest HAR is one recorded with a test account 
 | Cookies | Every cookie value, in requests and responses |
 | Query string | Values of parameters with a sensitive name |
 | Form fields | Values of fields with a sensitive name |
-| JSON bodies | Values of keys with a sensitive name, at any depth, in requests and responses |
+| JSON bodies | String values of keys with a sensitive name, at any depth, in requests and responses |
+| Anywhere | Values shaped like a [JSON Web Token](#json-web-tokens), whatever the name |
+| Headers you name | Every header in [`redact_headers`](#more-headers) |
 
-Only bodies with a JSON content type (`application/json` or a `+json` type) are searched. HTML, XML and
-plain text bodies are stored as recorded.
+Only bodies with a JSON content type (`application/json` or a `+json` type) are searched by name. HTML,
+XML and plain text bodies are stored as recorded, except for JSON Web Tokens in them.
+
+### JSON values that are kept
+
+In a JSON body only strings are replaced. A number, `true`, `false` or `null` under a sensitive name is
+kept, so `"max_tokens": 256` stays a number and a client that reads it still works. An object or an
+array under a sensitive name keeps its structure: every string in it, at any depth, is replaced, and its
+keys, numbers, booleans and `null` are kept.
+
+```json
+{"token": {"value": "abc123", "expires_in": 3600}, "session_id": 42}
+```
+
+is stored as
+
+```json
+{"token": {"value": "[REDACTED]", "expires_in": 3600}, "session_id": 42}
+```
 
 ### Sensitive names
 
@@ -39,6 +58,19 @@ Names are compared after dropping everything except letters and digits and lower
   `phonenumber`, `pwd`, `refreshtoken`, `secret`, `sessionid`, `socialsecuritynumber`, `ssn`, `token`,
   `xsrf`.
 - **Any name containing:** `password`, `secret`, `token`, `apikey`, `credential` or `sessionid`.
+
+Some names are never sensitive:
+
+- **CORS headers:** the standard `Access-Control-*` headers (`Access-Control-Allow-Credentials`,
+  `Access-Control-Allow-Headers`, `Access-Control-Allow-Origin` and the others of the CORS standard)
+  are kept, also as JSON keys or query names.
+- **Token counts and prices:** names that count or price tokens of a language model keep a value that
+  is a number or a duration (`256`, `0.00001`, `6m0s`). Such a name has `tokens` after a word like
+  `max`, `total`, `prompt`, `completion`, `input`, `output`, `cached`, `remaining` or `limit`
+  (`max_tokens`, `maxOutputTokens`, `x-ratelimit-remaining-tokens`, `totalTokenCount`), or reads
+  `cost_per_token` or `price_per_token`. Any other value under such a name is replaced. The words
+  must be separated: `maxtokens` is still sensitive, and so are `access_tokens`, `id_tokens`,
+  `pageToken` and a bare `tokens`.
 
 For example, `{"user": {"email": "ann@example.com", "plan": "pro"}}` is stored as
 `{"user": {"email": "[REDACTED]", "plan": "pro"}}`.
@@ -59,6 +91,36 @@ A name that also contains `password`, `secret`, `apikey`, `credential`, `session
 `refresh`, `auth`, `bearer`, `jwt`, `private`, `mnemonic` or `seed` (among others) is always redacted, so
 `access_token` and `reset_token` never pass. Requests keep the strict rules, because live requests are
 redacted the same way before matching.
+
+### JSON Web Tokens {#json-web-tokens}
+
+A value shaped like a JSON Web Token (`eyJ…` followed by two or four more dot-separated segments) is a
+credential whatever its name, for example in a custom header such as `X-Grafana-Id`. It is replaced in
+every header, query value, form field and JSON string, in requests and responses. Only the token is
+replaced; the rest of the value stays, so `Bearer eyJhbGciOi…` becomes `Bearer [REDACTED]`. The
+[report](#what-was-replaced) lists it under the name of the header, parameter or key that held it.
+
+### More headers {#more-headers}
+
+Some APIs send credentials or personal data in headers with ordinary names, such as `X-Tenant` or
+`X-User`. Name them in `redact_headers`, and request and response headers with those names get the
+value `[REDACTED]` as well:
+
+| Client | How |
+| --- | --- |
+| API, mock creation | Query parameter, comma-separated: `POST /api/v1/mocks?redact_headers=X-Tenant,X-User` |
+| API, template creation and revision upload | A `redact_headers` form field (comma-separated) in a multipart upload, or a JSON array in a JSON body |
+| MCP server | `redact_headers` (a list) on `mocklet_create_mock`, `mocklet_create_template` and `mocklet_upload_template_revision` |
+| CLI | `mocklet record --redact-header X-Tenant` (repeatable or comma-separated; also on `record android` and `record recover`) |
+
+Names are compared exactly, ignoring case and surrounding spaces: `X-Tenant` does not match
+`X_Tenant`. The list applies to headers only, not to query parameters or body fields. It takes at most
+50 names, each 1 to 256 characters of a valid header name. It needs redaction on: with
+`redact_secrets=false` the API answers `400`. On the CLI, `--redact-header` turns `--redact-secrets` on.
+
+The list is applied to the HAR of that one call and is not stored: a later
+[entry patch](/concepts/templates#change-one-response) or revision upload does not apply it again, so
+pass it with every upload.
 
 ## When it runs
 
