@@ -3,7 +3,7 @@ title: "Latency, SSL and failures"
 description: "Make a mock answer as slowly as the real API, choose its URL scheme, and make endpoints fail or slow down to test error handling."
 type: guide
 prerequisites: [/guides/web/create-mock]
-related: [/guides/web/templates, /guides/testing/frontend, /reference/runtime]
+related: [/guides/web/templates, /guides/testing/frontend, /guides/testing/network-faults, /reference/runtime]
 ---
 
 # Latency, SSL and failures
@@ -23,6 +23,7 @@ in milliseconds.
 | Web app, Save as Template | **Latency emulation by default** | on |
 | CLI | `mocklet mock create <har> --latency-emulation` | off |
 | Template default | `mocklet template update <template-id> --default-latency` | as saved |
+| API and MCP | `latency_emulation` on mock creation and spawn | off on creation; the template default on spawn |
 
 ![The Create Mock dialog with More options expanded](/screenshots/web/create-mock-options.webp)
 
@@ -61,8 +62,9 @@ HTTPS needs the HTTPS URL.
 
 ## Simulate failures
 
-Mocklet does not inject errors at random: a mock returns what is in the recording, so you decide which
-request fails and how. There are three ways.
+A mock returns what is in the recording, so you decide which request fails and how. There are three
+ways to change the recorded answers, below. To break the connection itself (a reset, a hang, a cut or
+slow body) or to fail only chosen calls, add [fault rules](/guides/testing/network-faults).
 
 ### Record the failure
 
@@ -96,6 +98,10 @@ curl -s -w '\n%{http_code}\n' https://<mock-id>.mocklet.io/products/1
 
 Keep a separate template for the happy path: the web app spawns mocks from the current revision. See
 [Manage templates](/guides/web/templates#edit-entries).
+
+Scripts and AI assistants change one response in one call, without the editor:
+`PATCH /api/v1/templates/{template_id}/entries/{index}`, or the MCP tool
+`mocklet_patch_template_entry`. See [Change one response](/concepts/templates#change-one-response).
 
 ### Slow down one endpoint
 

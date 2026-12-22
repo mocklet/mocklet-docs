@@ -3,7 +3,7 @@ title: "MCP tools and prompts"
 description: "Transports, sign-in, scopes, limits, and every tool and prompt of the Mocklet MCP server, remote and local."
 type: reference
 prerequisites: [/integrations/mcp]
-related: [/get-started/mcp, /reference/api/, /reference/api/auth, /reference/limits]
+related: [/get-started/mcp, /guides/testing/network-faults, /reference/api/, /reference/api/auth, /reference/limits]
 ---
 
 # MCP tools and prompts
@@ -76,7 +76,8 @@ it is omitted.
 ### Overview
 
 Every tool has a title and is annotated for the client: **read-only** tools change nothing
-(`readOnlyHint: true`); **changes data** tools create, change or delete something
+(`readOnlyHint: true`); **creates data** tools add something new and change nothing that exists
+(`destructiveHint: false`); **changes data** tools change, replace or delete existing data
 (`destructiveHint: true`). **Idempotent** tools give the same result when repeated
 (`idempotentHint: true`). No tool reaches outside Mocklet (`openWorldHint: false`). Clients use
 these hints to decide when to ask you before a call. The list comes in a fixed order.
@@ -89,18 +90,23 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 | `mocklet_list_mocks` | List mocks | read-only | yes | `mocklet:read` | both |
 | `mocklet_get_mock` | Get mock | read-only | yes | `mocklet:read` | both |
 | `mocklet_get_mock_stats` | Get mock statistics | read-only | yes | `mocklet:read` | both |
+| `mocklet_get_unmatched_request` | Get unmatched request | read-only | yes | `mocklet:read` | both |
 | `mocklet_list_templates` | List templates | read-only | yes | `mocklet:read` | both |
 | `mocklet_get_template_openapi` | Get template OpenAPI | read-only | yes | `mocklet:read` | both |
 | `mocklet_download_template_har` | Download template HAR | read-only | yes | `mocklet:read` | both |
-| `mocklet_create_upload_url` | Create HAR upload link | changes data | no | `mocklet:write` | remote |
-| `mocklet_create_mock` | Create mock from HAR | changes data | no | `mocklet:write` | both |
-| `mocklet_spawn_mock` | Spawn mock from template | changes data | no | `mocklet:write` | both |
+| `mocklet_create_upload_url` | Create HAR upload link | creates data | no | `mocklet:write` | remote |
+| `mocklet_create_mock` | Create mock from HAR | creates data | no | `mocklet:write` | both |
+| `mocklet_spawn_mock` | Spawn mock from template | creates data | no | `mocklet:write` | both |
+| `mocklet_create_template` | Create template from HAR | creates data | no | `mocklet:write` | both |
 | `mocklet_extend_mock` | Change mock lifetime | changes data | no | `mocklet:write` | both |
-| `mocklet_restart_mock` | Restart mock | changes data | yes | `mocklet:write` | both |
+| `mocklet_restart_mock` | Reset mock sequences | changes data | yes | `mocklet:write` | both |
+| `mocklet_set_fault_rules` | Set network faults | changes data | yes | `mocklet:write` | both |
+| `mocklet_reset_fault_counters` | Reset fault counters | changes data | yes | `mocklet:write` | both |
 | `mocklet_delete_mock` | Delete mock | changes data | yes | `mocklet:write` | both |
-| `mocklet_create_template` | Create template from HAR | changes data | no | `mocklet:write` | both |
 | `mocklet_update_template` | Update template details | changes data | yes | `mocklet:write` | both |
+| `mocklet_patch_template_entry` | Patch one template response | changes data | no | `mocklet:write` | both |
 | `mocklet_upload_template_revision` | Upload template revision | changes data | no | `mocklet:write` | both |
+| `mocklet_delete_template` | Delete template | changes data | yes | `mocklet:write` | both |
 
 `mocklet_validate_har` sends data but stores nothing, so it counts as read-only.
 
@@ -122,12 +128,15 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id` and `base_url`. |
+| `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `latency_emulation` (default `false`), `redact_secrets` (default `true`), `matching_rules`, `fault_rules`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id`, `base_url`, `warnings` and `redaction_report`. |
 | `mocklet_list_mocks` | `limit` (default `20`, at most `100`), `cursor`, `workspace_id` | Lists active mocks, newest first. Pass `next_cursor` from the result as `cursor` to get the next page. |
-| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: base URL, expiry, settings and request counters. |
-| `mocklet_get_mock_stats` | `mock_id` **required** | Returns per-endpoint hits and misses, the top unmatched reasons and recent requests of a mock. See [Stats](/reference/runtime#stats). |
+| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: base URL, expiry, settings, request counters, and `fault_rules` with `fault_rule_calls`. |
+| `mocklet_get_mock_stats` | `mock_id` **required**, `summary_only`, `history_limit` (default `20`, at most `500`), `group_misses` (default `true`), `include_body` | Returns per-endpoint hits and misses, `unmatched_top`, fix `hints` and recent requests. See [below](#stats-defaults). |
+| `mocklet_get_unmatched_request` | `mock_id` **required**, `unmatched_request_id` **required** | Returns one stored miss: method, path, query, headers (credentials masked), body and the field differences from the closest recorded request. A UTF-8 body comes as `body_text`. |
 | `mocklet_extend_mock` | `mock_id` **required**, `ttl_seconds` **required** | Replaces the [remaining lifetime](/guides/testing/mock-lifetime) with 1 to 31,536,000 seconds from now. Returns the new `expires_at`. |
-| `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. |
+| `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. Use it between test runs. Fault rule counters are kept. |
+| `mocklet_set_fault_rules` | `mock_id` **required**, `fault_rules` **required** | Replaces the [network fault rules](/guides/testing/network-faults) of a running mock (`[]` removes them) and starts their counters at zero. Returns `mock_id`, the number of `rules` and `calls`. |
+| `mocklet_reset_fault_counters` | `mock_id` **required** | Sets the fault rule counters to zero and keeps the rules. |
 | `mocklet_delete_mock` | `mock_id` **required** | Deletes the mock. Its URL stops answering at once. |
 
 `mocklet_extend_mock` can also shorten a lifetime. It fails for expired or deleted mocks.
@@ -141,17 +150,35 @@ For `mocklet_create_mock` and `mocklet_spawn_mock`, `sequence_mode` accepts `cyc
 with `https://`. Plain HTTP requests to the mock are redirected to HTTPS with `301`. Note the default
 TTL: one hour, shorter than the one day the web app and the CLI use.
 
+`fault_rules` takes the rules of [Network faults](/guides/testing/network-faults), at most 50. The tools
+refuse `tls_handshake_fail` before calling the API, with a pointer to the local CLI: TLS ends at the
+Mocklet edge, so cloud mocks cannot fail the handshake.
+
+#### Stats defaults {#stats-defaults}
+
+A model reads every byte a tool returns, so `mocklet_get_mock_stats` asks the API for less than the
+API's own defaults: `history_limit` 20 instead of 100, and `group_misses` true instead of false. Pass
+the arguments to change that. `summary_only: true` sends only that flag and returns no history.
+`include_body: true` adds `request_body_snippet` to history entries; see
+[Stats](/guides/web/stats#without-the-web-app).
+
 ### Templates
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_template` | `name` **required**, HAR **required**, `description`, `default_ttl_seconds`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). |
+| `mocklet_create_template` | `name` **required**, HAR **required**, `description`, `default_ttl_seconds`, `default_latency_emulation`, `redact_secrets` (default `true`), `matching_rules`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). Returns the template with `redaction_report`. |
 | `mocklet_list_templates` | `limit` (default `20`, at most `100`), `workspace_id` | Lists templates you can spawn. |
-| `mocklet_spawn_mock` | `template_public_id` **required**, `sequence_mode` | Creates a mock from the current revision of a template. |
-| `mocklet_upload_template_revision` | `template_public_id` **required**, HAR **required** | Uploads a HAR as a new revision of the template. |
+| `mocklet_spawn_mock` | `template_public_id` **required**, `sequence_mode`, `latency_emulation` (default: the template's), `fault_rules` | Creates a mock from the current revision of a template. |
+| `mocklet_patch_template_entry` | `template_public_id` **required**, `index` **required**, `base_version`, `status`, `status_text`, `headers`, `body` or `body_base64`, `mime_type`, `time_ms` | [Changes one response](/concepts/templates#change-one-response) as a new revision; matching rules are carried over. Running mocks are unchanged. |
+| `mocklet_upload_template_revision` | `template_public_id` **required**, HAR **required**, `redact_secrets` (default `true`), `matching_rules` | Uploads a HAR as a new revision of the template. Rules are not carried over. |
 | `mocklet_update_template` | `template_public_id` **required**, `name`, `description` | Changes template metadata. |
+| `mocklet_delete_template` | `template_public_id` **required** | Deletes the template with all its revisions. |
 | `mocklet_download_template_har` | `template_public_id` **required** | Returns the HAR of the current revision, as stored (redacted unless the revision keeps secrets). On the remote server a HAR over 1 MB comes as a short-lived download link instead of text. |
 | `mocklet_get_template_openapi` | `template_public_id` **required**, `format` (`yaml` default, or `json`) | Generates an OpenAPI 3.0 document from the template. Spec warnings and completeness are added above the document when the server reports them. |
+
+`redact_secrets` replaces credentials, cookies and personal data with `[REDACTED]` before the HAR is
+stored; the result's `redaction_report` lists what was replaced. See
+[Secret redaction](/concepts/redaction#what-was-replaced).
 
 ## HAR sources
 
@@ -192,7 +219,9 @@ HAR it carries. All limits are on the [Limits](/reference/limits#remote-mcp-serv
 ## Results and errors
 
 Every tool returns text. On success it is a short line and the API response as a JSON code block.
-List and get tools, and `mocklet_whoami`, also return the same data as structured content.
+After a HAR is stored, the line also summarizes `warnings` and `redaction_report`, for example
+`Mock created; 1 HAR warning in warnings: some entries may not match as recorded; redaction replaced 3 values in 2 entries, 1 of them in responses (…)`.
+Tools also return the same data as structured content.
 
 On failure the tool result is marked as an error. An API error reads like this:
 
@@ -241,7 +270,7 @@ match your project before you send it.
 | Prompt | Description | What it asks the agent to do |
 | --- | --- | --- |
 | `spawn_dependency_mock` | Spawn a mock for a dependency | Find a template for the `PaymentGateway` service, spawn a mock, and point your local `.env` at the mock URL. |
-| `debug_mock_usage` | Debug 404s and missing routes for a mock | Fetch the stats of mock `mock_123` and explain why recent requests got `404` (missed routes, ignore rules). |
+| `debug_mock_usage` | Debug 404s and missing routes for a mock | Find out why mock `mock_123` answers `404`: stats summary first (`hints`, `unmatched_top`), then one miss in detail, then the fix (usually ignore rules). |
 | `generate_frontend_with_mock` | Build a frontend prototype using a mock backend | Find a template for the user analytics API (or create one from a HAR you provide), spawn a mock, and build React dashboard components that read from it. |
 | `integration_testing_setup` | Setup isolated mocks for integration testing | Save attached HAR data to a file, upload it as the template "Checkout Flow", spawn a mock, and write a Cypress test against it. |
 | `har_validation_cleanup` | Validate and clean up HAR payload before mocking | Save HAR data to a file, validate it, and create a template if it is valid or explain the errors if not. |

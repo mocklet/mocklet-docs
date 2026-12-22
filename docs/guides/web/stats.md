@@ -88,6 +88,18 @@ headers are stored as sent. The client's IP address and CDN headers are not stor
 personal data to a mock. See [Secret redaction](/concepts/redaction).
 :::
 
+## Hints
+
+Two misses surprise almost everyone, so the stats name them with a fix. In the API and MCP results they
+are in `hints`, most frequent first, each with a `code`, a `count` and a `message`:
+
+| Code | When | Fix |
+| --- | --- | --- |
+| `authorization_presence` | Misses are `header_mismatch`: the requests and the recording differ in whether an `Authorization` header is present, for example because the recorder dropped it | An ignore rule for the `Authorization` header |
+| `body_rules_skipped` | The entry has `body_parameters` rules, but the request bodies are not a JSON object or a form | Send a JSON object or a form, or record the body as the client sends it |
+
+A message says "All N misses" only when it explains every miss of the mock.
+
 ## Without the web app
 
 The CLI prints the same per-endpoint table:
@@ -96,5 +108,26 @@ The CLI prints the same per-endpoint table:
 mocklet mock stats <mock-id>
 ```
 
-The [Management API](/reference/api/) returns stats and recent requests as JSON; see
-[Limits](/reference/limits) for how many it returns.
+`GET /api/v1/mocks/{mock_id}/stats` in the [Management API](/reference/api/) returns the stats as JSON:
+`mock`, `endpoints`, `unmatched_top`, `hints` and `history`, the latest requests, newest first. Query
+parameters keep the answer small:
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| `summary_only` | `false` | No `history` at all; the other parts are unchanged. The cheapest call for "is anything missing?" |
+| `history_limit` | `100` | Requests to read into `history`, at most 500 |
+| `group_misses` | `false` | Merges identical misses (same method, path, reason and closest endpoint) into one entry with `count` and `first_occurred_at` |
+| `include_body` | `false` | Adds `request_body_snippet`, the first 256 bytes of each request body, so you can see which request got which response |
+
+Body snippets of JSON (whatever the `Content-Type`) and form bodies are redacted like a HAR before they
+are cut. Other text is kept only for mocks stored with `secrets_redacted: false`. Multipart and binary
+bodies, and bodies over 64 KB, have no snippet.
+
+A history entry of a miss carries `unmatched_request_id`;
+`GET /api/v1/mocks/{mock_id}/unmatched/{unmatched_request_id}` returns that request with its field
+differences, as **Inspect miss** shows them. A request hit by a
+[fault rule](/guides/testing/network-faults) carries `fault` and `fault_phase`.
+
+The [MCP server](/reference/mcp#mocks) offers the same through `mocklet_get_mock_stats`, with smaller
+defaults for AI assistants (20 grouped entries), and `mocklet_get_unmatched_request`. See
+[Limits](/reference/limits) for how much history is kept.

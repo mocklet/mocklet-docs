@@ -62,7 +62,9 @@ curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/mocks" \
 ## Starting over
 
 [Restarting](/concepts/mocks#restart-and-delete) a mock sets every counter back to the first response.
-Restart before a test run that expects the recorded order from the start.
+Restart before a test run that expects the recorded order from the start: `mocklet mock restart`,
+`POST /api/v1/mocks/{mock_id}/restart`, or the MCP tool `mocklet_restart_mock`. Restarting does not
+reset the call counters of [fault rules](/guides/testing/network-faults#counters-and-test-runs).
 
 ## Sessions: one counter per test
 
