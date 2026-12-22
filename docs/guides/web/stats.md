@@ -20,8 +20,13 @@ were kept or redacted, and a summary:
 Status: active · Hits: 3 · Misses: 3 · Last seen: Dec 18, 03:24 AM
 ```
 
-A **hit** is a request that got a recorded response. A **miss** got `404 endpoint_not_found`. Requests
-are counted a few seconds after they arrive, so reload the stats if a call you just made is missing.
+A **hit** is a request that got a recorded response. A **miss** got `404 endpoint_not_found`.
+
+::: info Stats lag by up to 5 seconds
+Requests are written to the stats in batches, every 5 seconds. A request can take up to about 5 seconds
+to appear in counters and history. This is by design. In a test, read the stats about 5 seconds after
+the last request, or poll until the count you expect appears, before you assert on them.
+:::
 
 ![Mock stats with endpoints, top unmatched reasons and recent requests](/screenshots/web/mock-stats.webp)
 
@@ -33,12 +38,15 @@ One row per recorded request:
 | --- | --- |
 | **Endpoint** | Method and path |
 | **Recorded query** | The query string that was recorded, or **No query parameters** |
-| **Hits** / **Misses** | Requests that matched this endpoint / requests to its path that missed |
+| **Hits** / **Misses** | Requests that matched this endpoint / requests that missed and whose closest recording is this endpoint |
 | **Avg ms** | Average time to answer; includes [emulated latency](/guides/web/latency-failures) |
 | **Match activity** | **Won’t match live traffic** when the endpoint has no hits and requests to its path have missed |
 
 **Won’t match live traffic** is the row to look at first: your app calls that path, but something in
 its requests differs from the recording every time.
+
+A miss to a path that was never recorded has no closest endpoint, so it counts in the header's
+**Misses** but on no row.
 
 ## Top unmatched reasons
 
@@ -102,11 +110,15 @@ A message says "All N misses" only when it explains every miss of the mock.
 
 ## Without the web app
 
-The CLI prints the same per-endpoint table:
+The CLI prints the same per-endpoint table, with `FAULTS` and `ERRORS` columns (CLI v0.14.0 or later):
 
 ```sh
 mocklet mock stats <mock-id>
+mocklet mock stats <mock-id> --endpoints problems
 ```
+
+`--endpoints problems` lists only endpoints with misses, faults or errors, and says how many it left
+out; `--endpoints none` lists none. The default is `all`.
 
 `GET /api/v1/mocks/{mock_id}/stats` in the [Management API](/reference/api/) returns the stats as JSON:
 `mock`, `endpoints`, `unmatched_top`, `hints` and `history`, the latest requests, newest first. Query
@@ -118,6 +130,31 @@ parameters keep the answer small:
 | `history_limit` | `100` | Requests to read into `history`, at most 500, counted before grouping |
 | `group_misses` | `false` | Merges identical misses (same method, path, reason and closest endpoint) into one entry with `count` and `first_occurred_at`; it keeps the newest request's `unmatched_request_id` |
 | `include_body` | `false` | Adds `request_body_snippet`, the first 256 bytes of each request body, so you can see which request got which response. Misses with different snippets are not merged |
+| `endpoints` | `all` | Which rows `endpoints` lists: `all`, `problems` (only endpoints with `misses`, `faults` or `errors` above zero) or `none`. Counters in `mock`, `unmatched_top` and `hints` do not change |
+
+`summary_only=true&endpoints=problems` is the smallest answer that still shows what went wrong. `$MOCKLET_TOKEN` is your API token: see
+[Service users and tokens](/guides/teams/service-tokens).
+
+```sh
+curl "https://api.mocklet.io/api/v1/mocks/abc123/stats?summary_only=true&endpoints=problems" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN"
+```
+
+The answer always has `endpoints_filter`, for example `{"applied": "problems", "total": 3, "omitted": 2}`:
+the filter used, the number of recorded endpoints and how many were left out. An endpoint that is not
+listed is not necessarily one that nobody called.
+
+Each endpoint has these counters:
+
+| Field | Counts |
+| --- | --- |
+| `hits` | Requests that matched the endpoint |
+| `misses` | Requests that missed and whose closest recorded entry is this endpoint. Misses with no close entry, such as an unknown path, count on no endpoint, only in `mock.requests_miss`, `unmatched_top` and `history` |
+| `faults` | Matched requests on which a [fault rule](/guides/testing/network-faults) fired in the `on_response` phase. `before_match` faults happen before matching and count on no endpoint |
+| `errors` | Matched requests whose recorded response has a status of 500 or above, whatever a fault then did. A request can count in both `faults` and `errors`; a `status` fault alone counts only in `faults` |
+
+Endpoint `misses`, `faults` and `errors` are counted from December 22, 2026; mocks created before
+started them at zero then.
 
 Body snippets of JSON (whatever the `Content-Type`) and form bodies are redacted like a HAR before they
 are cut. Other text is kept only for mocks stored with `secrets_redacted: false`. Multipart and binary
