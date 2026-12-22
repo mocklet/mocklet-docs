@@ -13,7 +13,8 @@ related: [/guides/cli/record, /reference/cli/, /reference/runtime, /guides/testi
 recording instead. The program keeps its base URLs: it does not need to know it talks to a mock. Replayed from
 a HAR file, the requests the recording answers never reach the network.
 
-`mocklet replay` needs CLI v0.11.0 or later. To install the CLI, see
+`mocklet replay` needs CLI v0.11.0 or later; the log, summary, request history, several upstreams,
+replay without a recording and `--mock` with a URL need v0.14.0 or later. To install the CLI, see
 [Quick start: CLI](/get-started/cli).
 
 ## Replay a HAR file
@@ -47,23 +48,32 @@ A local HAR file needs no Mocklet account and no token.
 
 ## Replay a cloud mock
 
-To answer from a [mock](/concepts/mocks) instead of a file, give its ID:
+To answer from a [mock](/concepts/mocks) instead of a file, give its base URL, the `base_url` that
+`mocklet mock get`, the web app and the [MCP tools](/integrations/mcp) show:
 
 ```bash
-mocklet replay --mock mk_123 -- npm run e2e
+mocklet replay --mock https://mk123.mocklet.io -- npm run e2e
+```
+
+A base URL is used as it is: no sign-in, no token and no API call. So a mock that an AI assistant
+created through MCP, or that someone shared with you, replays without a Mocklet account on your
+machine. The mock's ID works too, but `replay` then reads the mock's address through the API and needs
+a [token](/integrations/cli#sign-in-and-store-the-token):
+
+```bash
+mocklet replay --mock mk123 -- npm run e2e
 ```
 
 When the program talks to several hosts and each has its own mock (a
-[cross-domain group](/concepts/cross-domain)), give one `--mock HOST=ID` per host:
+[cross-domain group](/concepts/cross-domain)), give one `--mock HOST=URL` (or `HOST=ID`) per host:
 
 ```bash
-mocklet replay --mock api.example.com=mk_123 --mock cdn.example.com=mk_456 -- ./app
+mocklet replay --mock api.example.com=https://mk123.mocklet.io --mock cdn.example.com=https://mk456.mocklet.io -- ./app
 ```
 
 `HOST` covers every port of the host; `HOST:PORT` only that port, with `443` and `80` standing for
 URLs without a port. Each request goes to the mock, which picks the response by its own
-[rules](/reference/runtime). `--mock` reads the mock's address through the API, so it needs a
-[token](/integrations/cli#sign-in-and-store-the-token).
+[rules](/reference/runtime).
 
 A mock's `404` with the code `endpoint_not_found` is a miss (see below). Any other answer, a
 recorded `404` included, is replayed as it is.
@@ -94,23 +104,193 @@ With `passthrough` and `record`, a miss reaches the real API with whatever the p
 them only with a test account and test data, as when recording.
 :::
 
-## Read the result
+## Read the result {#read-the-result}
 
-Every response carries the header `X-Mocklet-Replay`, and the live log shows the same label:
+### The log
+
+`replay` writes one line per received request to standard error (`--quiet` hides it):
+
+```text
+10:00:01  HAR   GET    200  https://api.example.com/products?page=1     0ms  171 B
+10:00:01  FAULT GET    200  https://api.example.com/products/1   300ms  5 B  stall rule 0 (on_response)
+10:00:02  MISS  GET    502  https://api.example.com/nope?token=%5BREDACTED%5D     0ms  104 B
+```
+
+The columns are the time, a label, the method, the status the client actually got (`—` when none was
+sent, as after a reset or a hang), the URL, the wall-clock time until the answer was done, and the
+body bytes sent. Then, when they apply: the fault (`stall rule 0 (on_response)`: action, rule index,
+[phase](/guides/testing/network-faults#before-or-after-the-service-the-phase)), `client closed` when
+the client left early, `aborted` when the answer broke off, and an error.
+
+When standard error is not a terminal (a CI log, a file), the URL is whole, with the values of secret
+query parameters and signatures (`X-Amz-Signature`, `sig`, `code`) replaced by `[REDACTED]`. In a
+terminal it is shortened to `host/path?…`.
+
+The labels:
 
 | Label | Meaning |
 | --- | --- |
-| `har`, `mock` | Answered from the recording |
-| `miss` | A miss with `--on-miss strict` |
-| `net` | A miss sent to the real server (`passthrough`) |
-| `rec` | A miss sent to the real server and added to the recording (`record`) |
+| `HAR`, `MOCK` | Answered from the recording or the cloud mock |
+| `MISS` | A miss with `--on-miss strict` |
+| `NET` | Sent to the real server (`passthrough`) |
+| `REC` | Sent to the real server and added to the recording (`record`) |
+| `FAULT` | A [fault rule](/guides/testing/network-faults#local-cli) fired |
+| `ERR` | No answer could be had, for example from an unreachable cloud mock |
 
-Requests that bypass the recording (see [Replay only some hosts](#replay-only-some-hosts)) carry no
-label.
+Responses also carry the label in the header `X-Mocklet-Replay`, in lower case (`har`, `mock`,
+`miss`, `net`, `rec`). Requests that bypass the recording (see
+[Replay only some hosts](#replay-only-some-hosts)) carry no label.
 
-The summary at the end lists the misses by method, host and path (up to 100), and, for a HAR file,
-counts recorded requests that nothing asked for. With `--output json`, the same summary is printed as
-JSON.
+### The summary
+
+When `replay` ends, it prints a summary to standard error:
+
+```text
+Received 3 requests: 1 answered, 1 missed, 1 faulted (on miss: strict). 3 recorded requests were not used.
+Missed:
+  GET api.example.com/nope
+```
+
+Each received request is counted once: received = answered + missed + faulted + passed through (+
+failed, when a cloud mock could not be reached). A request hit by a fault counts only as faulted,
+whatever its phase. The summary lists the misses by method, host and path (up to 100), the requests
+sent to the real server, and, for a HAR file, counts recorded requests that nothing asked for.
+
+With `--output json` the summary is printed as JSON, with the keys `received`, `answered`, `missed`,
+`faulted`, `passed_through`, `failed` and `tls_faults` (failed TLS handshakes), plus `misses`,
+`miss_list` and `network`.
+
+::: tip Scripts that read the summary
+Before CLI v0.14.0 the summary began with `Replayed N requests`, and `answered` included faulted
+requests. A script that reads the text should switch to `Received N requests` or, better, to
+`--output json`.
+:::
+
+### Request history {#history}
+
+To check what the program sent, such as which webhook arrived with which headers and body, write
+every received request to a file with `--history-file`:
+
+```bash
+mocklet replay e2e.har --history-file requests.jsonl -- npm run e2e
+```
+
+The file has one JSON object per line ([JSON Lines](https://jsonlines.org/)), written as requests
+finish:
+
+```json
+{"time":"2026-12-22T10:00:01.5Z","method":"POST","url":"https://hooks.example.com/alert?access_token=%5BREDACTED%5D","headers":{"Authorization":["[REDACTED]"],"Content-Type":["application/json"]},"body":"{\"status\":\"firing\"}","body_size":19,"source":"har","entry":3,"outcome":"answered","fault":null,"status":200,"response_bytes":2,"duration_ms":1.2,"client_closed":false,"redacted":true}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `time`, `method`, `url` | When the request arrived, its method and full URL |
+| `headers` | Request headers, each name with a list of values |
+| `body` | The request body, decoded when it was compressed, up to `--history-max-body` (default `64KB`). `body_size` is its full size, `body_truncated` is `true` when it was cut. A body that is not UTF-8 is in base64 with `"body_encoding": "base64"` |
+| `source` | `har`, `mock`, `miss`, `net` or `rec`, as the label |
+| `entry` | Zero-based index of the HAR entry that answered; `null` for misses, faults before matching and `--mock` |
+| `outcome` | `answered`, `missed`, `faulted`, `passed_through` or `failed` |
+| `fault` | `{"type", "rule", "phase"}` of the fault that fired, or `null` |
+| `status` | The status the client got; `null` after a reset or a hang |
+| `response_bytes`, `duration_ms` | Body bytes sent and the wall-clock time |
+| `client_closed`, `aborted`, `error` | The client left early, the answer broke off, the error |
+| `redacted` | Whether secrets were replaced |
+
+Secrets are redacted by default, by the rules of `mocklet record --redact-secrets`: credential
+headers, cookies, query parameters and JSON or form fields with
+[sensitive names](/concepts/redaction#sensitive-names), and JSON Web Tokens. Plain text and XML bodies
+are not searched for sensitive names; multipart bodies and bodies that cannot be decoded are left out
+(`body_omitted`).
+`--history-no-redact` writes everything as received. The file is created with mode `0600` and emptied
+when `replay` starts; it cannot be the HAR file, its `.bak`, the `-o` file or a rules file. The summary
+ends with `Wrote N requests to FILE` (`history_file` and `history` in JSON).
+
+## Faults in front of a live service {#faults-in-front-of-a-live-service}
+
+`replay` can inject [network faults](/guides/testing/network-faults) without a recording. Leave out the
+HAR file (or give one whose `entries` list is empty) and use `--on-miss passthrough`: every request then
+goes to the real server, and the fault rules decide which ones fail on the way. For example, a local
+service at `127.0.0.1:3000` whose client you point at `127.0.0.1:8080`:
+
+```bash
+echo '[{"match":{"method":"POST","path":"/api/orders","nth":[1]},"action":{"type":"reset","phase":"on_response"}}]' > faults.json
+mocklet replay --upstream http://127.0.0.1:3000 --listen 127.0.0.1:8080 \
+  --on-miss passthrough --fault-rules-file faults.json
+```
+
+The first `POST /api/orders` reaches the service and is processed, but the client sees a reset. A
+`before_match` fault never reaches the service; an `on_response` fault does and then breaks the answer.
+This works with every mode: `--upstream`, `--listen` as a proxy, `--transparent` and a command after
+`--`. `--on-miss record -o new.har` does the same and also records what reached the server (`record`
+without a HAR needs `-o`). `--on-miss strict` still needs a HAR.
+
+The log labels requests that reached the server `NET` (or `REC`), and the summary counts them as
+passed through and lists them under `Passed through (not in the recording):`, never as misses.
+
+::: tip Test transport faults locally
+Through Mocklet Cloud, a reset, a closed connection or a hang reaches the client as a `502` from the
+edge (see [What a client sees through Mocklet Cloud](/guides/testing/network-faults#what-a-client-sees-through-mocklet-cloud)).
+A client that handles a `502` well can still mishandle a real reset. Test `reset`, `close`, `hang`,
+`truncate` and `stall` with the local CLI, where the fault reaches the client as it is.
+:::
+
+## Several upstreams in one process {#config}
+
+A program with several HTTP dependencies (an API gateway with backends, a service with a database API
+and a webhook receiver) needs one reverse proxy per dependency. `--config` starts them all in one
+`replay` process, with one log, one summary and one history file:
+
+```yaml
+# replay.yaml (YAML or JSON); paths are relative to this file
+fault_rules: faults.json          # optional; for every upstream (match.upstream picks one)
+history_file: history.jsonl       # optional; as --history-file, for all upstreams
+upstreams:
+  - name: prometheus
+    listen: 127.0.0.1:19090
+    har: prometheus.har           # upstream defaults to the HAR's one origin
+    matching_rules: prometheus.matching.json
+    sequence_mode: stick_last
+  - name: webhook
+    listen: 127.0.0.1:19091
+    upstream: http://alerts.internal:8080
+    har: webhook.har
+    fault_rules: webhook-faults.json
+  - name: gitea                   # faults in front of a live service
+    listen: 127.0.0.1:19092
+    upstream: http://127.0.0.1:3000
+    on_miss: passthrough
+```
+
+```bash
+mocklet replay --config replay.yaml                     # until Ctrl+C
+mocklet replay --config replay.yaml -- ./run-tests.sh   # until the command exits
+```
+
+| Key | Meaning |
+| --- | --- |
+| `upstreams[].name` | Letters, digits, `.`, `_` and `-`; shown in the log and the summary |
+| `upstreams[].listen` | The address the client calls |
+| `upstreams[].upstream` | The real server's base URL; may be left out when every HAR entry has one origin |
+| `upstreams[].har` | The recording; optional with `on_miss: passthrough` or `record` |
+| `upstreams[].on_miss` | `strict` (default), `passthrough` or `record`; `output` sets where `record` writes |
+| `upstreams[].matching_rules`, `fault_rules`, `sequence_mode`, `latency_emulation`, `insecure_upstream` | As the flags of the same name |
+| `fault_rules`, `history_file`, `history_max_body`, `history_no_redact`, `allow_remote` | Top level: for all upstreams |
+
+Unknown keys are rejected. Every listener is bound before any is served: if one upstream is invalid or
+its address is taken, nothing starts. One Ctrl+C (or `SIGTERM`) stops them all.
+
+Top-level fault rules apply to every upstream unless a rule's `match.upstream` names one; an
+upstream's own `fault_rules` come after them. Counters (`nth`, `every`) count per upstream.
+`tls_handshake_fail` is rejected, since the upstreams serve plain HTTP.
+
+Each log line carries the upstream's name after the time, and history lines carry `"upstream"`. The
+summary has a line per upstream and a `Total:` line; `--output json` prints `upstreams` (one object per
+upstream) and `total`. A command after `--` starts once every upstream listens, with
+`MOCKLET_UPSTREAM_<NAME>=http://<address>` set for each (the name in upper case, other characters as
+`_`); its standard output stays clean. `replay` exits with the command's exit code, or `4` after a
+strict miss. The single-upstream flags (`--upstream`, `--listen`, `--on-miss`, `--fault-rules-file`,
+`--matching-rules-file`, `--mock`, a HAR file argument) cannot be combined with `--config`;
+`--history-*`, `--output` and `--quiet` can.
 
 ## Choose how requests reach the recording
 
