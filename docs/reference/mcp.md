@@ -160,7 +160,7 @@ replaced with `[REDACTED]` in requests and responses, in addition to the usual
 [redaction](/concepts/redaction#more-headers). It needs `redact_secrets` on: with
 `redact_secrets: false` the tool refuses it.
 
-The `base_url` in the results also works with the CLI: `mocklet replay --mock <base_url> -- <command>`
+The `base_url` in the results also works with the CLI (v0.14.0 or later): `mocklet replay --mock <base_url> -- <command>`
 answers a local program from the mock with no sign-in. See
 [Replay a cloud mock](/guides/cli/replay#replay-a-cloud-mock).
 

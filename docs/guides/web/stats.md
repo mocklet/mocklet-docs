@@ -132,7 +132,9 @@ parameters keep the answer small:
 | `include_body` | `false` | Adds `request_body_snippet`, the first 256 bytes of each request body, so you can see which request got which response. Misses with different snippets are not merged |
 | `endpoints` | `all` | Which rows `endpoints` lists: `all`, `problems` (only endpoints with `misses`, `faults` or `errors` above zero) or `none`. Counters in `mock`, `unmatched_top` and `hints` do not change |
 
-`summary_only=true&endpoints=problems` is the smallest answer that still shows what went wrong. `$MOCKLET_TOKEN` is your API token: see
+`summary_only=true&endpoints=problems` gives the smallest answer that still shows what went wrong.
+
+`$MOCKLET_TOKEN` in the example is your API token: see
 [Service users and tokens](/guides/teams/service-tokens).
 
 ```sh
@@ -153,8 +155,8 @@ Each endpoint has these counters:
 | `faults` | Matched requests on which a [fault rule](/guides/testing/network-faults) fired in the `on_response` phase. `before_match` faults happen before matching and count on no endpoint |
 | `errors` | Matched requests whose recorded response has a status of 500 or above, whatever a fault then did. A request can count in both `faults` and `errors`; a `status` fault alone counts only in `faults` |
 
-Endpoint `misses`, `faults` and `errors` are counted from December 22, 2026; mocks created before
-started them at zero then.
+Endpoint `misses`, `faults` and `errors` are counted since December 22, 2026. For mocks that existed
+before, they started at zero on that day.
 
 Body snippets of JSON (whatever the `Content-Type`) and form bodies are redacted like a HAR before they
 are cut. Other text is kept only for mocks stored with `secrets_redacted: false`. Multipart and binary

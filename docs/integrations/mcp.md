@@ -38,7 +38,7 @@ It is here so you know what to ask for. Arguments and results are in the [MCP re
 | Break the connection: resets, hangs, cut or slow bodies, errors on chosen calls | `fault_rules` on create or spawn, `mocklet_set_fault_rules` on a running mock. See [Network faults](/guides/testing/network-faults) |
 | Keep or remove a mock | `mocklet_extend_mock`, `mocklet_delete_mock` |
 | Recorded latency | `latency_emulation` on create or spawn (defaults below) |
-| Run a local program against a mock | `mocklet replay --mock <base_url> -- <command>` with the [CLI](/guides/cli/replay#replay-a-cloud-mock): the `base_url` the tools return needs no sign-in |
+| Run a local program against a mock | `mocklet replay --mock <base_url> -- <command>` with the [CLI](/guides/cli/replay#replay-a-cloud-mock) v0.14.0 or later: the `base_url` the tools return needs no sign-in |
 
 Things worth knowing when an agent works with Mocklet:
 
