@@ -17,8 +17,9 @@ each branch.
 - **A name and a description.**
 - **Revisions.** Each upload of a HAR creates a new revision with the next version number. The
   current revision is the latest one.
-- **[Matching rules](/concepts/matching#ignore-rules)** stored with each revision. A new revision
-  starts without rules unless you upload rules with it.
+- **[Matching rules](/concepts/matching#ignore-rules)** stored with each revision. A revision made
+  by uploading a HAR starts without rules unless you upload rules with it; a
+  [patched entry](#change-one-response) keeps them.
 - **Defaults for spawned mocks:** lifetime (3,600 seconds unless you set another), HTTPS (on) and latency emulation
   (on). The API, the CLI and the web app use the same defaults.
 - **Public docs switch.** With `docs_public` on, the generated OpenAPI file, Postman collection and
@@ -84,6 +85,39 @@ merges a new recording into it and uploads the result as the next revision:
 ```sh
 mocklet template revisions accumulate 01hxyztemplateid new-session.har
 ```
+
+## Change one response
+
+To make one recorded answer fail, slow down or return other data, patch that entry instead of
+uploading the whole HAR again. The patch creates the next revision from the current one with only the
+response of entry `index` (zero-based, in `log.entries` order, as in
+[matching rules](/concepts/matching#ignore-rules)) changed:
+
+```sh
+curl -X PATCH "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/entries/3" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"base_version": 2, "status": 503, "status_text": "Service Unavailable",
+       "body": "{\"error\":\"overloaded\"}", "mime_type": "application/json"}'
+```
+
+| Field | Changes |
+| --- | --- |
+| `status`, `status_text` | The status line |
+| `headers` | All response headers, replaced by this list of `{"name", "value"}` |
+| `body` or `body_base64` | The body, as text or as base64 for binary or deliberately broken bytes (not both) |
+| `mime_type` | `content.mimeType`, and an existing `Content-Type` header when `headers` is omitted |
+| `time_ms` | The recorded duration, replayed by mocks with [latency emulation](/guides/web/latency-failures#latency) |
+| `base_version` | Optional guard: when the template's current version differs, the call fails with `409` and changes nothing |
+
+Omitted fields keep the recorded value. The answer is the new revision (`201`). Unlike an upload, a
+patch keeps the matching rules of the current revision, and the revision keeps its `secrets_redacted`
+setting: a redacted template redacts the new response too and reports it in
+[`redaction_report`](/concepts/redaction#what-was-replaced). Running mocks are not changed; spawn a new
+mock to use the revision. Patching a workspace template needs the owner or editor role.
+
+The MCP tool `mocklet_patch_template_entry` takes the same fields. The template editor in the web app
+does the same by hand: [Edit entries](/guides/web/templates#edit-entries).
 
 ## Exports
 

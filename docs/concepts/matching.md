@@ -21,7 +21,7 @@ keys are equal. The key is built from:
 | --- | --- |
 | Method | Upper-cased: `get` and `GET` are the same |
 | Path | Exactly as sent, for example `/api/users/42` |
-| Query | Parameters sorted by name, then by value, so their order does not matter |
+| Query | Parameters sorted by name, then by value, so their order does not matter. Recorded entries use the HAR `queryString`; see [below](#url-and-querystring) |
 | `Authorization` | Only whether the header is present. Its value is not compared |
 | Body | A SHA-256 hash of the body bytes (up to 10 MB). An empty body counts as no body |
 
@@ -48,6 +48,12 @@ recorded request and can name:
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
 fields and are written in a canonical order. Two requests that differ only in ignored fields then match.
+
+A body counts as JSON when it parses as a JSON object, whatever its `Content-Type` (`text/plain`, none,
+or a wrong one), unless the type is a form or `multipart/*`. Many RPC clients post JSON as `text/plain`;
+their `body_parameters` rules apply all the same. A body that is not a JSON object or a form (a JSON
+array, plain text) cannot drop fields: the rules are skipped, the raw bytes are compared, and a miss
+reads `body_rules_skipped`.
 
 Rules are sent as `matching_rules`, a map from the index of the entry in the HAR (starting at 0) to the
 fields to ignore:
@@ -84,6 +90,34 @@ In the web app you choose ignored fields per endpoint when you
 [choose endpoints and hosts](/guides/web/endpoints). [Templates](/concepts/templates) store the rules
 with each revision.
 
+## JSON-RPC
+
+JSON-RPC clients send every call to one URL, usually `POST /`, and put the method in the body. The body
+hash keeps the calls apart, so each recorded call answers its own request. Two things differ between a
+recording and a later run:
+
+- **The request `id`.** Clients number their calls, so the ids of a new run rarely equal the recorded
+  ones and change the body hash. Ignore `id` in every JSON-RPC entry:
+  `{"ignore": {"0": {"body_parameters": ["id"]}, "1": {"body_parameters": ["id"]}}}`. Add other fields
+  that change per call, such as nonces, the same way.
+- **The response `id`.** When a matched request is a single JSON-RPC 2.0 request (`jsonrpc`, `method`
+  and `id`) and the recorded response is a single JSON-RPC 2.0 response, the mock puts the live
+  request's `id` into the response, as a real server would. Nothing else in the response changes.
+  Notifications and batches (arrays) are served as recorded; a batch matches only with the recorded
+  ids, because ignore rules apply to top-level objects.
+
+Local replay with the [CLI](/integrations/cli) (`mocklet mock serve`, `mocklet replay`, CLI v0.13.0 or
+later) echoes the id the same way, except for ids longer than 1 KiB.
+
+## URL and queryString {#url-and-querystring}
+
+A HAR entry stores the query twice: in `request.url` and in `request.queryString`. When
+`queryString` is not empty, Mocklet matches on it; only an empty `queryString` falls back to the query
+in the URL. If you edit a HAR by hand and change only the URL, the mock keeps answering the old query.
+Validation and mock creation warn when a non-empty `queryString` and the URL disagree, for example
+`entries[3]: request.queryString (a=1) does not match the query in request.url (a=2); matching uses request.queryString`.
+The warnings are in `warnings` of the create response and of `POST /api/v1/har/validate`.
+
 ## Redacted mocks
 
 If a mock was created with [secret redaction](/concepts/redaction), the runtime redacts the query and
@@ -105,9 +139,12 @@ with the reason and the difference from the closest recorded request:
 | `header_mismatch` | `Authorization` is present in one and absent in the other |
 | `body_json_diff` | Top-level JSON body fields differ |
 | `body_format_only` | The JSON is the same, but its bytes differ (key order, spaces) |
+| `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, so the rules could not apply and the raw bytes differ |
 | `body_hash_mismatch` | The bodies differ and cannot be compared field by field |
 
 The usual fix for `query_value_mismatch` and `body_json_diff` on a volatile field is an ignore rule.
 For `body_format_only`, add an ignore rule for any body field (even one that never changes) so the
-body is parsed instead of compared byte by byte. See
-[Stats and unmatched requests](/guides/web/stats) to find these misses.
+body is parsed instead of compared byte by byte. The stats also give
+[hints](/guides/web/stats#hints) for the two most common surprises: an `Authorization` header present on
+one side only, and skipped body rules. See [Stats and unmatched requests](/guides/web/stats) to find
+these misses.

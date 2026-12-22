@@ -28,6 +28,31 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Testing features from the Bitcart audit
+
+- **December 22**: [network faults](/guides/testing/network-faults). A mock can reset or close the
+  connection, hang, cut or slow down a body, delay an answer or return another status, on the calls
+  you choose (`nth`, `every`), before or after the request is processed. Set them on creation or spawn
+  (`fault_rules`) or on a running mock (`PUT /api/v1/mocks/{mock_id}/fault_rules`).
+  `tls_handshake_fail` is not available on cloud mocks.
+- **December 22**: [change one template response](/concepts/templates#change-one-response) in one call:
+  `PATCH /api/v1/templates/{template_id}/entries/{index}`. Matching rules are carried over.
+- **December 22**: redaction reports what it replaced (`redaction_report`) and keeps on-chain
+  addresses in response `address` and `token` fields. See [Secret redaction](/concepts/redaction#what-was-replaced).
+- **December 22**: `body_parameters` ignore rules apply to JSON bodies sent without a JSON
+  `Content-Type`; mock responses echo the JSON-RPC request `id`; HAR warnings flag a `request.url`
+  query that disagrees with `queryString`. See [Request matching](/concepts/matching#json-rpc).
+- **December 22**: stats return fix `hints`, and take `summary_only`, `group_misses` and `include_body`.
+  See [Stats](/guides/web/stats#hints).
+- MCP server **1.11.0**: tools by task in the server instructions, `mocklet_patch_template_entry`,
+  `mocklet_get_unmatched_request`, `mocklet_set_fault_rules`, `mocklet_reset_fault_counters`, and
+  `redact_secrets`, `latency_emulation` and `fault_rules` arguments. `mocklet_get_mock_stats` returns 20
+  grouped history entries by default. See [MCP server](/integrations/mcp#tools-by-task).
+- CLI **0.13.0**: `mock serve` and `replay` match bodies like a cloud mock and take
+  `--matching-rules-file`, `--sequence-mode` and `--latency-emulation`; `replay --upstream` reverse
+  proxy; the CLI reads `MOCKLET_SERVICE_TOKEN`, the token of the local MCP server. `--fault-rules-file` on `mock serve` and `replay`, with `tls_handshake_fail` and `mock serve --tls`; see [Network faults](/guides/testing/network-faults#local-cli). See
+  [Replay a recording](/guides/cli/replay).
+
 ### Remote MCP server
 
 - **December 19**: MCP server **1.6.0**. The [MCP server](/integrations/mcp) runs remotely at `https://mcp.mocklet.io/mcp`.
@@ -57,6 +82,14 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### CLI
 
+- **0.13.0** (December 22): `mock serve` and `mocklet replay` take `--fault-rules-file` with the
+  `fault_rules` of a cloud mock, plus `tls_handshake_fail` and `match.host`, which only the CLI
+  can apply; `mock serve --tls` serves HTTPS. A HAR replays locally like a cloud mock: requests
+  match by body too, JSON-RPC ids are echoed, and `--matching-rules-file`, `--sequence-mode` and
+  `--latency-emulation` work. `mocklet replay --upstream` serves as a reverse proxy, and the CLI
+  reads `MOCKLET_SERVICE_TOKEN`, so one service token serves scripts and agents. See
+  [Network faults](/guides/testing/network-faults#local-cli) and
+  [Replay a recording to a program](/guides/cli/replay).
 - **0.12.0** (December 21): `mocklet record android` records the apps you choose on an Android
   emulator (Google APIs image) through the Mocklet Record companion app. See
   [Record traffic from any app](/guides/cli/record#android).
