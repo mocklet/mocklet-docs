@@ -40,13 +40,13 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   names more headers to redact on mock creation and template uploads.
 - **December 22**: [stats](/guides/web/stats) take `endpoints=none|problems|all` and report
   `endpoints_filter`; endpoints count `faults` and `errors`, and per-endpoint `misses` are counted.
-- MCP server **1.14.0** (from 1.11.2): `stall`, `entry_index` and `body_parameters` in fault rules,
+- MCP server **1.14.0** (changes since 1.11.0): `stall`, `entry_index` and `body_parameters` in fault rules,
   `redact_headers`, `endpoints` on `mocklet_get_mock_stats`, and corrected tool descriptions (form
   bodies and `body_parameters`, latency defaults, the stats delay). See [MCP server](/integrations/mcp).
 - CLI **0.14.0**: `stall`, `entry_index` and `body_parameters` in `--fault-rules-file`;
   `replay --config` runs several upstreams in one process; `replay --history-file` writes every
   received request as JSON Lines; `replay` without a HAR puts faults in front of a live service;
-  `replay --mock` takes a mock's base URL and needs no sign-in; a new `replay` log and summary
+  `replay --mock` takes a mock's base URL and needs no sign-in; a new `replay` log and summary format
   (`Received N requests: …`); `record --redact-header`; `record` keeps a response whose client
   closed early; `mock stats --endpoints`; the Docker image runs `record` and `replay`. See
   [Replay a recording](/guides/cli/replay) and the
