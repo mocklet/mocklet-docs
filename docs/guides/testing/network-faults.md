@@ -104,7 +104,7 @@ one operation. Two fields select by what the request is:
   multipart bodies or bodies over 10 MiB. The body is compared as sent, before redaction and ignore
   rules.
 - **`entry_index`** selects requests that match the recorded HAR entry with this zero-based index,
-  the index of [ignore rules](/concepts/matching#ignore-rules) and `mocklet mock validate`. The request
+  the same index that [ignore rules](/concepts/matching#ignore-rules) and `mocklet mock validate` use. The request
   is matched as usual; when the same request was recorded several times, any of those entries selects
   every call of it, whichever recorded response would answer. A request that matches no entry is never
   selected.
@@ -179,7 +179,9 @@ body) or sends the rest (`then: continue`; the answer completes late). The prefi
 (default 0: status and headers only) or, with `after_events: N`, the body up to the end of the N-th
 [Server-Sent Event](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events). The prefix
 never holds the whole body, so the answer cannot complete before the silence; an empty body is sent
-unchanged. For example, an LLM stream that sends two events and then hangs for 30 seconds:
+unchanged. `stall` first reads the whole answer, so it is meant for recorded bodies: in front of a live
+stream that stays open (the local CLI with `--on-miss passthrough`), it waits for the stream to end
+before it sends the prefix. For example, an LLM stream that sends two events and then hangs for 30 seconds:
 
 ```json
 [
@@ -209,7 +211,7 @@ runtime. Faults on the socket reach your client as those proxies translate them:
 | `status` | The status you set | The same |
 
 Exact codes depend on CDN and proxy settings. Each client request counts once: the edge does not
-retry it. A `delay_ms` over about 100 seconds gives a `524` whatever the action.
+retry it. A `delay_ms` over about 100 seconds gives a `524` through the edge.
 
 ::: warning Test transport faults locally
 A `502` from the edge is not what your client gets from a real outage. A client that handles a `502`
@@ -271,8 +273,7 @@ Local counters live as long as the process: restart the command to reset them. `
 line on standard error for each fault that fires (hidden by `--quiet`), such as
 `fault rule 1: reset (before_match) GET /pay`. `replay` logs every request with the status actually
 sent and the fault that fired, and its summary counts faulted requests as `faulted`; see
-[Read the result](/guides/cli/replay#read-the-result). A `stall` locally works on recorded bodies; in
-front of a live stream that stays open, it waits for the stream to end before it sends the prefix. With HTTP fault rules, `replay` offers only HTTP/1.1 to the HTTPS
+[Read the result](/guides/cli/replay#read-the-result). With HTTP fault rules, `replay` offers only HTTP/1.1 to the HTTPS
 clients it decrypts, and `mock serve --tls` always serves HTTP/1.1.
 
 ## Counters and test runs

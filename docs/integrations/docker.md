@@ -83,8 +83,9 @@ docker volume create mocklet-home
 docker run --rm -v mocklet-home:/home/mocklet keystr0ke/mocklet-cli:0.14.0 record ca export > mocklet-ca.pem
 ```
 
-Then run the CLI with `-v mocklet-home:/home/mocklet` (and without `--user`) every time, and mount `mocklet-ca.pem` read-only
-into the container whose client must trust the recorder, for example
+Then run the CLI with `-v mocklet-home:/home/mocklet` every time, without `--user` (the volume belongs
+to user `65532`); write its output to `/tmp` or to a mounted folder that user can write to. Mount
+`mocklet-ca.pem` read-only into the container whose client must trust the recorder, for example
 `-v "$PWD/mocklet-ca.pem":/etc/mocklet-ca.pem:ro` with `NODE_EXTRA_CA_CERTS=/etc/mocklet-ca.pem` for a
 Node.js client. The CA key never leaves the volume. See
 [Trust the recorder's certificate](/guides/cli/record#trust-the-ca).

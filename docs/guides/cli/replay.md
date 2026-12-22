@@ -61,7 +61,7 @@ machine. The mock's ID works too, but `replay` then reads the mock's address thr
 a [token](/integrations/cli#sign-in-and-store-the-token):
 
 ```bash
-mocklet replay --mock mk_123 -- npm run e2e
+mocklet replay --mock mk123 -- npm run e2e
 ```
 
 When the program talks to several hosts and each has its own mock (a
@@ -230,8 +230,8 @@ passed through and lists them under `Passed through (not in the recording):`, ne
 ::: tip Test transport faults locally
 Through Mocklet Cloud, a reset, a closed connection or a hang reaches the client as a `502` from the
 edge (see [What a client sees through Mocklet Cloud](/guides/testing/network-faults#what-a-client-sees-through-mocklet-cloud)).
-A client that handles a `502` well can still mishandle a real reset. Test `reset`, `close`, `hang` and
-`stall` with the local CLI, where the fault reaches the client as it is.
+A client that handles a `502` well can still mishandle a real reset. Test `reset`, `close`, `hang`,
+`truncate` and `stall` with the local CLI, where the fault reaches the client as it is.
 :::
 
 ## Several upstreams in one process {#config}

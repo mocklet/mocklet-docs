@@ -67,8 +67,8 @@ Some names are never sensitive:
 - **Token counts and prices:** names that count or price tokens of a language model keep a value that
   is a number or a duration (`256`, `0.00001`, `6m0s`). Such a name has `tokens` after a word like
   `max`, `total`, `prompt`, `completion`, `input`, `output`, `cached`, `remaining` or `limit`
-  (`max_tokens`, `maxOutputTokens`, `x-ratelimit-remaining-tokens`, `totalTokenCount`), or reads
-  `cost_per_token` or `price_per_token`. Any other value under such a name is replaced. The words
+  (`max_tokens`, `maxOutputTokens`, `x-ratelimit-remaining-tokens`, `totalTokenCount`), or after
+  `ratelimit` and `reset` (`x-ratelimit-reset-tokens`), or reads `cost_per_token` or `price_per_token`. Any other value under such a name is replaced. The words
   must be separated: `maxtokens` is still sensitive, and so are `access_tokens`, `id_tokens`,
   `pageToken` and a bare `tokens`.
 
