@@ -53,7 +53,7 @@ Things worth knowing when an agent works with Mocklet:
   `redact_secrets: false`. See [Secret redaction](/concepts/redaction#what-was-replaced).
 - **TLS handshake faults** are not available on cloud mocks, because TLS ends at the Mocklet edge; the
   local [`mocklet` CLI](/guides/testing/network-faults#local-cli) supports them
-  (`mocklet mock serve HAR --tls --fault-rules-file FILE`, `mocklet replay HAR --fault-rules-file FILE`). Through the
+  (`mocklet mock serve HAR --tls --fault-rules-file FILE`, `mocklet replay HAR --fault-rules-file FILE -- COMMAND`). Through the
   cloud edge, a dropped connection reaches the client as `502`.
 - **Result size.** Everything a tool returns goes into the model's context. `mocklet_get_mock_stats`
   therefore defaults to 20 grouped history entries here (the API: 100 ungrouped), and

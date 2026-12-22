@@ -173,8 +173,8 @@ checked when the command starts; an invalid rule stops it with exit code 11. `mo
 it in every mode: with a command, `--listen`, `--transparent` and the `--upstream` reverse proxy. A
 replay of a cloud mock (`--mock`) takes no file: set the rules on the cloud mock.
 
-Locally there is no edge in between, so every fault is what the action says: `reset` is a TCP reset,
-`hang` is a silent connection, not a `502`. Two more things work only locally:
+Locally there is no edge in between, so every fault is what the action says: `reset` is a TCP reset (a
+stream reset for a cleartext HTTP/2 client), `hang` is a silent connection, not a `502`. Two more things work only locally:
 
 - **`match.host`**: an exact host name or IP, or `*.example.com` for any subdomain. With `mock serve`
   it is the host the client addressed; with `replay`, the host of the recorded request (the
@@ -194,12 +194,13 @@ mocklet mock serve pay.har --tls --listen 127.0.0.1:8443 --fault-rules-file tls.
 curl --cacert "$(mocklet record ca path)" https://127.0.0.1:8443/pay
 ```
 
-Trust the CA with `mocklet record ca trust` or `mocklet record ca export`; see
+Trust the CA with `mocklet record ca trust`, or export it with `mocklet record ca export` and install it
+in the client; see
 [Record traffic from any app](/guides/cli/record#trust-the-ca).
 
 Local counters live as long as the process: restart the command to reset them. Each fault that fires
-prints a line on standard error, such as `fault rule 1: reset (before_match) GET /pay`, and the
-`replay` summary counts them as `faulted`. With fault rules, `replay` offers only HTTP/1.1 to the HTTPS
+prints a line on standard error (hidden by `--quiet`), such as `fault rule 1: reset (before_match) GET /pay`, and the
+`replay` summary counts them as `faulted`. With HTTP fault rules, `replay` offers only HTTP/1.1 to the HTTPS
 clients it decrypts, and `mock serve --tls` always serves HTTP/1.1.
 
 ## Counters and test runs
