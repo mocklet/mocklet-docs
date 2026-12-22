@@ -30,14 +30,15 @@ It is here so you know what to ask for. Arguments and results are in the [MCP re
 | --- | --- |
 | Replay a recording once | `mocklet_create_mock`. `mocklet_validate_har` checks a HAR first and creates nothing |
 | Repeatable tests and CI | `mocklet_create_template` once (or one from `mocklet_list_templates`), then `mocklet_spawn_mock` for each run |
-| Find out why requests miss | `mocklet_get_mock_stats` (`hints` and `unmatched_top` name the cause and the fix; `summary_only: true` for just those), then for details take an `unmatched_request_id` from its `history` and call `mocklet_get_unmatched_request` |
+| Find out why requests miss | `mocklet_get_mock_stats` (`hints` and `unmatched_top` name the cause and the fix; `summary_only: true` with `endpoints: "problems"` is the cheapest call), then for details take an `unmatched_request_id` from its `history` and call `mocklet_get_unmatched_request` |
 | Make one response fail or change | `mocklet_patch_template_entry` (`status`, `headers`, `body`), then `mocklet_spawn_mock` |
 | Make one response slow | `mocklet_patch_template_entry` with `time_ms`, then `mocklet_spawn_mock` with `latency_emulation: true`; or a `delay` fault rule on a running mock |
 | Replace the whole recording | `mocklet_upload_template_revision` |
 | Start a test run from the first response | `mocklet_restart_mock` (and `mocklet_reset_fault_counters` when the mock has fault rules) |
 | Break the connection: resets, hangs, cut or slow bodies, errors on chosen calls | `fault_rules` on create or spawn, `mocklet_set_fault_rules` on a running mock. See [Network faults](/guides/testing/network-faults) |
 | Keep or remove a mock | `mocklet_extend_mock`, `mocklet_delete_mock` |
-| Recorded latency | `latency_emulation` on create or spawn |
+| Recorded latency | `latency_emulation` on create or spawn (defaults below) |
+| Run a local program against a mock | `mocklet replay --mock <base_url> -- <command>` with the [CLI](/guides/cli/replay#replay-a-cloud-mock) v0.14.0 or later: the `base_url` the tools return needs no sign-in |
 
 Things worth knowing when an agent works with Mocklet:
 
@@ -50,14 +51,29 @@ Things worth knowing when an agent works with Mocklet:
   [JSON-RPC](/concepts/matching#json-rpc).
 - **Redaction.** HARs are redacted by default and the result's `redaction_report` lists what was
   replaced. When a replaced response value breaks the client and the HAR holds only test data, pass
-  `redact_secrets: false`. See [Secret redaction](/concepts/redaction#what-was-replaced).
+  `redact_secrets: false`. Headers with ordinary names that carry credentials or personal data go in
+  `redact_headers` (on `mocklet_create_mock`, `mocklet_create_template` and
+  `mocklet_upload_template_revision`). See [Secret redaction](/concepts/redaction#more-headers).
+- **Latency defaults differ.** `mocklet_create_mock` replays without recorded latency unless
+  `latency_emulation: true`. A template's `default_latency_emulation` is `true` unless it was created or
+  updated with `false`, and `mocklet_spawn_mock` uses it when `latency_emulation` is omitted.
+- **Stats lag.** Stats are written in batches every 5 seconds, by design: a request can take up to about
+  5 seconds to show up. Read them about 5 seconds after the workload ends, or poll, before asserting on
+  counts.
+- **One operation on a shared path.** GraphQL and JSON-RPC calls share one path. Fault rules select one
+  operation with `match.body_parameters` (for example `{"operationName": "Checkout"}`) or one recorded
+  entry with `match.entry_index`. See [Select one operation](/guides/testing/network-faults#select-one-operation).
 - **TLS handshake faults** are not available on cloud mocks, because TLS ends at the Mocklet edge; the
   local [`mocklet` CLI](/guides/testing/network-faults#local-cli) supports them
   (`mocklet mock serve HAR --tls --fault-rules-file FILE`, `mocklet replay HAR --fault-rules-file FILE -- COMMAND`). Through the
-  cloud edge, a dropped connection reaches the client as `502`.
+  cloud edge, a dropped connection reaches the client as `502` (`524` after about 100 seconds), so
+  test resets, hangs and cut bodies locally too: a client that handles a `502` can still mishandle a
+  real reset.
 - **Result size.** Everything a tool returns goes into the model's context. `mocklet_get_mock_stats`
-  therefore defaults to 20 grouped history entries here (the API: 100 ungrouped), and
-  `summary_only: true` returns no history at all. `mocklet_download_template_har` returns a whole HAR:
+  therefore defaults to 20 grouped history entries here (the API: 100 ungrouped),
+  `summary_only: true` returns no history at all, and `endpoints: "problems"` lists only endpoints with
+  misses, faults or errors (`endpoints_filter` says how many were left out, so an unlisted endpoint is
+  not necessarily one nobody called). `mocklet_download_template_har` returns a whole HAR:
   agents with the file at hand should use `mocklet_validate_har` on it for entry indexes instead.
 
 ## Remote server (recommended)
