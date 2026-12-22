@@ -28,6 +28,30 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Fixes and features from the resilience lab
+
+- **December 22**: a `stall` [network fault](/guides/testing/network-faults) sends the status, the
+  headers and the first bytes of the body, then goes silent. Fault rules can select one recorded
+  entry (`entry_index`) or requests with given top-level JSON or form fields (`body_parameters`),
+  for example one GraphQL operation on a shared path.
+- **December 22**: [redaction](/concepts/redaction) keeps JSON numbers, booleans and `null` under
+  sensitive names, keeps token counts and prices (`max_tokens`, `x-ratelimit-remaining-tokens`) and
+  the CORS headers, and replaces values shaped like a JSON Web Token under any name. `redact_headers`
+  names more headers to redact on mock creation and template uploads.
+- **December 22**: [stats](/guides/web/stats) take `endpoints=none|problems|all` and report
+  `endpoints_filter`; endpoints count `faults` and `errors`, and per-endpoint `misses` are counted.
+- MCP server **1.14.0** (from 1.11.2): `stall`, `entry_index` and `body_parameters` in fault rules,
+  `redact_headers`, `endpoints` on `mocklet_get_mock_stats`, and corrected tool descriptions (form
+  bodies and `body_parameters`, latency defaults, the stats delay). See [MCP server](/integrations/mcp).
+- CLI **0.14.0**: `stall`, `entry_index` and `body_parameters` in `--fault-rules-file`;
+  `replay --config` runs several upstreams in one process; `replay --history-file` writes every
+  received request as JSON Lines; `replay` without a HAR puts faults in front of a live service;
+  `replay --mock` takes a mock's base URL and needs no sign-in; a new `replay` log and summary
+  (`Received N requests: …`); `record --redact-header`; `record` keeps a response whose client
+  closed early; `mock stats --endpoints`; the Docker image runs `record` and `replay`. See
+  [Replay a recording](/guides/cli/replay) and the
+  [CLI release notes](https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.14.0).
+
 ### Testing features from the Bitcart audit
 
 - **December 22**: [network faults](/guides/testing/network-faults). A mock can reset or close the
