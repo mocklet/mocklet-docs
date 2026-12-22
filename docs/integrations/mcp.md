@@ -30,8 +30,9 @@ It is here so you know what to ask for. Arguments and results are in the [MCP re
 | --- | --- |
 | Replay a recording once | `mocklet_create_mock`. `mocklet_validate_har` checks a HAR first and creates nothing |
 | Repeatable tests and CI | `mocklet_create_template` once (or one from `mocklet_list_templates`), then `mocklet_spawn_mock` for each run |
-| Find out why requests miss | `mocklet_get_mock_stats` (`hints` and `unmatched_top` name the cause and the fix), then `mocklet_get_unmatched_request` for the field differences of one miss |
-| Make one response fail, slow down or change | `mocklet_patch_template_entry`, then `mocklet_spawn_mock` |
+| Find out why requests miss | `mocklet_get_mock_stats` (`hints` and `unmatched_top` name the cause and the fix; `summary_only: true` for just those), then for details take an `unmatched_request_id` from its `history` and call `mocklet_get_unmatched_request` |
+| Make one response fail or change | `mocklet_patch_template_entry` (`status`, `headers`, `body`), then `mocklet_spawn_mock` |
+| Make one response slow | `mocklet_patch_template_entry` with `time_ms`, then `mocklet_spawn_mock` with `latency_emulation: true`; or a `delay` fault rule on a running mock |
 | Replace the whole recording | `mocklet_upload_template_revision` |
 | Start a test run from the first response | `mocklet_restart_mock` (and `mocklet_reset_fault_counters` when the mock has fault rules) |
 | Break the connection: resets, hangs, cut or slow bodies, errors on chosen calls | `fault_rules` on create or spawn, `mocklet_set_fault_rules` on a running mock. See [Network faults](/guides/testing/network-faults) |

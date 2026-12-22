@@ -106,14 +106,15 @@ recording and a later run:
   Notifications and batches (arrays) are served as recorded; a batch matches only with the recorded
   ids, because ignore rules apply to top-level objects.
 
-Local replay with the [CLI](/integrations/cli) (`mocklet mock serve`, `mocklet replay`) echoes the id
-the same way.
+Local replay with the [CLI](/integrations/cli) (`mocklet mock serve`, `mocklet replay`, CLI v0.13.0 or
+later) echoes the id the same way, except for ids longer than 1 KiB.
 
 ## URL and queryString {#url-and-querystring}
 
-A HAR entry stores the query twice: in `request.url` and in `request.queryString`. Mocklet matches on
-`queryString`. If you edit a HAR by hand and change only the URL, the mock keeps answering the old
-query. Validation and mock creation warn when the two disagree, for example
+A HAR entry stores the query twice: in `request.url` and in `request.queryString`. When
+`queryString` is not empty, Mocklet matches on it; only an empty `queryString` falls back to the query
+in the URL. If you edit a HAR by hand and change only the URL, the mock keeps answering the old query.
+Validation and mock creation warn when a non-empty `queryString` and the URL disagree, for example
 `entries[3]: request.queryString (a=1) does not match the query in request.url (a=2); matching uses request.queryString`.
 The warnings are in `warnings` of the create response and of `POST /api/v1/har/validate`.
 

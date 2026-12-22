@@ -17,8 +17,9 @@ each branch.
 - **A name and a description.**
 - **Revisions.** Each upload of a HAR creates a new revision with the next version number. The
   current revision is the latest one.
-- **[Matching rules](/concepts/matching#ignore-rules)** stored with each revision. A new revision
-  starts without rules unless you upload rules with it.
+- **[Matching rules](/concepts/matching#ignore-rules)** stored with each revision. A revision made
+  by uploading a HAR starts without rules unless you upload rules with it; a
+  [patched entry](#change-one-response) keeps them.
 - **Defaults for spawned mocks:** lifetime (3,600 seconds unless you set another), HTTPS (on) and latency emulation
   (on). The API, the CLI and the web app use the same defaults.
 - **Public docs switch.** With `docs_public` on, the generated OpenAPI file, Postman collection and

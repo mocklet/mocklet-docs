@@ -34,6 +34,10 @@ the first call only:
 The first `POST /pay` is matched and its recorded response is selected, as usual, then the connection is
 dropped instead of delivering it. The retry, the second call, gets the recorded answer.
 
+Check in the [stats](/guides/web/stats) history that the faulted call shows `matched: true` with
+`fault_phase: on_response`. A request that matches no recording is faulted too, but only its `404` is
+lost, so the test would prove nothing about a processed payment.
+
 `$MOCKLET_TOKEN` in the examples is your API token: see [Service users and tokens](/guides/teams/service-tokens).
 
 ::: code-group
@@ -93,7 +97,7 @@ Paths are compared decoded, as the runtime routes them; the query as the client 
 | Phase | The mock | Models | Stats |
 | --- | --- | --- | --- |
 | `before_match` | Does not match the request, selects no response, does not advance the [sequence](/concepts/sequences) | The request never reached the service. Retrying is always safe. | A miss with `fault` and `fault_phase` |
-| `on_response` | Matches, selects the response and advances the sequence, then breaks the delivery | The service did the work, but the answer was lost or damaged. Retrying repeats the work. | A hit with `fault` and `fault_phase` |
+| `on_response` | Matches as usual; when the request matches a recording, selects its response and advances the sequence. Then breaks the delivery | The service did the work, but the answer was lost or damaged. Retrying repeats the work. | A hit with `fault` and `fault_phase`; a request without a match stays a miss and its `404` is damaged |
 
 Each action has a default phase, below. Choose `on_response` for `reset`, `close` and `hang` when the
 question is idempotency; keep `before_match` when it is plain retry logic.

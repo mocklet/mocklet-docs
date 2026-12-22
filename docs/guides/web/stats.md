@@ -114,10 +114,10 @@ parameters keep the answer small:
 
 | Parameter | Default | Effect |
 | --- | --- | --- |
-| `summary_only` | `false` | No `history` at all; the other parts are unchanged. The cheapest call for "is anything missing?" |
-| `history_limit` | `100` | Requests to read into `history`, at most 500 |
-| `group_misses` | `false` | Merges identical misses (same method, path, reason and closest endpoint) into one entry with `count` and `first_occurred_at` |
-| `include_body` | `false` | Adds `request_body_snippet`, the first 256 bytes of each request body, so you can see which request got which response |
+| `summary_only` | `false` | `history` comes back empty and is not read; the other parts are unchanged. The cheapest call for "is anything missing?" |
+| `history_limit` | `100` | Requests to read into `history`, at most 500, counted before grouping |
+| `group_misses` | `false` | Merges identical misses (same method, path, reason and closest endpoint) into one entry with `count` and `first_occurred_at`; it keeps the newest request's `unmatched_request_id` |
+| `include_body` | `false` | Adds `request_body_snippet`, the first 256 bytes of each request body, so you can see which request got which response. Misses with different snippets are not merged |
 
 Body snippets of JSON (whatever the `Content-Type`) and form bodies are redacted like a HAR before they
 are cut. Other text is kept only for mocks stored with `secrets_redacted: false`. Multipart and binary

@@ -221,7 +221,9 @@ HAR it carries. All limits are on the [Limits](/reference/limits#remote-mcp-serv
 Every tool returns text. On success it is a short line and the API response as a JSON code block.
 After a HAR is stored, the line also summarizes `warnings` and `redaction_report`, for example
 `Mock created; 1 HAR warning in warnings: some entries may not match as recorded; redaction replaced 3 values in 2 entries, 1 of them in responses (…)`.
-Tools also return the same data as structured content.
+List, get, stats, create, spawn, update, patch and fault rule tools also return the same data as
+structured content; delete tools, `mocklet_download_template_har` and `mocklet_get_template_openapi`
+return text only.
 
 On failure the tool result is marked as an error. An API error reads like this:
 
