@@ -160,7 +160,7 @@ below.
 
 ## Faults in the local CLI {#local-cli}
 
-The [`mocklet` CLI](/integrations/cli) (the release after v0.12.0; until then build it from source)
+The [`mocklet` CLI](/integrations/cli) (v0.13.0 or later)
 applies the same rules to its local runtimes, from a file:
 
 ```sh

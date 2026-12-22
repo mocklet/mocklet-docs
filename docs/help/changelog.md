@@ -82,6 +82,14 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### CLI
 
+- **0.13.0** (December 22): `mock serve` and `mocklet replay` take `--fault-rules-file` with the
+  `fault_rules` of a cloud mock, plus `tls_handshake_fail` and `match.host`, which only the CLI
+  can apply; `mock serve --tls` serves HTTPS. A HAR replays locally like a cloud mock: requests
+  match by body too, JSON-RPC ids are echoed, and `--matching-rules-file`, `--sequence-mode` and
+  `--latency-emulation` work. `mocklet replay --upstream` serves as a reverse proxy, and the CLI
+  reads `MOCKLET_SERVICE_TOKEN`, so one service token serves scripts and agents. See
+  [Network faults](/guides/testing/network-faults#local-cli) and
+  [Replay a recording to a program](/guides/cli/replay).
 - **0.12.0** (December 21): `mocklet record android` records the apps you choose on an Android
   emulator (Google APIs image) through the Mocklet Record companion app. See
   [Record traffic from any app](/guides/cli/record#android).
