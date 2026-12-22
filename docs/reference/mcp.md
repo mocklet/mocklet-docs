@@ -128,10 +128,10 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `latency_emulation` (default `false`), `redact_secrets` (default `true`), `matching_rules`, `fault_rules`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id`, `base_url`, `warnings` and `redaction_report`. |
+| `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `latency_emulation` (default `false`), `redact_secrets` (default `true`), `redact_headers`, `matching_rules`, `fault_rules`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id`, `base_url`, `warnings` and `redaction_report`. |
 | `mocklet_list_mocks` | `limit` (default `20`, at most `100`), `cursor`, `workspace_id` | Lists active mocks, newest first. Pass `next_cursor` from the result as `cursor` to get the next page. |
 | `mocklet_get_mock` | `mock_id` **required** | Returns one mock: base URL, expiry, settings, request counters, and `fault_rules` with `fault_rule_calls`. |
-| `mocklet_get_mock_stats` | `mock_id` **required**, `summary_only`, `history_limit` (default `20`, at most `500`), `group_misses` (default `true`), `include_body` | Returns per-endpoint hits and misses, `unmatched_top`, fix `hints` and recent requests. See [below](#stats-defaults). |
+| `mocklet_get_mock_stats` | `mock_id` **required**, `summary_only`, `endpoints` (`all` default, `problems` or `none`), `history_limit` (default `20`, at most `500`), `group_misses` (default `true`), `include_body` | Returns per-endpoint hits, misses, faults and errors, `endpoints_filter`, `unmatched_top`, fix `hints` and recent requests. See [below](#stats-defaults). |
 | `mocklet_get_unmatched_request` | `mock_id` **required**, `unmatched_request_id` **required** | Returns one stored miss: method, path, query, headers (credentials masked), body and the field differences from the closest recorded request. A UTF-8 body comes as `body_text`. |
 | `mocklet_extend_mock` | `mock_id` **required**, `ttl_seconds` **required** | Replaces the [remaining lifetime](/guides/testing/mock-lifetime) with 1 to 31,536,000 seconds from now. Returns the new `expires_at`. |
 | `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. Use it between test runs. Fault rule counters are kept. |
@@ -150,15 +150,31 @@ For `mocklet_create_mock` and `mocklet_spawn_mock`, `sequence_mode` accepts `cyc
 with `https://`. Plain HTTP requests to the mock are redirected to HTTPS with `301`. Note the default
 TTL: one hour, shorter than the one day the web app and the CLI use.
 
-`fault_rules` takes the rules of [Network faults](/guides/testing/network-faults), at most 50. The tools
-refuse `tls_handshake_fail` before calling the API, with a pointer to the local CLI: TLS ends at the
-Mocklet edge, so cloud mocks cannot fail the handshake.
+`fault_rules` takes the rules of [Network faults](/guides/testing/network-faults), at most 50,
+including `stall` and the `entry_index` and `body_parameters` selectors. The tools refuse
+`tls_handshake_fail` before calling the API, with a pointer to the local CLI: TLS ends at the Mocklet
+edge, so cloud mocks cannot fail the handshake.
+
+`redact_headers` is a list of at most 50 header names (1 to 256 characters each) whose values are
+replaced with `[REDACTED]` in requests and responses, in addition to the usual
+[redaction](/concepts/redaction#more-headers). It needs `redact_secrets` on: with
+`redact_secrets: false` the tool refuses it.
+
+The `base_url` in the results also works with the CLI (v0.14.0 or later): `mocklet replay --mock <base_url> -- <command>`
+answers a local program from the mock with no sign-in. See
+[Replay a cloud mock](/guides/cli/replay#replay-a-cloud-mock).
 
 #### Stats defaults {#stats-defaults}
 
 A model reads every byte a tool returns, so `mocklet_get_mock_stats` asks the API for less than the
 API's own defaults: `history_limit` 20 instead of 100, and `group_misses` true instead of false. Pass
 the arguments to change that. `summary_only: true` sends only that flag and returns no history.
+`endpoints: "problems"` lists only endpoints with misses, faults or errors; `endpoints_filter` in the
+result says how many were left out. `summary_only: true` with `endpoints: "problems"` is the cheapest
+call that still shows what went wrong.
+
+Stats are written in batches every 5 seconds, by design: a request can take up to about 5 seconds to
+appear. Read them about 5 seconds after the workload ends, or poll, before asserting on counts.
 `include_body: true` adds `request_body_snippet` to history entries; see
 [Stats](/guides/web/stats#without-the-web-app).
 
@@ -166,11 +182,11 @@ the arguments to change that. `summary_only: true` sends only that flag and retu
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_create_template` | `name` **required**, HAR **required**, `description`, `default_ttl_seconds`, `default_latency_emulation`, `redact_secrets` (default `true`), `matching_rules`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). Returns the template with `redaction_report`. |
+| `mocklet_create_template` | `name` **required**, HAR **required**, `description`, `default_ttl_seconds`, `default_latency_emulation` (default `true`), `redact_secrets` (default `true`), `redact_headers`, `matching_rules`, `workspace_id` | Uploads a HAR as a new [template](/concepts/templates). Returns the template with `redaction_report`. |
 | `mocklet_list_templates` | `limit` (default `20`, at most `100`), `workspace_id` | Lists templates you can spawn. |
 | `mocklet_spawn_mock` | `template_public_id` **required**, `sequence_mode`, `latency_emulation` (default: the template's), `fault_rules` | Creates a mock from the current revision of a template. |
 | `mocklet_patch_template_entry` | `template_public_id` **required**, `index` **required**, `base_version`, `status`, `status_text`, `headers`, `body` or `body_base64`, `mime_type`, `time_ms` | [Changes one response](/concepts/templates#change-one-response) as a new revision; matching rules are carried over. Running mocks are unchanged. |
-| `mocklet_upload_template_revision` | `template_public_id` **required**, HAR **required**, `redact_secrets` (default `true`), `matching_rules` | Uploads a HAR as a new revision of the template. Rules are not carried over. |
+| `mocklet_upload_template_revision` | `template_public_id` **required**, HAR **required**, `redact_secrets` (default `true`), `redact_headers`, `matching_rules` | Uploads a HAR as a new revision of the template. Rules are not carried over. |
 | `mocklet_update_template` | `template_public_id` **required**, `name`, `description` | Changes template metadata. |
 | `mocklet_delete_template` | `template_public_id` **required** | Deletes the template with all its revisions. |
 | `mocklet_download_template_har` | `template_public_id` **required** | Returns the HAR of the current revision, as stored (redacted unless the revision keeps secrets). On the remote server a HAR over 1 MB comes as a short-lived download link instead of text. |
