@@ -195,6 +195,12 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.3.0** (December 23): [network faults](/guides/testing/network-faults) on replay mocks,
+  including `stall`, the `entry_index` and `body_parameters` selectors, the redaction changes and
+  `redact_headers`, the stats `endpoints` filter, and the `mocklet/mcp` image 1.14.0 by default. Four
+  database migrations run at startup: back up before you upgrade. A reverse proxy in front of mock
+  traffic should allow reads of about 310 seconds and must not retry failed requests. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.3.0).
 - **1.2.2** (December 21): the web UI 0.13.1 and the `mocklet/mcp` image 1.10.0 by default. No
   database migrations and no configuration changes. See the
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.2.2).
@@ -213,5 +219,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.2.2. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.3.0. See
   [Overview and license](/self-hosting/).
