@@ -50,7 +50,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   grouped history entries by default. See [MCP server](/integrations/mcp#tools-by-task).
 - CLI **0.13.0**: `mock serve` and `replay` match bodies like a cloud mock and take
   `--matching-rules-file`, `--sequence-mode` and `--latency-emulation`; `replay --upstream` reverse
-  proxy; the CLI reads `MOCKLET_SERVICE_TOKEN`, the token of the local MCP server. See
+  proxy; the CLI reads `MOCKLET_SERVICE_TOKEN`, the token of the local MCP server. `--fault-rules-file` on `mock serve` and `replay`, with `tls_handshake_fail` and `mock serve --tls`; see [Network faults](/guides/testing/network-faults#local-cli). See
   [Replay a recording](/guides/cli/replay).
 
 ### Remote MCP server

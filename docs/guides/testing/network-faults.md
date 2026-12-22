@@ -148,18 +148,59 @@ runtime. Faults on the socket reach your client as those proxies translate them:
 | `status` | The status you set | The same |
 
 So to test a real connection reset or a raw hang, run the mock locally with the
-[CLI](#tls-handshake-failures) or reach a [self-hosted](/self-hosting/) runtime directly. Exact codes
+[CLI](#local-cli) or reach a [self-hosted](/self-hosting/) runtime directly. Exact codes
 depend on CDN and proxy settings. Each client request counts once: the edge does not retry it.
 
 ## TLS handshake failures
 
 `tls_handshake_fail` (a server that breaks the TLS handshake) is **not available on Mocklet Cloud**:
 TLS ends at the edge, before the mock runtime, so a cloud mock cannot fail it. The API rejects it with
-`400 fault_action_unsupported`, and the MCP tools refuse it before calling the API.
+`400 fault_action_unsupported`, and the MCP tools refuse it before calling the API. Use the local CLI,
+below.
 
-The local [`mocklet` CLI](/integrations/cli) runs the runtime on your machine and terminates TLS itself,
-so `mocklet mock serve` and `mocklet replay` support it with the same rule format.
-<!-- TODO(docs): name the CLI flag and version once the mocklet_cli fault rules MR is merged. -->
+## Faults in the local CLI {#local-cli}
+
+The [`mocklet` CLI](/integrations/cli) (the release after v0.12.0; until then build it from source)
+applies the same rules to its local runtimes, from a file:
+
+```sh
+mocklet mock serve checkout.har --fault-rules-file faults.json
+mocklet replay e2e.har --fault-rules-file faults.json -- npm run e2e
+```
+
+The file holds a JSON array of rules, or the body of the cloud call, `{"fault_rules": [...]}`. It is
+checked when the command starts; an invalid rule stops it with exit code 11. `mocklet replay` takes
+it in every mode: with a command, `--listen`, `--transparent` and the `--upstream` reverse proxy. A
+replay of a cloud mock (`--mock`) takes no file: set the rules on the cloud mock.
+
+Locally there is no edge in between, so every fault is what the action says: `reset` is a TCP reset,
+`hang` is a silent connection, not a `502`. Two more things work only locally:
+
+- **`match.host`**: an exact host name or IP, or `*.example.com` for any subdomain. With `mock serve`
+  it is the host the client addressed; with `replay`, the host of the recorded request (the
+  `--upstream` host for the reverse proxy).
+- **`tls_handshake_fail`**, where the CLI terminates TLS: `mocklet mock serve HAR --tls` (HTTPS with
+  a certificate from the local CA of `mocklet record`), and `mocklet replay` with a command, `--listen`
+  or `--transparent`, for the HTTPS of the hosts it replays. It is rejected on `mock serve` without
+  `--tls` and on the `--upstream` reverse proxy, whose clients speak plain HTTP.
+
+A `tls_handshake_fail` rule is matched against handshakes, not requests, so its `match` takes only
+`host`, `nth` and `every`. Its `mode` is `close` (the connection closes right after the ClientHello;
+the default) or `alert` (a fatal `handshake_failure` alert first):
+
+```sh
+echo '[{"match":{"every":3},"action":{"type":"tls_handshake_fail","mode":"alert"}}]' > tls.json
+mocklet mock serve pay.har --tls --listen 127.0.0.1:8443 --fault-rules-file tls.json
+curl --cacert "$(mocklet record ca path)" https://127.0.0.1:8443/pay
+```
+
+Trust the CA with `mocklet record ca trust` or `mocklet record ca export`; see
+[Record traffic from any app](/guides/cli/record#trust-the-ca).
+
+Local counters live as long as the process: restart the command to reset them. Each fault that fires
+prints a line on standard error, such as `fault rule 1: reset (before_match) GET /pay`, and the
+`replay` summary counts them as `faulted`. With fault rules, `replay` offers only HTTP/1.1 to the HTTPS
+clients it decrypts, and `mock serve --tls` always serves HTTP/1.1.
 
 ## Counters and test runs
 
