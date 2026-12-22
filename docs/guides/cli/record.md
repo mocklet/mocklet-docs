@@ -15,7 +15,7 @@ a local recording proxy and writes every HTTP(S) exchange, for every host, into 
 locally.
 
 `mocklet record` needs CLI v0.9.0 or later; `--transparent` and `--redact-secrets` need v0.10.0 or
-later; `ca trust`, the system trust store in `--transparent` and `--pid` need v0.11.0 or later; `record android` needs v0.12.0 or later. To install the CLI, see [Quick start: CLI](/get-started/cli).
+later; `ca trust`, the system trust store in `--transparent` and `--pid` need v0.11.0 or later; `record android` needs v0.12.0 or later; `--redact-header` needs v0.14.0 or later. To install the CLI, see [Quick start: CLI](/get-started/cli).
 
 ::: warning Every request goes to the real server
 The recorder forwards requests; it does not fake them. Record only your own applications, with a
@@ -72,6 +72,25 @@ Next: mocklet mock create checkout.har
 
 With `--output json` the summary is printed as JSON.
 
+### Responses whose client closes early
+
+Some clients close the connection as soon as they have the data they need, before the server has sent
+the end of the response (for example its last empty chunk). Once a response has started, the recorder
+goes on reading it from the server for up to 5 seconds after the client leaves and records it whole
+(CLI v0.14.0 or later). A request whose client leaves before the response starts is canceled on the
+server at once.
+
+A response that still breaks off (the server stops sending, or takes longer than those 5 seconds) is
+not written to the HAR. It is logged as `incomplete, not recorded` when it happens, and the summary
+counts such responses:
+
+```text
+Saved 12 requests to 3 hosts in checkout.har (48.2 KB). Incomplete, not recorded: 1.
+```
+
+With `--output json` the count is `incomplete`. These requests are missing from the HAR and will be
+misses when you replay it, so record again when the count is not zero.
+
 ### Record only some hosts
 
 `--host` limits the recording to the hosts you need. Requests to other hosts still go through, but
@@ -88,7 +107,8 @@ Known telemetry and connectivity-check hosts are skipped and counted as noise in
 
 ### Stop a recording
 
-Ctrl+C gives the command 10 seconds to exit; a second Ctrl+C kills it at once. A termination signal (`SIGTERM`, as sent by
+Ctrl+C gives the command 10 seconds to exit; a second Ctrl+C kills it at once. Responses still streaming
+when the recording stops get the same 5 seconds to finish, so stopping can take up to 5 seconds longer. A termination signal (`SIGTERM`, as sent by
 `kill` or a CI runner) sent to `mocklet` is passed on to the command. Processes that the command started and left running are not
 stopped.
 
@@ -307,8 +327,19 @@ mocklet record -o checkout.har --redact-secrets -- ./my-tool sync
 
 Credential headers and cookies, passwords in URLs, and fields named like secrets or personal data
 (`password`, `token`, `api_key`, `email`, `phone` and similar) get the value `[REDACTED]`. Fields are
-found in query strings, redirect URLs, JSON bodies and form-encoded bodies. Other bodies (multipart,
-plain text, binary) and free text inside values stay as recorded.
+found in query strings, redirect URLs, JSON bodies and form-encoded bodies. In JSON, numbers, booleans
+and `null` are kept, so token counts such as `"max_tokens": 256` still replay. Values shaped like a JSON
+Web Token are replaced under any name (CLI v0.14.0 or later). Other bodies (multipart, plain text,
+binary) and free text inside values stay as recorded. The rules are those of
+[Secret redaction](/concepts/redaction#what-is-replaced).
+
+If your API sends credentials or personal data in headers with ordinary names, name them with
+`--redact-header` (repeatable or comma-separated, compared ignoring case). It turns on
+`--redact-secrets` by itself:
+
+```bash
+mocklet record -o checkout.har --redact-header X-Tenant,X-User -- ./my-tool sync
+```
 
 Redaction changes values, so a request that is matched by a redacted query value or body no longer
 matches its recorded entry. See [How redacted mocks still match](/concepts/redaction#how-redacted-mocks-still-match).
@@ -364,7 +395,7 @@ mocklet record recover checkout.har.partial
 ```
 
 It writes `checkout.har` (or the file given with `-o`) and refuses a spool that a running recording
-still holds. The `-o` name cannot end in `.partial`. The spool is never redacted: add `--redact-secrets` to `record recover` as well.
+still holds. The `-o` name cannot end in `.partial`. The spool is never redacted: add `--redact-secrets` (and any `--redact-header`) to `record recover` as well.
 
 ## Limits
 
