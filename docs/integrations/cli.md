@@ -20,7 +20,7 @@ attached to every release on the [releases page](https://gitlab.com/keystr0ke/mo
 ::: code-group
 
 ```sh [Linux]
-VERSION=0.12.0
+VERSION=0.13.0
 ARCH=amd64   # or arm64
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_linux_${ARCH}.tar.gz" mocklet
@@ -28,7 +28,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```sh [macOS]
-VERSION=0.12.0
+VERSION=0.13.0
 ARCH=arm64   # amd64 on Intel Macs
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_darwin_${ARCH}.tar.gz" mocklet
@@ -36,7 +36,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```powershell [Windows]
-$Version = "0.12.0"
+$Version = "0.13.0"
 $Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
 Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
 Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
@@ -44,7 +44,7 @@ Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.12.0 version
+docker run --rm keystr0ke/mocklet-cli:0.13.0 version
 ```
 
 :::
@@ -56,7 +56,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.12.0
+mocklet v0.13.0
 ```
 
 Using Docker? See [Docker](/integrations/docker) for mounting files and passing a token.
@@ -72,7 +72,7 @@ sha256sum --ignore-missing -c checksums.txt
 ```
 
 ```text
-mocklet_0.12.0_linux_amd64.tar.gz: OK
+mocklet_0.13.0_linux_amd64.tar.gz: OK
 ```
 
 On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`.
@@ -84,7 +84,8 @@ CLI looks for one in this order:
 
 1. the `--token` flag;
 2. the `MOCKLET_TOKEN` environment variable;
-3. the token saved by `mocklet auth login`.
+3. the token saved by `mocklet auth login`;
+4. the `MOCKLET_SERVICE_TOKEN` environment variable (CLI v0.13.0 or later).
 
 `mocklet auth login` saves the token in the system keyring (macOS Keychain, Windows Credential
 Manager, Secret Service on Linux). Where no keyring is available, it falls back to a file readable
@@ -99,6 +100,12 @@ mocklet auth login --google
 In CI and containers, use a [service token](/reference/api/auth#service-tokens) in `MOCKLET_TOKEN`
 instead, so nothing is written to disk. See [CI/CD](/integrations/ci).
 
+`MOCKLET_SERVICE_TOKEN` is the variable the local [MCP server](/integrations/mcp#local-server-stdio)
+reads, so one [service token](/guides/teams/service-tokens) serves an AI agent and the scripts it
+writes: mocks the agent creates through MCP can be driven by `mocklet` commands in a test script, with
+no separate login. It has the lowest precedence, so a personal login still wins on a laptop.
+`mocklet auth whoami` reports `token_kind: service` and the token's prefix for a service token.
+
 Commands that work without a token: `mocklet mock serve` (a local runtime) and
 `mocklet drift check --baseline <file>` (a local HAR baseline).
 
@@ -110,6 +117,10 @@ or `mocklet mock extend abc123 --ttl-seconds 2592000`. This replaces the
 
 On `mocklet mock create` and `mocklet template spawn`, use `--sequence-mode cycle` to start
 again after the last response or `--sequence-mode stick_last` to keep returning it.
+`mocklet mock serve` matches requests like a cloud mock (body included) and takes the same
+`--matching-rules-file`, `--sequence-mode` and `--latency-emulation` (CLI v0.13.0 or later), so a HAR
+that works in the cloud works offline in CI. JSON-RPC responses get the live request `id`.
+
 For [parallel tests](/guides/testing/parallel-sessions), `mocklet mock serve` gives each
 valid `X-Mocklet-Session` value its own position in the sequence. Invalid IDs and new IDs
 beyond 1,000 active sessions use the shared counter.

@@ -21,6 +21,45 @@ You can use it in two ways:
 
 [Remote or local?](#remote-or-local) compares them.
 
+## Tools by task
+
+The server tells the agent this map when it connects, and each tool description says when to use it.
+It is here so you know what to ask for. Arguments and results are in the [MCP reference](/reference/mcp).
+
+| Task | Tools |
+| --- | --- |
+| Replay a recording once | `mocklet_create_mock`. `mocklet_validate_har` checks a HAR first and creates nothing |
+| Repeatable tests and CI | `mocklet_create_template` once (or one from `mocklet_list_templates`), then `mocklet_spawn_mock` for each run |
+| Find out why requests miss | `mocklet_get_mock_stats` (`hints` and `unmatched_top` name the cause and the fix; `summary_only: true` for just those), then for details take an `unmatched_request_id` from its `history` and call `mocklet_get_unmatched_request` |
+| Make one response fail or change | `mocklet_patch_template_entry` (`status`, `headers`, `body`), then `mocklet_spawn_mock` |
+| Make one response slow | `mocklet_patch_template_entry` with `time_ms`, then `mocklet_spawn_mock` with `latency_emulation: true`; or a `delay` fault rule on a running mock |
+| Replace the whole recording | `mocklet_upload_template_revision` |
+| Start a test run from the first response | `mocklet_restart_mock` (and `mocklet_reset_fault_counters` when the mock has fault rules) |
+| Break the connection: resets, hangs, cut or slow bodies, errors on chosen calls | `fault_rules` on create or spawn, `mocklet_set_fault_rules` on a running mock. See [Network faults](/guides/testing/network-faults) |
+| Keep or remove a mock | `mocklet_extend_mock`, `mocklet_delete_mock` |
+| Recorded latency | `latency_emulation` on create or spawn |
+
+Things worth knowing when an agent works with Mocklet:
+
+- **Ignore what changes per call.** A request matches only when method, path, query, body and the
+  presence of `Authorization` agree with the recording. Timestamps, nonces and request ids need
+  `matching_rules`; the stats `hints` say when a missing `Authorization` header or a non-JSON body is
+  the cause. See [Request matching](/concepts/matching).
+- **JSON-RPC.** Responses get the live request `id` automatically, but requests with new ids still
+  need `body_parameters: ["id"]` in the ignore rules of each entry. See
+  [JSON-RPC](/concepts/matching#json-rpc).
+- **Redaction.** HARs are redacted by default and the result's `redaction_report` lists what was
+  replaced. When a replaced response value breaks the client and the HAR holds only test data, pass
+  `redact_secrets: false`. See [Secret redaction](/concepts/redaction#what-was-replaced).
+- **TLS handshake faults** are not available on cloud mocks, because TLS ends at the Mocklet edge; the
+  local [`mocklet` CLI](/guides/testing/network-faults#local-cli) supports them
+  (`mocklet mock serve HAR --tls --fault-rules-file FILE`, `mocklet replay HAR --fault-rules-file FILE -- COMMAND`). Through the
+  cloud edge, a dropped connection reaches the client as `502`.
+- **Result size.** Everything a tool returns goes into the model's context. `mocklet_get_mock_stats`
+  therefore defaults to 20 grouped history entries here (the API: 100 ungrouped), and
+  `summary_only: true` returns no history at all. `mocklet_download_template_har` returns a whole HAR:
+  agents with the file at hand should use `mocklet_validate_har` on it for entry indexes instead.
+
 ## Remote server (recommended)
 
 Server URL:
