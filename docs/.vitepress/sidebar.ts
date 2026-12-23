@@ -43,6 +43,7 @@ export const sidebar: DefaultTheme.Sidebar = [
           { text: 'Latency, SSL and failures', link: '/guides/web/latency-failures' },
           { text: 'Stats and unmatched requests', link: '/guides/web/stats' },
           { text: 'Manage templates', link: '/guides/web/templates' },
+          { text: 'Share a template', link: '/guides/web/share-template' },
           { text: 'Export to HAR, Postman, OpenAPI', link: '/guides/web/export' },
           { text: 'Contract patches', link: '/guides/web/contract-patches' },
         ],

@@ -43,6 +43,9 @@ Whatever the setting, record with test accounts and test data, not production se
 - **Template exports** need the same. The one exception: when a template's
   [public docs](/guides/web/export) are turned on, anyone with the template ID can read its generated
   OpenAPI document, Postman collection and docs page. A HAR download always needs access.
+- **Share links.** When you [share a template](/guides/web/share-template), anyone with the link can start
+  a temporary mock of it and see the recording. You see how many mocks were started, never what was sent
+  to them. Links always expire and can be revoked.
 - **What exports contain.** The OpenAPI document and the Postman collection hide the values of sensitive
   query parameters, such as tokens; other recorded values can appear in them. A HAR download contains
   what the revision stored, including any cookies and tokens that were not redacted.

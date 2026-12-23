@@ -1,0 +1,131 @@
+---
+title: "Share a template"
+description: "Give anyone a link that starts their own short-lived mock of your recording, without an account: for bug reports, support and code review."
+type: guide
+prerequisites: [/guides/web/templates]
+related: [/concepts/templates, /guides/web/stats, /help/security]
+---
+
+# Share a template
+
+A share link lets anyone start their own [mock](/concepts/mocks) of a [template](/concepts/templates)
+with one command and without a Mocklet account. Put it in a bug report, and whoever works on the bug
+gets the same answers from the API that you got.
+
+Each start creates a separate mock, so people do not disturb each other. The mocks are temporary, and so
+is the link.
+
+::: warning The recording becomes public
+Anyone with the link can see the recorded requests and responses, including any tokens, cookies or
+personal data in them. Check the recording first, especially when it was saved with
+[secret redaction](/concepts/redaction) turned off. Revoking a link does not take back what somebody has
+already read.
+:::
+
+## Create a link
+
+1. Open **Templates**, then **⋮ → Share** next to the template.
+2. Choose when the link expires (7, 30 or 90 days) and how long each mock lives (15 minutes, 1 hour or
+   24 hours). **More options** sets the recorded latency and what a mock answers after the last recorded
+   response.
+3. Choose **Create link**, then **Copy command**.
+
+The link is tied to the current revision. Later revisions do not change it; to share a new revision,
+create a new link.
+
+In a [workspace](/concepts/workspaces), owners and editors can share templates; viewers cannot.
+
+## Use a link
+
+Run the copied command. It needs no token:
+
+```sh
+curl -X POST https://api.mocklet.io/api/v1/shares/<share-id>/spawn
+```
+
+```json
+{
+  "mock_id": "abc123",
+  "base_url": "https://abc123.mocklet.io",
+  "expires_at": "2026-12-23T16:00:00Z",
+  "run_token": "mrun_..."
+}
+```
+
+Point your app at `base_url`. In a bug report, a script can do both steps. This one needs
+[jq](https://jqlang.org):
+
+```sh
+#!/bin/sh
+set -eu
+mock=$(curl -fsS -X POST "https://api.mocklet.io/api/v1/shares/<share-id>/spawn")
+API_URL=$(echo "$mock" | jq -r .base_url) npm test
+```
+
+Replace the last line with whatever shows the bug in your project.
+
+## See what your mock received
+
+`run_token` belongs to whoever started the mock and works only for that mock, until it expires or is
+deleted. It is shown once.
+
+```sh
+RUN=https://api.mocklet.io/api/v1/runs/abc123
+
+curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/stats"              # hits, misses and recent requests
+curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/unmatched/<id>"     # how one missed request differs
+curl -X POST -H "Authorization: Bearer $RUN_TOKEN" "$RUN/reset"      # start again from the first response
+curl -X DELETE -H "Authorization: Bearer $RUN_TOKEN" "$RUN"          # delete the mock
+```
+
+`<id>` is the `unmatched_request_id` of a missed request in the stats. The fields are the same as in
+[Stats and unmatched requests](/guides/web/stats). The mock's lifetime cannot be extended; start a new
+mock instead.
+
+## What the owner of the link sees
+
+**Share** lists the links of the template: the revision, when the link expires, how many mocks were
+started, when the last one was, and how many are running. The number counts starts, not people.
+
+You do not see the mocks themselves or anything that was sent to them. They do not appear in
+**My Mocks**, in stats or in a [hybrid runner](/self-hosting/hybrid-runner).
+
+## Extend or revoke a link
+
+- **Extend to 90 days** makes the link expire 90 days from now. It also revives an expired link.
+- **Revoke** ends the link and stops all mocks started from it. It cannot be undone.
+
+Deleting the template or its workspace revokes its links in the same way.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Lifetime of a link | 30 days by default, at most 90 days, can be extended |
+| Lifetime of a mock | 1 hour by default, 1 minute to 24 hours |
+| Mocks of one link running at once | 20, then `429 share_busy` |
+| Starts from one IP address | up to 20 at once; the allowance refills over an hour, then `429 too_many_requests` |
+| Links of one template | 50, expired ones included, revoked ones not |
+
+A `429` answer has a `Retry-After` header with the number of seconds to wait. An expired link answers
+`410 share_expired`, a revoked one `410 share_revoked`.
+
+## Create links with the API
+
+`$MOCKLET_TOKEN` is your API token: see [Service users and tokens](/guides/teams/service-tokens).
+
+```sh
+curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/shares" \
+  -H "Authorization: Bearer $MOCKLET_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"expires_in_seconds": 604800, "mock_ttl_seconds": 1800,
+       "fault_rules": [{"match": {"path": "/orders", "nth": [2]}, "action": {"type": "reset"}}]}'
+```
+
+All fields are optional; send `{}` for the defaults. The answer has the `spawn_url` to share.
+`sequence_mode` and `latency_emulation` work as when [spawning a mock](/concepts/templates#spawning-a-mock).
+[Fault rules](/guides/testing/network-faults) can be set only here: every mock started from the link gets
+them, which helps when the bug appears on a dropped connection.
+
+`GET` on the same address lists the links, `PATCH .../shares/<share-id>` with `expires_in_seconds`
+changes when a link expires, and `DELETE .../shares/<share-id>` revokes it.
