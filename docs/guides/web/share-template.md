@@ -75,6 +75,7 @@ Keep the answer of the command that starts the mock, then use the token with its
 mock=$(curl -fsS -X POST https://api.mocklet.io/api/v1/shares/k7x2m9q4w8e6r1t5y3u7i2o9pa/spawn)
 RUN_TOKEN=$(echo "$mock" | jq -r .run_token)
 RUN=https://api.mocklet.io/api/v1/runs/$(echo "$mock" | jq -r .mock_id)
+API_URL=$(echo "$mock" | jq -r .base_url) npm test
 
 # Hits, misses and recent requests
 curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/stats"
@@ -86,7 +87,8 @@ curl -X POST -H "Authorization: Bearer $RUN_TOKEN" "$RUN/reset"
 curl -X DELETE -H "Authorization: Bearer $RUN_TOKEN" "$RUN"
 ```
 
-`42` stands for the `unmatched_request_id` of a missed request in the stats. The fields are the same as in
+`42` stands for the `unmatched_request_id` of a missed request in the stats, which show a request up to
+5 seconds after it was made. The fields are the same as in
 [Stats and unmatched requests](/guides/web/stats). The mock's lifetime cannot be extended; start a new
 mock instead.
 
@@ -136,7 +138,8 @@ curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/shares" \
 All fields are optional; send `{}` for the defaults. The answer has the `spawn_url` to share.
 `sequence_mode` and `latency_emulation` work as when [spawning a mock](/concepts/templates#spawning-a-mock).
 [Fault rules](/guides/testing/network-faults) can be set only here: every mock started from the link gets
-them, which helps when the bug appears on a dropped connection.
+them, which helps when the bug appears on a failing connection. Through Mocklet Cloud, clients see a
+dropped connection as `502`.
 
 `GET` on the same address lists the links, `PATCH .../shares/{share_id}` with `expires_in_seconds`
 changes when a link expires, and `DELETE .../shares/{share_id}` revokes it.
