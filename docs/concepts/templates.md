@@ -62,6 +62,8 @@ curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/mocks" \
 
 In a workspace every member can spawn mocks from the workspace's templates, viewers included.
 
+To let people without an account start a mock, [share the template](/guides/web/share-template).
+
 There are two spawn modes:
 
 - `standard` (the default) creates one mock.

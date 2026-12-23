@@ -28,6 +28,11 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Share links
+
+- **December 23**: [share a template](/guides/web/share-template). Anyone with the link starts their own
+  temporary mock with one `curl` command and without an account, for example to reproduce a bug.
+
 ### Fixes and features from the resilience lab
 
 - **December 22**: a `stall` [network fault](/guides/testing/network-faults) sends the status, the
