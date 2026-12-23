@@ -52,7 +52,8 @@ curl -X POST https://api.mocklet.io/api/v1/shares/k7x2m9q4w8e6r1t5y3u7i2o9pa/spa
 }
 ```
 
-Point your app at `base_url`. In a bug report, a script can do both steps. This one needs
+Point your app at `base_url`. It is an `https://` URL unless the template had **SSL enabled by default**
+turned off when the link was created. In a bug report, a script can do both steps. This one needs
 [jq](https://jqlang.org):
 
 ```sh
@@ -87,8 +88,8 @@ curl -X POST -H "Authorization: Bearer $RUN_TOKEN" "$RUN/reset"
 curl -X DELETE -H "Authorization: Bearer $RUN_TOKEN" "$RUN"
 ```
 
-`42` stands for the `unmatched_request_id` of a missed request in the stats, which show a request up to
-5 seconds after it was made. The fields are the same as in
+`42` stands for the `unmatched_request_id` of a missed request in the stats, which show a request
+about 5 seconds after it was made. The fields are the same as in
 [Stats and unmatched requests](/guides/web/stats). The mock's lifetime cannot be extended; start a new
 mock instead.
 

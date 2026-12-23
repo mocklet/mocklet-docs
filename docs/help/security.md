@@ -37,7 +37,7 @@ Whatever the setting, record with test accounts and test data, not production se
 - **The mock URL** has no access control: anyone who knows it can call the mock and read the recorded
   responses. Mock IDs are random, but treat the URL like a secret link if the recording holds anything
   sensitive.
-- **Managing** a mock, a template or its stats needs a signed-in user or a
+- **Managing** a mock, a template or its stats, except mocks started from a share link (below), needs a signed-in user or a
   [service token](/guides/teams/service-tokens), and a role in the workspace that owns it. See
   [Workspaces and roles](/concepts/workspaces).
 - **Template exports** need the same. The one exception: when a template's
