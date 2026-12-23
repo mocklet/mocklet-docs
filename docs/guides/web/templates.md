@@ -3,7 +3,7 @@ title: "Manage templates"
 description: "Save a recording as a template, spawn mocks from it, edit entries, publish and compare revisions, update the HAR and delete templates in the web app."
 type: guide
 prerequisites: [/guides/web/create-mock]
-related: [/concepts/templates, /guides/web/export, /guides/testing/export-import]
+related: [/concepts/templates, /guides/web/share-template, /guides/web/export, /guides/testing/export-import]
 ---
 
 # Manage templates
@@ -43,9 +43,9 @@ secrets were replaced in it, and the creation date. The actions:
 | **Revisions** | Lists all revisions below the row |
 | **Update HAR** | Uploads a HAR file as the next revision |
 | **Delete** | Deletes the template |
-| **⋮** | **Download HAR**, **Postman**, **OpenAPI**; see [Export to HAR, Postman, OpenAPI](/guides/web/export) |
+| **⋮** | **Share**, see [Share a template](/guides/web/share-template); **Download HAR**, **Postman**, **OpenAPI**, see [Export to HAR, Postman, OpenAPI](/guides/web/export) |
 
-In a [workspace](/concepts/workspaces), viewers see only **Spawn Mock**, **Revisions** and **⋮**.
+In a [workspace](/concepts/workspaces), viewers see only **Spawn Mock**, **Revisions** and **⋮** without **Share**.
 
 To spawn with another lifetime or options, use the CLI:
 `mocklet template spawn <template-id> --ttl-seconds 604800`. See
@@ -131,7 +131,8 @@ emulation are on unless you pass `--default-ssl=false` or `--default-latency=fal
 
 ::: warning No confirmation
 **Delete** acts immediately and cannot be undone. Mocks already spawned from the template keep running
-until they expire.
+until they expire. [Share links](/guides/web/share-template) of the template and the mocks started from
+them stop working.
 :::
 
 ## Find every endpoint you have recorded
