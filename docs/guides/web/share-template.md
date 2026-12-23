@@ -37,10 +37,10 @@ In a [workspace](/concepts/workspaces), owners and editors can share templates; 
 
 ## Use a link
 
-Run the copied command. It needs no token:
+Run the copied command. It needs no token (the ID is an example):
 
 ```sh
-curl -X POST https://api.mocklet.io/api/v1/shares/<share-id>/spawn
+curl -X POST https://api.mocklet.io/api/v1/shares/k7x2m9q4w8e6r1t5y3u7i2o9pa/spawn
 ```
 
 ```json
@@ -58,7 +58,7 @@ Point your app at `base_url`. In a bug report, a script can do both steps. This 
 ```sh
 #!/bin/sh
 set -eu
-mock=$(curl -fsS -X POST "https://api.mocklet.io/api/v1/shares/<share-id>/spawn")
+mock=$(curl -fsS -X POST https://api.mocklet.io/api/v1/shares/k7x2m9q4w8e6r1t5y3u7i2o9pa/spawn)
 API_URL=$(echo "$mock" | jq -r .base_url) npm test
 ```
 
@@ -69,16 +69,24 @@ Replace the last line with whatever shows the bug in your project.
 `run_token` belongs to whoever started the mock and works only for that mock, until it expires or is
 deleted. It is shown once.
 
-```sh
-RUN=https://api.mocklet.io/api/v1/runs/abc123
+Keep the answer of the command that starts the mock, then use the token with its ID:
 
-curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/stats"              # hits, misses and recent requests
-curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/unmatched/<id>"     # how one missed request differs
-curl -X POST -H "Authorization: Bearer $RUN_TOKEN" "$RUN/reset"      # start again from the first response
-curl -X DELETE -H "Authorization: Bearer $RUN_TOKEN" "$RUN"          # delete the mock
+```sh
+mock=$(curl -fsS -X POST https://api.mocklet.io/api/v1/shares/k7x2m9q4w8e6r1t5y3u7i2o9pa/spawn)
+RUN_TOKEN=$(echo "$mock" | jq -r .run_token)
+RUN=https://api.mocklet.io/api/v1/runs/$(echo "$mock" | jq -r .mock_id)
+
+# Hits, misses and recent requests
+curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/stats"
+# How one missed request differs from the recording
+curl -H "Authorization: Bearer $RUN_TOKEN" "$RUN/unmatched/42"
+# Start again from the first response
+curl -X POST -H "Authorization: Bearer $RUN_TOKEN" "$RUN/reset"
+# Delete the mock
+curl -X DELETE -H "Authorization: Bearer $RUN_TOKEN" "$RUN"
 ```
 
-`<id>` is the `unmatched_request_id` of a missed request in the stats. The fields are the same as in
+`42` stands for the `unmatched_request_id` of a missed request in the stats. The fields are the same as in
 [Stats and unmatched requests](/guides/web/stats). The mock's lifetime cannot be extended; start a new
 mock instead.
 
@@ -95,19 +103,22 @@ You do not see the mocks themselves or anything that was sent to them. They do n
 - **Extend to 90 days** makes the link expire 90 days from now. It also revives an expired link.
 - **Revoke** ends the link and stops all mocks started from it. It cannot be undone.
 
+When a link just expires, nobody can start new mocks, and those already running live until their own
+expiry.
+
 Deleting the template or its workspace revokes its links in the same way.
 
 ## Limits
 
 | Limit | Value |
 | --- | --- |
-| Lifetime of a link | 30 days by default, at most 90 days, can be extended |
+| Lifetime of a link | 30 days by default, 1 hour to 90 days, can be extended |
 | Lifetime of a mock | 1 hour by default, 1 minute to 24 hours |
 | Mocks of one link running at once | 20, then `429 share_busy` |
-| Starts from one IP address | up to 20 at once; the allowance refills over an hour, then `429 too_many_requests` |
+| Attempts to start a mock from one IP address (IPv6: one /64 network), over all links | up to 20 at once, then `429 too_many_requests`; the allowance refills evenly over an hour |
 | Links of one template | 50, expired ones included, revoked ones not |
 
-A `429` answer has a `Retry-After` header with the number of seconds to wait. An expired link answers
+A self-hosted server can change the limits on running mocks and on attempts. A `429` answer has a `Retry-After` header with the number of seconds to wait. An expired link answers
 `410 share_expired`, a revoked one `410 share_revoked`.
 
 ## Create links with the API
@@ -127,5 +138,5 @@ All fields are optional; send `{}` for the defaults. The answer has the `spawn_u
 [Fault rules](/guides/testing/network-faults) can be set only here: every mock started from the link gets
 them, which helps when the bug appears on a dropped connection.
 
-`GET` on the same address lists the links, `PATCH .../shares/<share-id>` with `expires_in_seconds`
-changes when a link expires, and `DELETE .../shares/<share-id>` revokes it.
+`GET` on the same address lists the links, `PATCH .../shares/{share_id}` with `expires_in_seconds`
+changes when a link expires, and `DELETE .../shares/{share_id}` revokes it.
