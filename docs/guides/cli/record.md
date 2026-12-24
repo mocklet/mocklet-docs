@@ -349,7 +349,13 @@ matches its recorded entry. See [How redacted mocks still match](/concepts/redac
 
 `--max-body` caps each stored body (default `10MB`, at most `64MB`). Longer bodies are truncated and
 marked in the entry. Bodies are stored decoded, without `Content-Encoding`, so mocks replay them as
-is.
+is. Request bodies can also be `snappy` (CLI v0.17.0 or later), as Prometheus remote write sends them.
+
+A request body that cannot be decoded is stored as sent, in base64, with a `comment` that begins with
+`body kept as sent`. The same request matches it. [Redaction](/concepts/redaction) removes such a body,
+because secrets inside it cannot be found. `mocklet mock create` and `--create-mock` redact by default, so a
+mock made that way does not match the request; `mocklet mock serve` and `mocklet replay` with the unredacted
+file do.
 
 ## Turn the recording into a mock
 

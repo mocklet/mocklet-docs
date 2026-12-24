@@ -23,7 +23,7 @@ keys are equal. The key is built from:
 | Path | Exactly as sent, for example `/api/users/42` |
 | Query | Parameters sorted by name, then by value, so their order does not matter. Recorded entries use the HAR `queryString`; see [below](#url-and-querystring) |
 | `Authorization` | Only whether the header is present. Its value is not compared |
-| Body | A SHA-256 hash of the body bytes (up to 10 MB). An empty body counts as no body |
+| Body | A SHA-256 hash of the body bytes (up to 10 MB), [decoded](#compressed-bodies) when the request is compressed. An empty body counts as no body |
 
 Everything else is left out: the host, the scheme, cookies and all other headers. So a recording made
 against `https://staging.example.com` matches requests sent to the mock's own host, and a new session
@@ -33,6 +33,23 @@ cookie does not cause a miss.
 Unless an ignore rule names a body field, the raw bytes are hashed. `{"a":1,"b":2}` and
 `{"b":2,"a":1}` are different bodies. Send bodies the way your app sent them when it was recorded.
 :::
+
+### Compressed bodies {#compressed-bodies}
+
+A request body with a `Content-Encoding` of `gzip`, `deflate`, `br`, `zstd` or `snappy` (block or framed), or
+up to three of them in a row, is decoded before anything reads it: matching, ignore rules,
+[redaction](/concepts/redaction) and the `body_parameters` of [fault rules](/guides/testing/network-faults). So a
+recording that holds the readable body matches whatever the client's compression makes of it. When the decoded
+body matches nothing, the bytes are compared as sent, for recordings that hold the compressed body.
+
+As with any body, only the first 10 MiB of the decoded body are compared. A body that grows to more than 100
+times its compressed size (256 KiB are always allowed), that is broken, or that uses another encoding is
+compared only as sent, and its miss reads `body_undecodable`. A cloud mock answers `429 too_many_requests` when too many compressed requests, or too large
+ones, arrive at the same time; try again.
+
+The CLI decodes request bodies in `mocklet mock serve` and `mocklet replay` from v0.17.0. Self-hosted servers up
+to 1.3.0 compare compressed bodies as sent. The **Match** tab of
+the web app and the extension compares bodies as recorded.
 
 ## Ignore rules
 
@@ -44,7 +61,8 @@ recorded request and can name:
 - headers, by name (`headers`; useful for `Authorization`, the only header in the key);
 - top-level fields of a JSON object body or of a form body (`application/x-www-form-urlencoded`)
   (`body_parameters`);
-- fields of a `multipart/form-data` body (`multipart_parameters`).
+- fields of a `multipart/form-data` body (`multipart_parameters`);
+- the whole body (`body: true`), see [Accept any body](#accept-any-body).
 
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
@@ -89,9 +107,33 @@ curl -X POST "https://api.mocklet.io/api/v1/mocks?ttl_seconds=3600" \
 
 :::
 
+An unknown field is refused with `400` and its name, so a typo cannot leave a rule without effect.
+
 In the web app you choose ignored fields per endpoint when you
 [choose endpoints and hosts](/guides/web/endpoints). [Templates](/concepts/templates) store the rules
 with each revision.
+
+### Accept any body {#accept-any-body}
+
+A webhook receiver or a log collector gives the same answer whatever it is sent. `"body": true` leaves the
+request body out of the key, whatever its type, so one recorded request answers all of them, also a request
+without a body:
+
+```json
+{
+  "ignore": {
+    "0": { "body": true }
+  }
+}
+```
+
+Such an entry is tried last: entries of the same method and path that compare the body win. The query and
+`Authorization` still have to match. Several entries with `body: true` on one path answer
+[in turn](/concepts/sequences).
+
+In the web app, turn on **Accept any body** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields). Local mocks need CLI
+v0.17.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock with this rule and
+does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the rule and compares the body.
 
 ## JSON-RPC
 
@@ -143,7 +185,8 @@ with the reason and the difference from the closest recorded request:
 | `body_json_diff` | Top-level JSON body fields differ |
 | `body_format_only` | The JSON is the same, but its bytes differ (key order, spaces) |
 | `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, so the rules could not apply and the raw bytes differ |
-| `body_hash_mismatch` | The bodies differ and cannot be compared field by field |
+| `body_undecodable` | The request body has a `Content-Encoding` that could not be [undone](#compressed-bodies), and its bytes as sent match nothing |
+| `body_hash_mismatch` | The bodies differ and cannot be compared field by field. A compressed body over 1 MiB (decoded) always gets this reason |
 
 The usual fix for `query_value_mismatch` and `body_json_diff` on a volatile field is an ignore rule.
 For `body_format_only`, add an ignore rule for any body field (even one that never changes) so the

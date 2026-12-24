@@ -64,7 +64,7 @@ parallel, give each one its own [session](/guides/testing/parallel-sessions).
 | `410 mock_gone` | The mock expired or was deleted | Create a new mock from the HAR or template. Extend mocks you still need before they expire |
 | `404 mock_not_found` | No mock has this ID | Check the URL. A copied ID may be cut short |
 | `400 invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` | Fix the value your tests send |
-| `429 too_many_requests` | Too many slow responses at once with latency emulation on | Lower the parallelism, or turn latency emulation off |
+| `429 too_many_requests` | Too many slow responses at once with latency emulation on, or too many compressed requests at once | Lower the parallelism; for slow responses, you can also turn latency emulation off; for compressed requests, try again |
 
 **The browser reports a CORS error.** Mocks allow every origin, so the cause is usually elsewhere:
 

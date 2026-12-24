@@ -16,6 +16,10 @@ own.
 Fault rules belong to one mock. They are not stored in [templates](/concepts/templates): set them when
 you create or spawn the mock, or change them on a running mock.
 
+In the web app, open **My Mocks → Faults** next to a running mock; see
+[Set the rules in the web app](#web-app). The [API](/reference/api/), the [CLI](/integrations/cli) and the
+[MCP server](/integrations/mcp) take the same rules as JSON.
+
 ## A first rule
 
 The classic double-charge bug: the client sends `POST /pay`, the server processes it, but the answer
@@ -81,6 +85,26 @@ In the CLI (v0.16.0 or later), `mocklet mock create` and `mocklet template spawn
 | `mocklet mock faults set abc123 --fault-rules-file faults.json` | Replaces all rules; `--clear` removes them |
 | `mocklet mock faults reset abc123` | Starts the counters at zero and keeps the rules |
 
+## Set the rules in the web app {#web-app}
+
+**My Mocks → Faults** shows the rules of a running mock in the order in which they are tried, each with how many
+requests it matched and how often it fired.
+
+1. Choose **Add rule**. A new rule starts as the lost answer from above: the first `POST` is processed and its
+   connection is reset. Fill in the path, or change the calls, the fault and what happened to the request.
+2. Choose **Add to list**, and put the rules in order with **↑** and **↓**.
+3. Choose **Apply rules**. They replace the rules of the mock from the next request on, and the counters start at
+   zero.
+4. Run the test, then choose **Refresh** to see what fired. **Reset counters** makes the next matching request call
+   1 again.
+
+**Calls** takes `1`, `3-5` or `9-` (the 9th and all later ones), separated by commas. For a rule with more
+conditions, such as headers or body fields, choose **Edit as JSON**.
+
+**Network faults** under **More options** sets the rules of a [new mock](/guides/web/create-mock) or of a
+[share link](/guides/web/share-template) before it exists. In a workspace, viewers can change the rules
+only of mocks they created; for other mocks they see them.
+
 ## How rules are applied
 
 Rules are checked in order. For each request, the **first** rule whose `match` selects it counts the
@@ -96,7 +120,8 @@ request, even when the first one does not fire.
 | `query` | Query parameters that must all be present with these values |
 | `entry_index` | Requests that match this recorded HAR entry (zero-based), see [Select one operation](#select-one-operation) |
 | `body_parameters` | Requests whose body has these top-level fields with these values, see [Select one operation](#select-one-operation) |
-| `nth` | The calls (1-based, counted by this rule) on which it fires, for example `[1]` or `[2, 3]` |
+| `headers` | Requests that have these headers with exactly these values, or do not have them, see [Select by a header](#select-by-a-header) |
+| `nth` | The calls (1-based, counted by this rule) on which it fires: a number, a range, or a list of both, see [Choose the calls](#choose-the-calls) |
 | `every` | Every Nth call: `3` fires on calls 3, 6, 9 |
 
 `path`, `path_prefix` and `path_glob` start with `/`; a rule such as `"path": "_bulk"` is rejected with
@@ -117,8 +142,8 @@ one operation. Two fields select by what the request is:
   (`application/x-www-form-urlencoded`) is compared field by field. Any other body must be a JSON
   object: a string field compares by its value, a number, `true`, `false` or `null` by its JSON text,
   so `{"id": "1"}` matches both `"id": 1` and `"id": "1"`. Objects and arrays never match, nor do
-  multipart bodies or bodies over 10 MiB. The body is compared as sent, before redaction and ignore
-  rules.
+  multipart bodies or bodies over 10 MiB. The body is compared before redaction and ignore rules; a
+  [compressed body](/concepts/matching#compressed-bodies) is decoded first.
 - **`entry_index`** selects requests that match the recorded HAR entry with this zero-based index,
   the same index that [ignore rules](/concepts/matching#ignore-rules) and `mocklet mock validate` use. The request
   is matched as usual; when the same request was recorded several times, any of those entries selects
@@ -139,6 +164,61 @@ To make one GraphQL operation fail while the others work:
 `entry_index` needs a recording stored with entry indexes. Mocks and template revisions stored before
 entry indexes were introduced on December 22, 2026 reject a rule with `entry_index`
 (`400 invalid_fault_rules`): create the mock again, or upload a new revision and spawn from it.
+
+### Select by a header {#select-by-a-header}
+
+`headers` compares request headers (at most 20 names, any case). A string is the exact value;
+`{"absent": true}` selects requests without the header. This rule breaks only the first attempts of a client
+that numbers its retries:
+
+```json
+[
+  {
+    "match": { "path_prefix": "/api/", "headers": { "X-Retry-Attempt": { "absent": true } } },
+    "action": { "type": "status", "status": 503 }
+  }
+]
+```
+
+Through Mocklet Cloud the CDN adds headers (`X-Forwarded-For`, `CF-*`) and may change others, such as
+`Accept-Encoding`. `Host` and the headers of the connection itself, such as `Connection`, cannot be used. The values are stored with
+the mock and returned to everyone who may read its rules, so use test credentials. Logs and
+summaries of the CLI show only the names.
+
+### Choose the calls {#choose-the-calls}
+
+`nth` takes a call, a range, or a list of both:
+
+| `nth` | Fires on |
+| --- | --- |
+| `1` or `[1]` | The first call |
+| `[2, 3]` | Calls 2 and 3 |
+| `{"from": 3, "to": 5}` | Calls 3, 4 and 5 |
+| `{"from": 9}` | The 9th call and every later one: the service works, then goes down |
+| `[1, {"from": 9}]` | Call 1, and all calls from the 9th on |
+
+### Different faults in turn {#different-faults-in-turn}
+
+`actions` instead of `action` lists faults for successive calls. The first call that the rule fires on gets the
+first one, the next call the second, and after the last one the requests get their normal answers:
+
+```json
+[
+  {
+    "match": { "method": "GET", "path": "/quote" },
+    "actions": [
+      { "type": "status", "status": 503 },
+      { "type": "status", "status": 429, "headers": { "Retry-After": "1" } }
+    ]
+  }
+]
+```
+
+A list has at most 100 actions, each with its own [phase](#before-or-after-the-service-the-phase). After the last
+action the rule still counts calls and still hides later rules. `tls_handshake_fail` cannot be in a list.
+
+`headers`, ranges in `nth` and `actions` need CLI v0.17.0 or later. An older CLI cannot show the rules of a cloud
+mock that uses ranges. Self-hosted servers up to 1.3.0 refuse them with `400 invalid_fault_rules`.
 
 ### Before or after the service: the phase
 

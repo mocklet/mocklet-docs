@@ -26,8 +26,8 @@ already read.
 
 1. Open **Templates**, then **⋮ → Share** next to the template.
 2. Choose when the link expires (7, 30 or 90 days) and how long each mock lives (15 minutes, 1 hour or
-   24 hours). **More options** sets the recorded latency and what a mock answers after the last recorded
-   response.
+   24 hours). **More options** sets the recorded latency, what a mock answers after the last recorded
+   response, and [network faults](/guides/testing/network-faults#web-app).
 3. Choose **Create link**, then **Copy command**.
 
 The link is tied to the current revision. Later revisions do not change it; to share a new revision,
@@ -138,8 +138,7 @@ curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/shares" \
 
 All fields are optional; send `{}` for the defaults. The answer has the `spawn_url` to share.
 `sequence_mode` and `latency_emulation` work as when [spawning a mock](/concepts/templates#spawning-a-mock).
-[Fault rules](/guides/testing/network-faults) can be set only here: every mock started from the link gets
-them, which helps when the bug appears on a failing connection. Through Mocklet Cloud, clients see a
+Every mock started from the link gets the [fault rules](/guides/testing/network-faults), which helps when the bug appears on a failing connection. Through Mocklet Cloud, clients see a
 dropped connection as `502`.
 
 `GET` on the same address lists the links, `PATCH .../shares/{share_id}` with `expires_in_seconds`
