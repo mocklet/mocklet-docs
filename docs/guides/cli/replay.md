@@ -106,6 +106,21 @@ With `passthrough` and `record`, a miss reaches the real API with whatever the p
 them only with a test account and test data, as when recording.
 :::
 
+### Find out why a request missed {#miss-reason}
+
+From a HAR file, a miss names the nearest recorded request and what differs from it (CLI v0.16.0 or later).
+The reason is in the `502` answer, in the [log](#the-log) and in the [history](#history) (`miss_reason`):
+
+```json
+{"code":"replay_miss","message":"mocklet replay has no recorded response for GET api.example.com/products: the nearest entry is 0: query parameters differ (only in the request: token)"}
+```
+
+It can point at a path segment, query parameters, the `Authorization` header, body fields or a body that
+differs only in white space. It shows names and entry indexes, never values, so it is safe in a CI log. Fix
+a value that changes on every call with an [ignore rule](/concepts/matching#ignore-rules) for that entry.
+
+A replay of a cloud mock (`--mock`) gives no reason: look at the mock's [stats](/guides/web/stats).
+
 ## Read the result {#read-the-result}
 
 ### The log
@@ -122,7 +137,7 @@ The columns are the time, a label, the method, the status the client actually go
 sent, as after a reset or a hang), the URL, the wall-clock time until the answer was done, and the
 body bytes sent. Then, when they apply: the fault (`stall rule 0 (on_response)`: action, rule index,
 [phase](/guides/testing/network-faults#before-or-after-the-service-the-phase)), `client closed` when
-the client left early, `aborted` when the answer broke off, and an error.
+the client left early, `aborted` when the answer broke off, the [reason of a miss](#miss-reason), and an error.
 
 When standard error is not a terminal (a CI log, a file), the URL is whole, with the values of secret
 query parameters and signatures (`X-Amz-Signature`, `sig`, `code`) replaced by `[REDACTED]`. In a
@@ -182,17 +197,20 @@ The file has one JSON object per line ([JSON Lines](https://jsonlines.org/)), wr
 finish:
 
 ```json
-{"time":"2026-12-22T10:00:01.5Z","method":"POST","url":"https://hooks.example.com/alert?access_token=%5BREDACTED%5D","headers":{"Authorization":["[REDACTED]"],"Content-Type":["application/json"]},"body":"{\"status\":\"firing\"}","body_size":19,"source":"har","entry":3,"outcome":"answered","fault":null,"status":200,"response_bytes":2,"duration_ms":1.2,"client_closed":false,"redacted":true}
+{"id":1,"time":"2026-12-22T10:00:01.5Z","method":"POST","url":"https://hooks.example.com/alert?access_token=%5BREDACTED%5D","host":"hooks.example.com","headers":{"Authorization":["[REDACTED]"],"Content-Type":["application/json"]},"body":"{\"status\":\"firing\"}","body_size":19,"source":"har","entry":3,"outcome":"answered","fault":null,"status":200,"response_bytes":2,"duration_ms":1.2,"client_closed":false,"redacted":true}
 ```
 
 | Field | Meaning |
 | --- | --- |
+| `id` | The number of the request in this file (CLI v0.16.0 or later) |
 | `time`, `method`, `url` | When the request arrived, its method and full URL |
+| `host` | The `Host` header that the client sent; with `--upstream`, `url` has the real server's host instead (v0.16.0 or later) |
 | `headers` | Request headers, each name with a list of values |
-| `body` | The request body, decoded when it was compressed, up to `--history-max-body` (default `64KB`). `body_size` is its full size, `body_truncated` is `true` when it was cut. A body that is not UTF-8 is in base64 with `"body_encoding": "base64"` |
-| `source` | `har`, `mock`, `miss`, `net` or `rec`, as the label |
+| `body` | The request body, decoded when it was compressed, up to `--history-max-body` (default `64KB`). `body_size` counts the bytes as they arrived, so for a compressed body it is the compressed size. `body_truncated` is `true` when `body` is not whole, `body_not_read` when nothing of it was read. A body that is not UTF-8 is in base64 with `"body_encoding": "base64"` |
+| `source` | `har`, `mock`, `miss`, `net` or `rec`, as the label; `null` when nothing answered, as after a reset |
 | `entry` | Zero-based index of the HAR entry that answered; `null` for misses, faults before matching and `--mock` |
-| `outcome` | `answered`, `missed`, `faulted`, `passed_through` or `failed` |
+| `outcome` | `answered`, `missed`, `faulted`, `passed_through` or `failed`; `pending` with [`--history-pending`](#history-pending) |
+| `miss_reason` | [Why the recording had no answer](#miss-reason) |
 | `fault` | `{"type", "rule", "phase"}` of the fault that fired, or `null` |
 | `status` | The status the client got; `null` after a reset or a hang |
 | `response_bytes`, `duration_ms` | Body bytes sent and the wall-clock time |
@@ -207,6 +225,17 @@ are not searched for sensitive names; multipart bodies and bodies that cannot be
 `--history-no-redact` writes everything as received. The file is created with mode `0600` and emptied
 when `replay` starts; it cannot be the HAR file, its `.bak`, the `-o` file or a rules file. The summary
 ends with `Wrote N requests to FILE` (`history_file` and `history` in JSON).
+
+From CLI v0.16.0 the body is also there when nothing else read it: after a `reset`, or when the real server
+could not be reached. To get it, `replay` with a history file sends a `reset` once the client has sent its
+body up to the limit, or after 5 seconds.
+
+#### Wait for a request that is still held {#history-pending}
+
+A line is written when its request ends, so a request that a `hang` or `delay` rule holds is not in the
+file yet. With `--history-pending` (CLI v0.16.0 or later) each request also gets a line with
+`"outcome":"pending"` as soon as it arrives. The final line has the same `id`. A test can wait for the
+first line, then stop the client or restart a service while the request is open.
 
 ## Faults in front of a live service {#faults-in-front-of-a-live-service}
 
@@ -280,6 +309,9 @@ mocklet replay --config replay.yaml -- ./run-tests.sh   # until the command exit
 | `upstreams[].matching_rules`, `fault_rules`, `sequence_mode`, `latency_emulation`, `insecure_upstream` | As the flags of the same name |
 | `fault_rules`, `history_file`, `history_max_body`, `history_no_redact`, `allow_remote` | Top level: for all upstreams |
 
+From CLI v0.16.0 an upstream also takes `preserve_host` or `host` (see [The Host header](#host-header)), and
+the top level takes `history_pending`.
+
 Unknown keys are rejected. Every listener is bound before any is served: if one upstream is invalid or
 its address is taken, nothing starts. One Ctrl+C (or `SIGTERM`) stops them all.
 
@@ -313,6 +345,27 @@ aiohttp with `trust_env=False`: point its base URL at `http://127.0.0.1:8080`. I
 variables, no trust in the recorder's CA and no sudo. Requests are matched as if they were sent to the
 `--upstream` host, so record them with `mocklet record --upstream` and the same base URL; see
 [Record traffic from any app](/guides/cli/record).
+
+### Entries recorded at another address {#recorded-host}
+
+A HAR recorded by calling the reverse proxy itself has its address, such as `127.0.0.1:8080`, instead of the
+real host. `replay` accepts entries for the `--listen` address as if they were for the `--upstream` host, and
+says so at the start (CLI v0.16.0 or later). When no entry has the host of the upstream, it warns that every
+request will be a miss and lists the hosts of the recording.
+
+### The Host header {#host-header}
+
+With `passthrough` and `record`, the reverse proxy sends the host of `--upstream` as the `Host` header. A
+server that builds links from it, checks a signature over it or picks a site by it may need another one (CLI
+v0.16.0 or later):
+
+| Flag | In a manifest | `Host` sent to the real server |
+| --- | --- | --- |
+| none | none | The host of `--upstream` |
+| `--preserve-host` | `preserve_host: true` | The one the client sent |
+| `--upstream-host social.example` | `host: social.example` | This one |
+
+### HTTPS and DNS
 
 HTTPS needs the recorder's CA, as when recording: see
 [Trust the recorder's certificate](/guides/cli/record#trust-the-ca).
