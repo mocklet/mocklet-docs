@@ -52,7 +52,7 @@ MOCK=$(mocklet mock create checkout.har --ttl-seconds 3600 --output json | jq -r
 | `2` | Usage error: unknown flag, missing argument, flags that exclude each other, unsupported `--output` | |
 | `3` | Drift detected, by `mocklet drift check` only; the report is on standard output | |
 | `4` | A request was missed, by `mocklet replay --on-miss strict` only (the default); see [Replay a recording](/guides/cli/replay#on-miss) | |
-| `5` | A fault rule never fired, by `--require-faults` of `mocklet replay` and `mocklet mock serve` only (CLI v0.15.0 or later) | |
+| `5` | A fault rule never fired (or, with `--control`, none was set), by `--require-faults` of `mocklet replay` and `mocklet mock serve` only (CLI v0.15.0 or later) | |
 | `10` | Authentication error: no token, invalid or expired token, missing permission | `401`, `403` |
 | `11` | Invalid input, including an empty `--stdin` or `--password-stdin` | `400`, `409`, `413`, `422` |
 | `12` | Not found | `404` |
@@ -116,13 +116,14 @@ Every received request is counted once: `received` = `answered` + `missed` + `fa
 | `tls_faults` | TLS handshakes failed by `tls_handshake_fail` rules; they are not requests. Absent when zero |
 | `added`, `file`, `backup` | With `--on-miss record`: the exchanges written, the file, and the copy of the previous one |
 | `history`, `history_file` | With `--history-file`: the requests written, and the file |
-| `fault_rules` | One object per fault rule: `rule` (zero-based index), `source` (its file and index, with `--config` only), `action`, `phase`, `match`, `calls` (requests that the rule selected) and `fired` (how many of them it broke) |
+| `fault_rules` | One object per fault rule: `rule` (zero-based index), `source` (its file and index, or `control[0]` for a rule set through `--control`; with `--config` only), `action`, `phase`, `match`, `calls` (requests that the rule selected) and `fired` (how many of them it broke). `rule_set` numbers the [change](/guides/testing/network-faults#change-rules-while-running) that brought the rule; absent for the rules at the start |
 | `upstreams` | One object per upstream with `name`, `listen` and the fields above. Without `--config`: one object named `default`, without `listen` |
 | `total` | The counters above, summed over the upstreams. `policy` is absent when the upstreams differ |
 
 With `--config`, only `upstreams`, `total`, `history` and `history_file` are at the top level. `total` then
 has no `miss_list`, `file` and `backup`: read them per upstream. Its `fault_rules` are summed by `source`
-and have no `rule`. A script that reads the counters in `total` works with and without `--config`.
+and have no `rule` and no `rule_set`, so rules of several changes with the same index are one line there.
+A script that reads the counters in `total` works with and without `--config`.
 
 `not_in_har`, and `upstreams` and `total` without `--config`, need CLI v0.15.0 or later. So does `fault_rules`.
 Before v0.15.0 the exit code `4` followed `misses`: a request that a fault rule answered could fail a strict

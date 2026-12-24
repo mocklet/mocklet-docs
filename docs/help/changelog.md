@@ -28,6 +28,16 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Easier local replays
+
+- CLI **0.16.0**: a request that is not in the recording
+  [names the nearest recorded one and what differs](/guides/cli/replay#miss-reason).
+  [`--control`](/guides/testing/network-faults#change-rules-while-running) changes fault rules during a run,
+  and `mocklet mock faults` does it for cloud mocks. The [request history](/guides/cli/replay#history) has the
+  body after a reset, the client's `Host`, and with `--history-pending` a line as soon as a request arrives.
+  `--preserve-host` and `--upstream-host` choose [the `Host` header](/guides/cli/replay#host-header) for the real
+  server. [`--transparent` in a container](/integrations/docker#transparent) says what the container lacks.
+
 ### Clear results from fault tests
 
 - **December 24**: [network faults](/guides/testing/network-faults) report `fired` next to `calls`, so a test

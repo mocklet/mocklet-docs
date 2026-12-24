@@ -56,6 +56,10 @@ curl -X POST "https://api.mocklet.io/api/v1/templates/01hxyztemplateid/mocks" \
   -d '{"fault_rules":[{"match":{"method":"POST","path":"/pay","nth":[1]},"action":{"type":"reset","phase":"on_response"}}]}'
 ```
 
+```sh [CLI: running mock]
+mocklet mock faults set abc123 --fault-rules-file faults.json
+```
+
 ```text [AI assistant (MCP)]
 Spawn a mock from my Payments template where the first POST /pay is processed
 but its answer is lost, then run the checkout tests against it.
@@ -67,6 +71,15 @@ Mock creation takes the same list: `fault_rules` in the JSON body of `POST /api/
 `fault_rules` part (`application/json`) of the multipart upload. Through the
 [MCP server](/integrations/mcp), `mocklet_create_mock` and `mocklet_spawn_mock` take `fault_rules`, and
 `mocklet_set_fault_rules` changes them on a running mock.
+
+In the CLI (v0.16.0 or later), `mocklet mock create` and `mocklet template spawn` take
+`--fault-rules-file`, and `mocklet mock faults` manages a running mock:
+
+| Command | Effect |
+| --- | --- |
+| `mocklet mock faults show abc123` | Prints the rules with their calls and how often each fired |
+| `mocklet mock faults set abc123 --fault-rules-file faults.json` | Replaces all rules; `--clear` removes them |
+| `mocklet mock faults reset abc123` | Starts the counters at zero and keeps the rules |
 
 ## How rules are applied
 
@@ -305,12 +318,54 @@ Trust the CA with `mocklet record ca trust`, or export it with `mocklet record c
 in the client; see
 [Record traffic from any app](/guides/cli/record#trust-the-ca).
 
-Local counters live as long as the process: restart the command to reset them. `mock serve` prints a
+Local counters live as long as the process, or until the [rules change](#change-rules-while-running). `mock serve` prints a
 line on standard error for each fault that fires (hidden by `--quiet`), such as
 `fault rule 1: reset (before_match) GET /pay`. `replay` logs every request with the status actually
 sent and the fault that fired, and its summary counts faulted requests as `faulted`; see
 [Read the result](/guides/cli/replay#read-the-result). With HTTP fault rules, `replay` offers only HTTP/1.1 to the HTTPS
 clients it decrypts, and `mock serve --tls` always serves HTTP/1.1.
+
+### Change the rules while running {#change-rules-while-running}
+
+Normal work, an outage, recovery: that test needs rules that change during the run. A restart of `mocklet`
+would be a second outage. With `--control` (CLI v0.16.0 or later), `mocklet replay` and
+`mocklet mock serve` take new rules over HTTP while they run; connections, sequences and the history file
+go on. A replay of a cloud mock (`--mock`) refuses `--control`; use `mocklet mock faults set` there.
+
+```sh
+mocklet replay e2e.har --listen 127.0.0.1:8888 --control 127.0.0.1:9900
+```
+
+```sh
+# The outage starts.
+curl -X PUT http://127.0.0.1:9900/fault_rules \
+  -d '[{"match":{"path_prefix":"/api/"},"action":{"type":"reset"}}]'
+# The outage ends.
+curl -X PUT http://127.0.0.1:9900/fault_rules -d '[]'
+```
+
+| Request | Effect |
+| --- | --- |
+| `GET /fault_rules` | Returns the rules with `calls` and `fired` |
+| `PUT /fault_rules` | Replaces all rules, and starts their counters at zero |
+| `POST /fault_rules/reload` | Reads the rules files given at the start again; `400` when there was none |
+| `POST /fault_rules/reset_counters` | Keeps the rules and starts their counters at zero |
+
+- A command after `--` finds the address in `MOCKLET_CONTROL`, such as `http://127.0.0.1:54321`, so
+  `--control 127.0.0.1:0` can pick a free port. `mock serve --output json` prints it as `control`.
+- Invalid rules get `400` with the reason, and the old rules stay in force.
+- A request that a rule already holds goes on under that rule; the next request uses the new ones.
+- With [`--config`](/guides/cli/replay#config), a change replaces the rules of every upstream, and
+  `match.upstream` picks one.
+- On Linux and macOS, `kill -HUP <pid>` also reads the rules files again, if a rules file was given at the
+  start. Without one, the signal ends the process as usual.
+- Each change is a line in the [history file](/guides/cli/replay#history) with `"event":"fault_rules"` and a
+  number, `rule_set`. Faults and the summary carry the number too, unless it is 0, the rules at the start.
+- `--require-faults` works without a rules file then, and fails when no rule was ever set.
+
+The address has no password. It must be a loopback address, and `replay` refuses `--control` for a proxy
+that takes clients from other machines (`--listen` with `--allow-remote`), as they could reach it through
+the proxy.
 
 ## Counters and test runs
 
@@ -318,7 +373,7 @@ Each rule counts the calls it selects. Counters belong to the mock, are shared b
 instances and start at zero when the rules are set.
 
 - Replacing the rules resets the counters.
-- `POST /api/v1/mocks/{mock_id}/fault_rules/reset_counters` (MCP: `mocklet_reset_fault_counters`) resets
+- `POST /api/v1/mocks/{mock_id}/fault_rules/reset_counters` (MCP: `mocklet_reset_fault_counters`, CLI: `mocklet mock faults reset`) resets
   them and keeps the rules, so `nth: [1]` fires again.
 - [Restarting](/concepts/mocks#restart-and-delete) the mock resets response sequences but **not** fault
   counters. Between test runs, do both, or spawn a new mock per run.

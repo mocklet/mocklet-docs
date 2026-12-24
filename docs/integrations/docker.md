@@ -9,10 +9,10 @@ related: [/integrations/cli, /integrations/ci, /integrations/mcp]
 
 The CLI is published as the image `keystr0ke/mocklet-cli` for linux/amd64 and linux/arm64. Use it
 when you do not want to install a binary, or to run a local mock next to other containers. Tags
-follow the CLI releases (`0.15.0`) plus `latest`; pin a version in anything you rerun.
+follow the CLI releases (`0.16.0`) plus `latest`; pin a version in anything you rerun.
 
 ```sh
-docker run --rm keystr0ke/mocklet-cli:0.15.0 version
+docker run --rm keystr0ke/mocklet-cli:0.16.0 version
 ```
 
 The image runs `mocklet` as its entrypoint, so the arguments after the image name are CLI
@@ -25,7 +25,7 @@ there. Pass a [service token](/reference/api/auth#service-tokens) in `MOCKLET_TO
 
 ```sh
 read -rs MOCKLET_TOKEN && export MOCKLET_TOKEN   # paste the token; it is not echoed or saved in history
-docker run --rm -e MOCKLET_TOKEN keystr0ke/mocklet-cli:0.15.0 mock list
+docker run --rm -e MOCKLET_TOKEN keystr0ke/mocklet-cli:0.16.0 mock list
 ```
 
 `-e MOCKLET_TOKEN` without a value copies the variable from your shell, so the token does not appear
@@ -42,7 +42,7 @@ directory:
 
 ```sh
 docker run --rm -e MOCKLET_TOKEN -v "$PWD":/work -w /work \
-  keystr0ke/mocklet-cli:0.15.0 mock validate coffee-shop.har
+  keystr0ke/mocklet-cli:0.16.0 mock validate coffee-shop.har
 ```
 
 ```text
@@ -65,7 +65,7 @@ with `-o`. This records a client that calls `http://localhost:8080` instead of t
 
 ```sh
 docker run --rm -p 8080:8080 -v "$PWD":/work --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  keystr0ke/mocklet-cli:0.15.0 record -o /work/api.har \
+  keystr0ke/mocklet-cli:0.16.0 record -o /work/api.har \
   --upstream https://api.example.com --listen 0.0.0.0:8080 --allow-remote
 ```
 
@@ -80,7 +80,7 @@ volume at `/home/mocklet` and export the certificate from it:
 
 ```sh
 docker volume create mocklet-home
-docker run --rm -v mocklet-home:/home/mocklet keystr0ke/mocklet-cli:0.15.0 record ca export > mocklet-ca.pem
+docker run --rm -v mocklet-home:/home/mocklet keystr0ke/mocklet-cli:0.16.0 record ca export > mocklet-ca.pem
 ```
 
 Then run the CLI with `-v mocklet-home:/home/mocklet` every time, without `--user` (the volume belongs
@@ -90,6 +90,30 @@ to user `65532`); write its output to `/tmp` or to a mounted folder that user ca
 Node.js client. The CA key never leaves the volume. See
 [Trust the recorder's certificate](/guides/cli/record#trust-the-ca).
 
+### Record a program that ignores proxy variables {#transparent}
+
+[`--transparent`](/guides/cli/record#record-a-program-that-ignores-proxy-variables-linux) (`record` and
+`replay`) works inside a container when `mocklet` runs in the same container as the program. Install the
+`mocklet` binary in the program's image, since the Mocklet image holds nothing else. The container needs:
+
+- root, or `sudo` for a user that is not root;
+- `iptables` (`apk add iptables` on Alpine);
+- the `NET_ADMIN` capability;
+- a writable cgroup file system, an option of Docker 28 and later.
+
+```sh
+docker run --rm --cap-add NET_ADMIN --security-opt writable-cgroups=true \
+  -v "$PWD":/work -w /work my-app-with-mocklet \
+  mocklet replay e2e.har --transparent -- ./my-app
+```
+
+This was tested with `node:22-alpine` on Docker Desktop. When something is missing, `mocklet` (v0.16.0 or
+later) says what to add.
+
+The names of the hosts must still resolve. Give a host without an address one outside loopback with
+`--add-host api.example.com:192.0.2.1`. For a process that already runs (`--pid`), start Node.js with
+`NODE_EXTRA_CA_CERTS` set to the exported certificate.
+
 ## Serve a HAR locally
 
 `mock serve` runs the Mocklet [runtime](/concepts/glossary#runtime) inside the container, with no
@@ -97,7 +121,7 @@ account and no network access. Listen on all interfaces and publish the port:
 
 ```sh
 docker run --rm -p 8080:8080 -v "$PWD":/work -w /work \
-  keystr0ke/mocklet-cli:0.15.0 mock serve coffee-shop.har --listen 0.0.0.0:8080
+  keystr0ke/mocklet-cli:0.16.0 mock serve coffee-shop.har --listen 0.0.0.0:8080
 ```
 
 In a second terminal:
@@ -115,7 +139,7 @@ In Docker Compose, other services reach it by service name:
 ```yaml
 services:
   api-mock:
-    image: keystr0ke/mocklet-cli:0.15.0
+    image: keystr0ke/mocklet-cli:0.16.0
     command: ["mock", "serve", "/har/coffee-shop.har", "--listen", "0.0.0.0:8080"]
     volumes:
       - ./har:/har:ro
