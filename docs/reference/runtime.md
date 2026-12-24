@@ -71,6 +71,7 @@ access-control-max-age: 86400
 | --- | --- |
 | `Authorization` | Its presence is part of the request key |
 | `Content-Type` | Decides how the body is normalized when [ignore rules](/concepts/matching#ignore-rules) name body fields |
+| `Content-Encoding` | The request body is [decoded](/concepts/matching#compressed-bodies) before it is compared |
 | `X-Mocklet-Session` | Gives the caller its own [sequence counters](/concepts/sequences#sessions-one-counter-per-test) |
 | `Origin` | Turns on the CORS headers above |
 
@@ -90,7 +91,7 @@ Errors have a JSON body with a machine-readable `code` and a `message`:
 | `410` | `mock_gone` | The mock expired or was deleted |
 | `404` | `endpoint_not_found` | The mock has no recorded request that matches. The request is stored for [stats](/guides/web/stats) |
 | `400` | `invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` |
-| `429` | `too_many_requests` | Too many responses are waiting on emulated latency |
+| `429` | `too_many_requests` | Too many responses are waiting on emulated latency, or too many or too large [compressed requests](/concepts/matching#compressed-bodies) arrive at the same time |
 
 The local runtime of the CLI (`mocklet mock serve`, 0.8.0 or later) answers an unmatched request
 with the same `404 endpoint_not_found` body, so tests can handle both runtimes the same way. It

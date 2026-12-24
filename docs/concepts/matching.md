@@ -37,17 +37,18 @@ Unless an ignore rule names a body field, the raw bytes are hashed. `{"a":1,"b":
 ### Compressed bodies {#compressed-bodies}
 
 A request body with a `Content-Encoding` of `gzip`, `deflate`, `br`, `zstd` or `snappy` (block or framed), or
-several of them, is decoded before anything reads it: matching, ignore rules,
+up to three of them in a row, is decoded before anything reads it: matching, ignore rules,
 [redaction](/concepts/redaction) and the `body_parameters` of [fault rules](/guides/testing/network-faults). So a
 recording that holds the readable body matches whatever the client's compression makes of it. When the decoded
 body matches nothing, the bytes are compared as sent, for recordings that hold the compressed body.
 
-A body may expand to at most 10 MiB and at most 100 times its compressed size (256 KiB are always allowed). A
-body beyond that, or one that is broken or uses another encoding, is compared only as sent, and its miss reads
-`body_undecodable`. A cloud mock answers `429 too_many_requests` when too many compressed requests, or too large
+As with any body, only the first 10 MiB of the decoded body are compared. A body that grows to more than 100
+times its compressed size (256 KiB are always allowed), that is broken, or that uses another encoding is
+compared only as sent, and its miss reads `body_undecodable`. A cloud mock answers `429 too_many_requests` when too many compressed requests, or too large
 ones, arrive at the same time; try again.
 
-The CLI decodes request bodies in `mocklet mock serve` and `mocklet replay` from v0.17.0. The **Match** tab of
+The CLI decodes request bodies in `mocklet mock serve` and `mocklet replay` from v0.17.0. Self-hosted servers up
+to 1.3.0 compare compressed bodies as sent. The **Match** tab of
 the web app and the extension compares bodies as recorded.
 
 ## Ignore rules
@@ -131,8 +132,8 @@ Such an entry is tried last: entries of the same method and path that compare th
 [in turn](/concepts/sequences).
 
 In the web app, turn on **Accept any body** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields). Local mocks need CLI
-v0.17.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) or a self-hosted server that is older than
-this rule does not apply it.
+v0.17.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock with this rule and
+does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the rule and compares the body.
 
 ## JSON-RPC
 

@@ -353,7 +353,9 @@ is. Request bodies can also be `snappy` (CLI v0.17.0 or later), as Prometheus re
 
 A request body that cannot be decoded is stored as sent, in base64, with a `comment` that begins with
 `body kept as sent`. The same request matches it. [Redaction](/concepts/redaction) removes such a body,
-because secrets inside it cannot be found; a mock made with redaction then does not match the request.
+because secrets inside it cannot be found. `mocklet mock create` and `--create-mock` redact by default, so a
+mock made that way does not match the request; `mocklet mock serve` and `mocklet replay` with the unredacted
+file do.
 
 ## Turn the recording into a mock
 

@@ -130,12 +130,12 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 | --- | --- | --- |
 | `mocklet_create_mock` | HAR **required**, `ttl_seconds` (default `3600`), `sequence_mode`, `latency_emulation` (default `false`), `redact_secrets` (default `true`), `redact_headers`, `matching_rules`, `fault_rules`, `workspace_id` | Creates a mock straight from a HAR file. Returns the mock, including `mock_id`, `base_url`, `warnings` and `redaction_report`. |
 | `mocklet_list_mocks` | `limit` (default `20`, at most `100`), `cursor`, `workspace_id` | Lists active mocks, newest first. Pass `next_cursor` from the result as `cursor` to get the next page. |
-| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: base URL, expiry, settings, request counters, and `fault_rules` with `fault_rule_calls`. |
+| `mocklet_get_mock` | `mock_id` **required** | Returns one mock: base URL, expiry, settings, request counters, and `fault_rules` with `fault_rule_calls` and `fault_rule_fired`. |
 | `mocklet_get_mock_stats` | `mock_id` **required**, `summary_only`, `endpoints` (`all` default, `problems` or `none`), `history_limit` (default `20`, at most `500`), `group_misses` (default `true`), `include_body` | Returns per-endpoint hits, misses, faults and errors, `endpoints_filter`, `unmatched_top`, fix `hints` and recent requests. See [below](#stats-defaults). |
 | `mocklet_get_unmatched_request` | `mock_id` **required**, `unmatched_request_id` **required** | Returns one stored miss: method, path, query, headers (credentials masked), body and the field differences from the closest recorded request. A UTF-8 body comes as `body_text`. |
 | `mocklet_extend_mock` | `mock_id` **required**, `ttl_seconds` **required** | Replaces the [remaining lifetime](/guides/testing/mock-lifetime) with 1 to 31,536,000 seconds from now. Returns the new `expires_at`. |
 | `mocklet_restart_mock` | `mock_id` **required** | Resets the [sequence](/concepts/sequences) state, so the next request gets the first recorded response again. Use it between test runs. Fault rule counters are kept. |
-| `mocklet_set_fault_rules` | `mock_id` **required**, `fault_rules` **required** | Replaces the [network fault rules](/guides/testing/network-faults) of a running mock (`[]` removes them) and starts their counters at zero. Returns `mock_id`, the number of `rules` and `calls`. |
+| `mocklet_set_fault_rules` | `mock_id` **required**, `fault_rules` **required** | Replaces the [network fault rules](/guides/testing/network-faults) of a running mock (`[]` removes them) and starts their counters at zero. Returns `mock_id`, the number of `rules`, `calls` and `fired`. |
 | `mocklet_reset_fault_counters` | `mock_id` **required** | Sets the fault rule counters to zero and keeps the rules. |
 | `mocklet_delete_mock` | `mock_id` **required** | Deletes the mock. Its URL stops answering at once. |
 
@@ -151,7 +151,7 @@ with `https://`. Plain HTTP requests to the mock are redirected to HTTPS with `3
 TTL: one hour, shorter than the one day the web app and the CLI use.
 
 `fault_rules` takes the rules of [Network faults](/guides/testing/network-faults), at most 50,
-including `stall` and the `entry_index` and `body_parameters` selectors. The tools refuse
+including `stall`, `actions`, ranges in `nth`, and the `entry_index`, `body_parameters` and `headers` selectors. The tools refuse
 `tls_handshake_fail` before calling the API, with a pointer to the local CLI: TLS ends at the Mocklet
 edge, so cloud mocks cannot fail the handshake.
 

@@ -107,7 +107,7 @@ docker run --rm --cap-add NET_ADMIN --security-opt writable-cgroups=true \
   mocklet replay e2e.har --transparent -- ./my-app
 ```
 
-This was tested with `node:22-alpine` on Docker Desktop. When something is missing, `mocklet` (v0.17.0 or
+This was tested with `node:22-alpine` on Docker Desktop. When something is missing, `mocklet` (v0.16.0 or
 later) says what to add.
 
 The names of the hosts must still resolve. Give a host without an address one outside loopback with

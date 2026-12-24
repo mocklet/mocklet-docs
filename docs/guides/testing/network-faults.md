@@ -102,8 +102,8 @@ requests it matched and how often it fired.
 conditions, such as headers or body fields, choose **Edit as JSON**.
 
 **Network faults** under **More options** sets the rules of a [new mock](/guides/web/create-mock) or of a
-[share link](/guides/web/share-template) before it exists. Viewers of a workspace see the rules but cannot change
-them.
+[share link](/guides/web/share-template) before it exists. In a workspace, viewers can change the rules
+only of mocks they created; for other mocks they see them.
 
 ## How rules are applied
 
@@ -218,7 +218,7 @@ A list has at most 100 actions, each with its own [phase](#before-or-after-the-s
 action the rule still counts calls and still hides later rules. `tls_handshake_fail` cannot be in a list.
 
 `headers`, ranges in `nth` and `actions` need CLI v0.17.0 or later. An older CLI cannot show the rules of a cloud
-mock that uses ranges.
+mock that uses ranges. Self-hosted servers up to 1.3.0 refuse them with `400 invalid_fault_rules`.
 
 ### Before or after the service: the phase
 
