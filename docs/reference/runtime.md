@@ -91,7 +91,7 @@ Errors have a JSON body with a machine-readable `code` and a `message`:
 | `410` | `mock_gone` | The mock expired or was deleted |
 | `404` | `endpoint_not_found` | The mock has no recorded request that matches. The request is stored for [stats](/guides/web/stats) |
 | `400` | `invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` |
-| `429` | `too_many_requests` | Too many responses are waiting on emulated latency, or too many large or [compressed](/concepts/matching#compressed-bodies) requests or responses are handled at the same time. `Retry-After` says when to try again, unless responses wait on latency |
+| `429` | `too_many_requests` | Too many responses are waiting on emulated latency, or too many large or [compressed](/concepts/matching#compressed-bodies) requests are handled at the same time. `Retry-After` says when to try again |
 | `413` | `request_too_complex` | The request body has too many JSON values or form fields to compare, see [Large bodies](/concepts/matching#large-bodies) |
 | `408` | `request_timeout` | The request body did not arrive completely, or comparing it took too long |
 

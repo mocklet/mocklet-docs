@@ -42,8 +42,8 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Limit | Value | Source |
 | --- | --- | --- |
 | Request body accepted by a mock | 10 MB | harmockery `internal/infrastructure/config/defaults.go` |
-| JSON values in a request body | depends on the shape: ordinary records fit up to 10 MB, lists of very small values from about 4 MB get `413 request_too_complex` | harmockery `internal/app/usecases/request_body_budget.go` |
-| Large requests and responses at once | shared by all mocks, with a part for each; then `429 too_many_requests` | harmockery `internal/app/usecases/request_body_budget.go` |
+| JSON values in a request body | depends on the shape: ordinary records fit up to 10 MB, very many tiny values from about 3 MB, or tiny form fields from about 1.5 MB, get `413 request_too_complex` | harmockery `internal/app/usecases/request_body_budget.go` |
+| Large requests at once | shared by all mocks, with a part for each; then `429 too_many_requests` | harmockery `internal/app/usecases/request_body_budget.go` |
 | Body compared field by field in the reason for a miss | 512 KiB | harmockery `internal/ports/endpoint_repo.go` |
 | Emulated latency of one response | 9.5 seconds | harmockery `internal/infrastructure/config/config.go` |
 | Responses waiting on emulated latency at once | 256, then `429 too_many_requests` | harmockery `internal/infrastructure/config/defaults.go` |
