@@ -228,7 +228,8 @@ ends with `Wrote N requests to FILE` (`history_file` and `history` in JSON).
 
 From CLI v0.16.0 the body is also there when nothing else read it: after a `reset`, or when the real server
 could not be reached. To get it, `replay` with a history file sends a `reset` once the client has sent its
-body up to the limit, or after 5 seconds.
+body up to the limit, or after 5 seconds. An answer that comes before the end of the body ends then too.
+The body of a request with `Expect: 100-continue` that nothing asked for is not read (`body_not_read`).
 
 #### Wait for a request that is still held {#history-pending}
 
