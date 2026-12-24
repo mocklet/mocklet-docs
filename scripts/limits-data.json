@@ -25,6 +25,9 @@
       "title": "Runtime (mock URLs)",
       "rows": [
         { "limit": "Request body accepted by a mock", "value": 10485760, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultMaxRequestBodyBytes; runtime has no override)" },
+        { "limit": "JSON values in a request body", "value": "depends on the shape: ordinary records fit up to 10 MB, very many tiny values from about 3 MB, or tiny form fields from about 1.5 MB, get `413 request_too_complex`", "source": "internal/app/usecases/request_body_budget.go" },
+        { "limit": "Large requests at once", "value": "shared by all mocks, with a part for each; then `429 too_many_requests`", "source": "internal/app/usecases/request_body_budget.go" },
+        { "limit": "Body compared field by field in the reason for a miss", "value": "512 KiB", "source": "internal/ports/endpoint_repo.go" },
         { "limit": "Emulated latency of one response", "value": "9.5 seconds", "source": "internal/infrastructure/config/config.go (default cap: 10 s write timeout minus a 500 ms margin)" },
         { "limit": "Responses waiting on emulated latency at once", "value": "256, then `429 too_many_requests`", "source": "internal/infrastructure/config/defaults.go (defaultRuntimeMaxDelayedInflight)" },
         { "limit": "Sessions (`X-Mocklet-Session`) per mock", "value": "10,000; further sessions share the common counter", "source": "docs/RUNTIME_ENDPOINT.md (session-scoped sequences)" },
