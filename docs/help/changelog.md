@@ -28,6 +28,21 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Webhooks, compressed requests and outages
+
+- **December 24**: [set network faults in the web app](/guides/testing/network-faults#web-app), see which of them
+  fired and reset the counters: **My Mocks → Faults**.
+- **December 24**: fault rules can start [from the Nth call on](/guides/testing/network-faults#choose-the-calls),
+  list [different faults for successive calls](/guides/testing/network-faults#different-faults-in-turn) and
+  [select by a request header](/guides/testing/network-faults#select-by-a-header).
+- **December 24**: an entry can [accept any body](/concepts/matching#accept-any-body), so one recorded webhook
+  answers all of them. Unknown fields in `matching_rules` are refused; before, they had no effect.
+- **December 24**: [compressed request bodies](/concepts/matching#compressed-bodies) are decoded before they are
+  matched, so a compressed request matches a readable recording.
+- CLI **0.17.0**: all of this in `mocklet mock serve` and `mocklet replay`. `mocklet record` decodes `snappy`, and
+  keeps a request body that it cannot decode instead of leaving it out.
+- MCP server **1.16.0**: the new fields in `fault_rules` and `matching_rules`.
+
 ### Easier local replays
 
 - CLI **0.16.0**: a request that is not in the recording

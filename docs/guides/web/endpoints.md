@@ -72,6 +72,9 @@ The app helps you find these fields:
 - For an entry with several recordings, you choose whether the rule applies to **This entry**, the
   **Whole group**, or **All entries with this field**.
 
+For a webhook or a log collector that gives the same answer whatever it is sent, turn on
+**Accept any body**: the request body is no longer compared, and entries that do compare it are tried first.
+
 Ignore rules are saved with the mock or the template. The rules themselves are explained in
 [Request matching](/concepts/matching#ignore-rules).
 
