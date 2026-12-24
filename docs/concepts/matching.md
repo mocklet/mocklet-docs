@@ -44,12 +44,24 @@ body matches nothing, the bytes are compared as sent, for recordings that hold t
 
 As with any body, only the first 10 MiB of the decoded body are compared. A body that grows to more than 100
 times its compressed size (256 KiB are always allowed), that is broken, or that uses another encoding is
-compared only as sent, and its miss reads `body_undecodable`. A cloud mock answers `429 too_many_requests` when too many compressed requests, or too large
-ones, arrive at the same time; try again.
+compared only as sent, and its miss reads `body_undecodable`.
 
 The CLI decodes request bodies in `mocklet mock serve` and `mocklet replay` from v0.17.0. Self-hosted servers up
 to 1.3.0 compare compressed bodies as sent. The **Match** tab of
 the web app and the extension compares bodies as recorded.
+
+### Large bodies
+
+Mocks in the cloud share the memory of one server, so a mock limits what large bodies take:
+
+- `413 request_too_complex`: the body has too many JSON values or form fields. Ordinary records fit up to
+  10 MB. JSON made of very many tiny values, such as a list of `{"a":1}`, can be refused from about 3 MB, and a form
+  with very many tiny fields from about 1.5 MB. Send it in smaller parts.
+- `429 too_many_requests`: too many large or compressed bodies are handled at the same time. Try again after the
+  time in `Retry-After`, or send fewer at once.
+
+Small requests to a mock are answered while large ones wait. The CLI and self-hosted servers up to 1.3.0 have no
+such limits.
 
 ## Ignore rules
 
@@ -186,7 +198,7 @@ with the reason and the difference from the closest recorded request:
 | `body_format_only` | The JSON is the same, but its bytes differ (key order, spaces) |
 | `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, so the rules could not apply and the raw bytes differ |
 | `body_undecodable` | The request body has a `Content-Encoding` that could not be [undone](#compressed-bodies), and its bytes as sent match nothing |
-| `body_hash_mismatch` | The bodies differ and cannot be compared field by field. A compressed body over 1 MiB (decoded) always gets this reason |
+| `body_hash_mismatch` | The bodies differ and cannot be compared field by field. A body over 512 KiB (decoded), sent or recorded, or one with very many values, is not compared field by field |
 
 The usual fix for `query_value_mismatch` and `body_json_diff` on a volatile field is an ignore rule.
 For `body_format_only`, add an ignore rule for any body field (even one that never changes) so the
