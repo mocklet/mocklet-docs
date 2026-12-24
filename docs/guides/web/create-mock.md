@@ -53,6 +53,7 @@ Choose **Create Mock (N)**. The dialog asks for:
 | **HTTPS mock URL** | on, off | on |
 | **Rewrite URLs to Mock Host** | on, off | off |
 | **Emulate HAR Latency** | on, off | on |
+| **Network faults** | [fault rules](/guides/testing/network-faults#web-app): errors, dropped connections, slow answers | none |
 | **Cross-Domain Mode** | on, off; shown only when the HAR has requests to more than one host | off |
 | **Main Domain** | one of the recorded hosts, when cross-domain mode is on | suggested |
 
@@ -96,6 +97,7 @@ and request count. Click a URL to copy it. The actions are:
 | **Open** | Opens the mock URL in a new tab |
 | **Stats** | Hits, misses and recent requests; see [Stats and unmatched requests](/guides/web/stats) |
 | **Restart** | Starts every [response sequence](/concepts/sequences) from the first response again |
+| **Faults** | Sets [network faults](/guides/testing/network-faults#web-app) and shows which of them fired |
 | **Delete** | Deletes the mock at once; its URL then answers `410 mock_gone` |
 
 ::: warning No confirmation
