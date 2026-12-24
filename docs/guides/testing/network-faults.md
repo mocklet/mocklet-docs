@@ -330,7 +330,7 @@ clients it decrypts, and `mock serve --tls` always serves HTTP/1.1.
 Normal work, an outage, recovery: that test needs rules that change during the run. A restart of `mocklet`
 would be a second outage. With `--control` (CLI v0.16.0 or later), `mocklet replay` and
 `mocklet mock serve` take new rules over HTTP while they run; connections, sequences and the history file
-go on:
+go on. A replay of a cloud mock (`--mock`) refuses `--control`; use `mocklet mock faults set` there.
 
 ```sh
 mocklet replay e2e.har --listen 127.0.0.1:8888 --control 127.0.0.1:9900
@@ -348,7 +348,7 @@ curl -X PUT http://127.0.0.1:9900/fault_rules -d '[]'
 | --- | --- |
 | `GET /fault_rules` | Returns the rules with `calls` and `fired` |
 | `PUT /fault_rules` | Replaces all rules, and starts their counters at zero |
-| `POST /fault_rules/reload` | Reads the rules files given at the start again |
+| `POST /fault_rules/reload` | Reads the rules files given at the start again; `400` when there was none |
 | `POST /fault_rules/reset_counters` | Keeps the rules and starts their counters at zero |
 
 - A command after `--` finds the address in `MOCKLET_CONTROL`, such as `http://127.0.0.1:54321`, so
@@ -357,8 +357,8 @@ curl -X PUT http://127.0.0.1:9900/fault_rules -d '[]'
 - A request that a rule already holds goes on under that rule; the next request uses the new ones.
 - With [`--config`](/guides/cli/replay#config), a change replaces the rules of every upstream, and
   `match.upstream` picks one.
-- On Linux and macOS, `kill -HUP <pid>` also reads the rules files again. The signal then no longer ends
-  the process.
+- On Linux and macOS, `kill -HUP <pid>` also reads the rules files again, if a rules file was given at the
+  start. Without one, the signal ends the process as usual.
 - Each change is a line in the [history file](/guides/cli/replay#history) with `"event":"fault_rules"` and a
   number, `rule_set`. Faults and the summary carry the number too, unless it is 0, the rules at the start.
 - `--require-faults` works without a rules file then, and fails when no rule was ever set.

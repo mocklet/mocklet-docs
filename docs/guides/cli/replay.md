@@ -116,8 +116,9 @@ The reason is in the `502` answer, in the [log](#the-log) and in the [history](#
 ```
 
 It can point at a path segment, query parameters, the `Authorization` header, body fields or a body that
-differs only in white space. It shows names and entry indexes, never values, so it is safe in a CI log. Fix
-a value that changes on every call with an [ignore rule](/concepts/matching#ignore-rules) for that entry.
+differs only in white space, key order or escaping. It shows names and entry indexes, never values, so it is
+safe in a CI log. When a query parameter or body field changes on every call, add an
+[ignore rule](/concepts/matching#ignore-rules) for that entry. A path is always compared as it is.
 
 A replay of a cloud mock (`--mock`) gives no reason: look at the mock's [stats](/guides/web/stats).
 
@@ -130,7 +131,7 @@ A replay of a cloud mock (`--mock`) gives no reason: look at the mock's [stats](
 ```text
 10:00:01  HAR   GET    200  https://api.example.com/products?page=1     0ms  171 B
 10:00:01  FAULT GET    200  https://api.example.com/products/1   300ms  5 B  stall rule 0 (on_response)
-10:00:02  MISS  GET    502  https://api.example.com/nope?token=%5BREDACTED%5D     0ms  104 B
+10:00:02  MISS  GET    502  https://api.example.com/nope?token=%5BREDACTED%5D     0ms  147 B  miss: the recording has no request to this path
 ```
 
 The columns are the time, a label, the method, the status the client actually got (`—` when none was
@@ -207,7 +208,7 @@ finish:
 | `host` | The `Host` header that the client sent; with `--upstream`, `url` has the real server's host instead (v0.16.0 or later) |
 | `headers` | Request headers, each name with a list of values |
 | `body` | The request body, decoded when it was compressed, up to `--history-max-body` (default `64KB`). `body_size` counts the bytes as they arrived, so for a compressed body it is the compressed size. `body_truncated` is `true` when `body` is not whole, `body_not_read` when nothing of it was read. A body that is not UTF-8 is in base64 with `"body_encoding": "base64"` |
-| `source` | `har`, `mock`, `miss`, `net` or `rec`, as the label; `null` when nothing answered, as after a reset |
+| `source` | `har`, `mock`, `miss`, `net` or `rec`, as the label; `null` when nothing answered, as when a `before_match` rule reset the connection |
 | `entry` | Zero-based index of the HAR entry that answered; `null` for misses, faults before matching and `--mock` |
 | `outcome` | `answered`, `missed`, `faulted`, `passed_through` or `failed`; `pending` with [`--history-pending`](#history-pending) |
 | `miss_reason` | [Why the recording had no answer](#miss-reason) |
@@ -236,7 +237,8 @@ The body of a request with `Expect: 100-continue` that nothing asked for is not 
 A line is written when its request ends, so a request that a `hang` or `delay` rule holds is not in the
 file yet. With `--history-pending` (CLI v0.16.0 or later) each request also gets a line with
 `"outcome":"pending"` as soon as it arrives. The final line has the same `id`. A test can wait for the
-first line, then stop the client or restart a service while the request is open.
+first line, then stop the client or restart a service while the request is open. The pending line has no
+body and no result: read them from the final line, and count only lines that are not `pending`.
 
 ## Faults in front of a live service {#faults-in-front-of-a-live-service}
 

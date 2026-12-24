@@ -96,6 +96,7 @@ Node.js client. The CA key never leaves the volume. See
 `replay`) works inside a container when `mocklet` runs in the same container as the program. Install the
 `mocklet` binary in the program's image, since the Mocklet image holds nothing else. The container needs:
 
+- root, or `sudo` for a user that is not root;
 - `iptables` (`apk add iptables` on Alpine);
 - the `NET_ADMIN` capability;
 - a writable cgroup file system, an option of Docker 28 and later.
@@ -107,7 +108,7 @@ docker run --rm --cap-add NET_ADMIN --security-opt writable-cgroups=true \
 ```
 
 This was tested with `node:22-alpine` on Docker Desktop. When something is missing, `mocklet` (v0.16.0 or
-later) says which of the three to add.
+later) says what to add.
 
 The names of the hosts must still resolve. Give a host without an address one outside loopback with
 `--add-host api.example.com:192.0.2.1`. For a process that already runs (`--pid`), start Node.js with
