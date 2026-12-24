@@ -28,6 +28,23 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Clear results from fault tests
+
+- **December 24**: [network faults](/guides/testing/network-faults) report `fired` next to `calls`, so a test
+  can [check that its fault happened](/guides/testing/network-faults#check-that-the-faults-fired). The action
+  `status` takes `phase: before_match`, a refusal before the service did any work. A rule path without a
+  leading `/` is rejected; it was accepted and never matched.
+- **December 24**: [redaction](/concepts/redaction) replaces further copies of a replaced credential in the
+  same body, the `code` of an OAuth token request and names ending in `authorization`, and keeps attribute
+  names (`key` next to `value`) such as `service.name`. Stored mocks keep matching.
+- CLI **0.15.0**: a WebSocket during a replay is a miss, and
+  [`--on-miss strict` refuses it](/guides/cli/replay#websocket); requests that offer `h2c` are answered from the
+  recording and no longer reach the real server. The summary lists every fault rule, and `--require-faults` fails a run
+  whose fault never fired (exit code `5`). The JSON summary has `not_in_har` (`misses` is deprecated) and the same
+  shape with and without `--config`; the exit code `4` follows `missed`. See
+  [the summary](/reference/cli/output#replay-summary).
+- MCP server **1.15.0**: `fired` in the results of the fault rule tools.
+
 ### Share links
 
 - **December 23**: [share a template](/guides/web/share-template). Anyone with the link starts their own

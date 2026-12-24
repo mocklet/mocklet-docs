@@ -464,6 +464,41 @@
       },
       "query": {}
     },
+    "GET /api/v1/mocks/{mock_id}/fault_rules": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "PUT /api/v1/mocks/{mock_id}/fault_rules": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {},
+      "body": {
+        "fault_rules": [
+          {
+            "match": {
+              "method": "POST",
+              "path": "/api/v3/broadcast",
+              "nth": [
+                1
+              ]
+            },
+            "action": {
+              "type": "reset",
+              "phase": "on_response"
+            }
+          }
+        ]
+      }
+    },
+    "POST /api/v1/mocks/{mock_id}/fault_rules/reset_counters": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
     "GET /api/v1/mocks/{mock_id}/replay-manifest": {
       "path": {
         "mock_id": "abc123"
@@ -613,7 +648,10 @@
             }
           }
         },
-        "redact_secrets": true
+        "redact_secrets": true,
+        "redact_headers": [
+          "X-Grafana-Id"
+        ]
       }
     },
     "POST /api/v1/templates/{template_id}/revisions/file": {
@@ -641,6 +679,19 @@
       },
       "query": {}
     },
+    "PATCH /api/v1/templates/{template_id}/entries/{index}": {
+      "path": {
+        "template_id": "01hxyztemplateid",
+        "index": 0
+      },
+      "query": {},
+      "body": {
+        "base_version": 3,
+        "status": 503,
+        "body": "{\"error\":\"overloaded\"}",
+        "mime_type": "application/json"
+      }
+    },
     "POST /api/v1/templates/{template_id}/mocks": {
       "path": {
         "template_id": "01hxyztemplateid"
@@ -658,8 +709,103 @@
             "live_origin": "https://api.stage-2.example.test"
           }
         ],
+        "fault_rules": [
+          {
+            "match": {
+              "method": "POST",
+              "path": "/api/v3/broadcast",
+              "nth": [
+                1
+              ]
+            },
+            "action": {
+              "type": "reset",
+              "phase": "on_response"
+            }
+          }
+        ],
         "replace_links": true
       }
+    },
+    "GET /api/v1/templates/{template_id}/shares": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/templates/{template_id}/shares": {
+      "path": {
+        "template_id": "01hxyztemplateid"
+      },
+      "query": {},
+      "body": {
+        "expires_in_seconds": 2592000,
+        "mock_ttl_seconds": 3600,
+        "sequence_mode": "cycle",
+        "fault_rules": [
+          {
+            "match": {
+              "method": "POST",
+              "path": "/api/v3/broadcast",
+              "nth": [
+                1
+              ]
+            },
+            "action": {
+              "type": "reset",
+              "phase": "on_response"
+            }
+          }
+        ]
+      }
+    },
+    "PATCH /api/v1/templates/{template_id}/shares/{share_id}": {
+      "path": {
+        "template_id": "01hxyztemplateid",
+        "share_id": "k7x2m9q4w8e6r1t5y3u7i2o9pa"
+      },
+      "query": {},
+      "body": {
+        "expires_in_seconds": 3600
+      }
+    },
+    "DELETE /api/v1/templates/{template_id}/shares/{share_id}": {
+      "path": {
+        "template_id": "01hxyztemplateid",
+        "share_id": "k7x2m9q4w8e6r1t5y3u7i2o9pa"
+      },
+      "query": {}
+    },
+    "POST /api/v1/shares/{share_id}/spawn": {
+      "path": {
+        "share_id": "k7x2m9q4w8e6r1t5y3u7i2o9pa"
+      },
+      "query": {}
+    },
+    "DELETE /api/v1/runs/{mock_id}": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "POST /api/v1/runs/{mock_id}/reset": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "GET /api/v1/runs/{mock_id}/stats": {
+      "path": {
+        "mock_id": "abc123"
+      },
+      "query": {}
+    },
+    "GET /api/v1/runs/{mock_id}/unmatched/{unmatched_id}": {
+      "path": {
+        "mock_id": "abc123",
+        "unmatched_id": 42
+      },
+      "query": {}
     },
     "POST /api/v1/service-users": {
       "path": {},

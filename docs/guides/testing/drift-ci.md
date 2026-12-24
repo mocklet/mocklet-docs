@@ -94,7 +94,7 @@ No drift detected.
 drift:
   image: alpine:3.23
   variables:
-    MOCKLET_VERSION: "0.14.0"
+    MOCKLET_VERSION: "0.15.0"
   before_script:
     - apk add --no-cache curl
     - curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${MOCKLET_VERSION}/downloads/mocklet_${MOCKLET_VERSION}_linux_amd64.tar.gz"
@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.14.0/downloads/mocklet_0.14.0_linux_amd64.tar.gz" \
+          curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.15.0/downloads/mocklet_0.15.0_linux_amd64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin mocklet
       - run: ./drift-check.sh har/shop.har https://staging.example.com drift-endpoints.txt
 ```

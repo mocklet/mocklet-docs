@@ -23,6 +23,13 @@ function resolve(node) {
   return node?.$ref ? node.$ref.split('/').slice(1).reduce((obj, key) => obj[key], spec) : node
 }
 
+// A value for a required property without an example.
+function placeholder(node) {
+  node = resolve(node)
+  if (node.format === 'date-time') return '2026-01-01T12:00:00Z'
+  if (node.type === 'integer') return node.minimum
+}
+
 // Some contract schemas provide examples only on individual properties.
 function example(node, ancestors = new Set()) {
   node = resolve(node)
@@ -45,7 +52,7 @@ function example(node, ancestors = new Set()) {
   if (node.properties) {
     const result = {}
     for (const [key, property] of Object.entries(node.properties)) {
-      const value = example(property, seen)
+      const value = example(property, seen) ?? (node.required?.includes(key) ? placeholder(property) : undefined)
       if (value !== undefined) result[key] = value
     }
     return result
