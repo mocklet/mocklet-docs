@@ -84,12 +84,14 @@ A request that the recording cannot answer is a miss. `--on-miss` decides what t
 
 | `--on-miss` | The request | Exit code |
 | --- | --- | --- |
-| `strict` (default) | Gets `502` with `{"code":"replay_miss",...}` and the header `X-Mocklet-Miss: 1`; nothing reaches the network | `4` when there was a miss, else the command's |
+| `strict` (default) | Gets `502` with `{"code":"replay_miss",...}` and the header `X-Mocklet-Miss: 1`; nothing reaches the network | `4` when a request was missed, else the command's |
 | `passthrough` | Goes to the real server; nothing is written | The command's |
 | `record` | Goes to the real server, and the exchange is added to the HAR file | The command's |
 
 `strict` lets CI tell a test that failed from an app that started sending new requests: exit code `4`
-means the recording no longer covers the app (unless the command itself exits with `4`). Update the recording with `record`:
+means the recording no longer covers the app (unless the command itself exits with `4`). A request that
+a [fault rule](/guides/testing/network-faults#local-cli) answered is not missed, even when the recording
+does not have it (CLI v0.15.0 or later). Update the recording with `record`:
 
 ```bash
 mocklet replay e2e.har --on-miss record -- npm run e2e
@@ -154,11 +156,12 @@ Missed:
 Each received request is counted once: received = answered + missed + faulted + passed through (+
 failed, when a cloud mock could not be reached). A request hit by a fault counts only as faulted,
 whatever its phase. The summary lists the misses by method, host and path (up to 100), the requests
-sent to the real server, and, for a HAR file, counts recorded requests that nothing asked for.
+sent to the real server, and, for a HAR file, counts recorded requests that nothing asked for. With
+fault rules, it also has a line per rule with its calls and how often it fired; see
+[Check that the faults fired](/guides/testing/network-faults#check-that-the-faults-fired).
 
-With `--output json` the summary is printed as JSON, with the keys `received`, `answered`, `missed`,
-`faulted`, `passed_through`, `failed` and `tls_faults` (failed TLS handshakes), plus `misses`,
-`miss_list` and `network`.
+With `--output json` the summary is one JSON object. Every field is described in
+[Summary of `mocklet replay`](/reference/cli/output#replay-summary).
 
 ::: tip Scripts that read the summary
 Before CLI v0.14.0 the summary began with `Replayed N requests`, and `answered` included faulted
@@ -225,7 +228,8 @@ This works with every mode: `--upstream`, `--listen` as a proxy, `--transparent`
 without a HAR needs `-o`). `--on-miss strict` still needs a HAR.
 
 The log labels requests that reached the server `NET` (or `REC`), and the summary counts them as
-passed through and lists them under `Passed through (not in the recording):`, never as misses.
+passed through and lists them under `Passed through (not in the recording):`, never as misses. When a
+fault answered some of them, the list is headed `Not in the recording:`.
 
 ::: tip Test transport faults locally
 Through Mocklet Cloud, a reset, a closed connection or a hang reaches the client as a `502` from the
@@ -285,10 +289,10 @@ upstream's own `fault_rules` come after them. Counters (`nth`, `every`) count pe
 
 Each log line carries the upstream's name after the time, and history lines carry `"upstream"`. The
 summary has a line per upstream and a `Total:` line; `--output json` prints `upstreams` (one object per
-upstream) and `total`. A command after `--` starts once every upstream listens, with
+upstream) and `total` (see [the fields](/reference/cli/output#replay-summary)). A command after `--` starts once every upstream listens, with
 `MOCKLET_UPSTREAM_<NAME>=http://<address>` set for each (the name in upper case, other characters as
-`_`); its standard output stays clean. `replay` exits with the command's exit code, or `4` after a
-strict miss. The single-upstream flags (`--upstream`, `--listen`, `--on-miss`, `--fault-rules-file`,
+`_`); its standard output stays clean. `replay` exits with the command's exit code, `4` after a
+strict miss, or `5` when `--require-faults` finds a rule that never fired. The single-upstream flags (`--upstream`, `--listen`, `--on-miss`, `--fault-rules-file`,
 `--matching-rules-file`, `--mock`, a HAR file argument) cannot be combined with `--config`;
 `--history-*`, `--output` and `--quiet` can.
 
@@ -321,12 +325,23 @@ when the recording answers every request. On a machine without network, list the
 ## Replay only some hosts
 
 `--host` replays only the hosts you list; requests to other hosts go to the network untouched and
-are not misses, also with `--on-miss strict`. Telemetry hosts of the noise filter, and WebSocket and
-other upgrades (CLI v0.11.1 or later), go to the network too.
+are not misses, also with `--on-miss strict`. Telemetry hosts of the noise filter go to the network too.
 
 ```bash
 mocklet replay e2e.har --host api.example.com,*.cdn.example.com -- npm run e2e
 ```
+
+## WebSocket and other upgrades {#websocket}
+
+A recording holds no WebSocket messages, so a WebSocket connection to a replayed host is always a miss
+(CLI v0.15.0 or later): `--on-miss strict` refuses it with `502`, `passthrough` and `record` connect it to
+the real server. It appears in the log, the history file and the counts like any other request. To let
+one host keep its live WebSocket in a strict run, leave the host out of `--host`.
+
+Older versions connected WebSockets to the real server in every mode, also with `strict`.
+
+A request that only offers HTTP/2 (`Upgrade: h2c`, sent by Java's `HttpClient` and `curl --http2`) is an
+ordinary request: the offer is ignored, and the request is answered from the recording.
 
 ## Limits
 

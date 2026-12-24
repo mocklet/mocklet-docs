@@ -12,8 +12,8 @@ A HAR records everything your browser sent and received: tokens, cookies, passwo
 Mock URLs are public, so Mocklet can replace such values with the placeholder `[REDACTED]` before it
 stores the HAR.
 
-Redaction is a safety net, not a guarantee. It finds secrets by field names, so a secret in a field
-with an ordinary name stays. The safest HAR is one recorded with a test account and test data. See
+Redaction is a safety net, not a guarantee. It finds secrets mostly by field names, so a secret that
+appears only in a field with an ordinary name stays. The safest HAR is one recorded with a test account and test data. See
 [Recording a good HAR](/get-started/recording-har).
 
 ## What is replaced
@@ -25,6 +25,7 @@ with an ordinary name stays. The safest HAR is one recorded with a test account 
 | Query string | Values of parameters with a sensitive name |
 | Form fields | Values of fields with a sensitive name |
 | JSON bodies | String values of keys with a sensitive name, at any depth, in requests and responses |
+| The same body | Further copies of a [replaced credential](#repeated-credentials), whatever the name |
 | Anywhere | Values shaped like a [JSON Web Token](#json-web-tokens), whatever the name |
 | Headers you name | Every header in [`redact_headers`](#more-headers) |
 
@@ -58,6 +59,8 @@ Names are compared after dropping everything except letters and digits and lower
   `phonenumber`, `pwd`, `refreshtoken`, `secret`, `sessionid`, `socialsecuritynumber`, `ssn`, `token`,
   `xsrf`.
 - **Any name containing:** `password`, `secret`, `token`, `apikey`, `credential` or `sessionid`.
+- **Any name ending in:** `authorization`, `authorizationcode` or `authorizationheader`, such as
+  `sdk_authorization`. `authorization_endpoint` and `authorization_status` are kept.
 
 Some names are never sensitive:
 
@@ -74,6 +77,47 @@ Some names are never sensitive:
 
 For example, `{"user": {"email": "ann@example.com", "plan": "pro"}}` is stored as
 `{"user": {"email": "[REDACTED]", "plan": "pro"}}`.
+
+### Names that depend on their neighbors {#neighbors}
+
+Two names mean different things in different objects:
+
+- **`key` next to `value`** is the name of an attribute, as in OpenTelemetry data, and is kept. The name it
+  holds decides about `value`:
+
+  ```json
+  [{"key": "service.name", "value": "shop"}, {"key": "db.password", "value": "hunter2"}]
+  ```
+
+  is stored as
+
+  ```json
+  [{"key": "service.name", "value": "shop"}, {"key": "db.password", "value": "[REDACTED]"}]
+  ```
+
+  Any other `key` is replaced.
+- **`code` and `code_verifier` next to `grant_type=authorization_code`** are the credentials of an OAuth
+  token request and are replaced, in JSON and in forms. Any other `code` is kept.
+
+### Repeated credentials {#repeated-credentials}
+
+A server often repeats a credential under an ordinary name, for example in a message or a debug field.
+When a value was replaced under the name of a credential, further copies of it in the same body are
+replaced too, also inside longer text and in base64:
+
+```json
+{"api_key": "demo-key-12345", "message": "created demo-key-12345 for you"}
+```
+
+is stored as
+
+```json
+{"api_key": "[REDACTED]", "message": "created [REDACTED] for you"}
+```
+
+This covers values of 8 to 8,192 characters. It does not cover personal data (`email`, `phone`, `address`,
+names), a bare `key` and the `value` of an [attribute](#neighbors): copies of them stay. A copy in another request, or in a body
+that is not JSON or a form, stays.
 
 ### Public identifiers in responses
 
@@ -190,7 +234,8 @@ curl -X POST "https://api.mocklet.io/api/v1/mocks?ttl_seconds=3600&redact_secret
 A recorded body with `"password": "[REDACTED]"` would never equal a live request with a real password.
 So for a mock with `secrets_redacted: true` the runtime redacts the query and body of each live request
 the same way before [matching](/concepts/matching) it. Fields with sensitive names then never decide
-whether a request matches.
+whether a request matches. Mocks and templates stored under earlier rules keep matching: the runtime also
+tries the rules of their time.
 
 `Authorization` needs nothing extra: matching only checks whether the header is present.
 

@@ -86,6 +86,9 @@ request, even when the first one does not fire.
 | `nth` | The calls (1-based, counted by this rule) on which it fires, for example `[1]` or `[2, 3]` |
 | `every` | Every Nth call: `3` fires on calls 3, 6, 9 |
 
+`path`, `path_prefix` and `path_glob` start with `/`; a rule such as `"path": "_bulk"` is rejected with
+`400 invalid_fault_rules` (exit code `11` in the CLI), because it could never match.
+
 Omitted fields match any request. Use at most one of `path`, `path_prefix` and `path_glob`, and `nth`
 or `every`, not both. Without `nth` and `every` the rule fires on every call it counts.
 
@@ -133,6 +136,15 @@ entry indexes were introduced on December 22, 2026 reject a rule with `entry_ind
 | `before_match` | Does not match the request, selects no response, does not advance the [sequence](/concepts/sequences) | The request never reached the service. Retrying is always safe. | A miss with `fault` and `fault_phase` |
 | `on_response` | Matches as usual; when the request matches a recording, selects its response and advances the sequence. Then breaks the delivery | The service did the work, but the answer was lost or damaged. Retrying repeats the work. | A hit with `fault` and `fault_phase`; a request without a match stays a miss and its `404` is damaged |
 
+The same `503` in both phases, side by side:
+
+| `"action": { "type": "status", "status": 503, … }` | `"phase": "before_match"` | `"phase": "on_response"` (default) |
+| --- | --- | --- |
+| What it models | A gateway or load balancer refuses the call: the service is down or overloaded | The service did the work, then reported an error |
+| Response sequence | Stays where it is: the retry gets the first recorded answer | Moves on: the retry gets the next recorded answer |
+| A live service behind `mocklet replay --on-miss passthrough` | Receives nothing | Receives and processes the request |
+| What the test proves | The client retries at all | The client's retry does not repeat the work |
+
 Each action has a default phase, below. Choose `on_response` for `reset`, `close` and `hang` when the
 question is idempotency; keep `before_match` when it is plain retry logic.
 
@@ -147,7 +159,7 @@ question is idempotency; keep `before_match` when it is plain retry logic.
 | `drip` | The full body, slowly | `duration_ms` (default 10000), `chunk_bytes` (default 1) | `on_response` |
 | `stall` | Status, headers and the first bytes of the body, then silence; then a closed connection or the rest of the body | `bytes` (default 0) or `after_events`, `duration_ms` (default: up to the 300 s cap), `then` (`close`, the default, or `continue`) | `on_response` |
 | `delay` | The full response, late | `duration_ms` (required) | `on_response` |
-| `status` | Another status, headers and body instead of the recording | `status` (required, 200 to 599), `headers`, `body`, `body_from` (`literal` or `base64`) | `on_response` |
+| `status` | Another status, headers and body instead of the recording | `status` (required, 200 to 599), `headers`, `body`, `body_from` (`literal` or `base64`) | `before_match` or `on_response` (default) |
 
 Every action also takes `delay_ms`, a wait before the action runs. Parameters an action does not take
 are rejected with `400 invalid_fault_rules`.
@@ -227,10 +239,34 @@ TLS ends at the edge, before the mock runtime, so a cloud mock cannot fail it. T
 `400 fault_action_unsupported`, and the MCP tools refuse it before calling the API. Use the local CLI,
 below.
 
+## Check that the faults fired {#check-that-the-faults-fired}
+
+A test with a fault rule that never fired passes and proves nothing. The cause is usually a typo in the
+path, or an `nth` that the run never reached. Compare the two counters of each rule:
+
+| Counter | Zero means |
+| --- | --- |
+| `calls`: requests that the rule's `match` selected | No request fits `match`: check the method and the path. An earlier rule may also have taken the requests |
+| `fired`: how many of them the rule broke | The rule counted calls, but `nth` or `every` chose none of them |
+
+- **On a cloud mock**, `GET /api/v1/mocks/{mock_id}/fault_rules` returns `calls` and `fired`, a number per
+  rule. `GET /api/v1/mocks/{mock_id}` has them as `fault_rule_calls` and `fault_rule_fired`, and so has the MCP
+  tool `mocklet_get_mock`.
+- **In the CLI** (v0.15.0 or later), `mocklet replay` lists every rule in its summary, and names each rule
+  that never fired on standard error. `mocklet mock serve` does so when it stops. Add `--require-faults` to
+  make it an error with the exit code `5`:
+
+```sh
+mocklet replay e2e.har --fault-rules-file faults.json --require-faults -- npm run e2e
+```
+
+With `replay --config`, a shared rule counts as fired when it fired in front of any upstream. To require a
+fault in front of each one, put the rule into the `fault_rules` of every upstream.
+
 ## Faults in the local CLI {#local-cli}
 
 The [`mocklet` CLI](/integrations/cli) (v0.13.0 or later; `stall`, `entry_index` and `body_parameters`
-need v0.14.0) applies the same rules to its local runtimes, from a file:
+need v0.14.0, `status` with `before_match` v0.15.0) applies the same rules to its local runtimes, from a file:
 
 ```sh
 mocklet mock serve checkout.har --fault-rules-file faults.json
@@ -287,8 +323,8 @@ instances and start at zero when the rules are set.
 - [Restarting](/concepts/mocks#restart-and-delete) the mock resets response sequences but **not** fault
   counters. Between test runs, do both, or spawn a new mock per run.
 
-`GET /api/v1/mocks/{mock_id}/fault_rules` returns the rules with `calls`, the count per rule;
-`GET /api/v1/mocks/{mock_id}` includes them as `fault_rules` and `fault_rule_calls`. In the
+`GET /api/v1/mocks/{mock_id}/fault_rules` returns the rules with `calls` and `fired`, the counts per rule;
+see [Check that the faults fired](#check-that-the-faults-fired). In the
 [stats](/guides/web/stats) history, a faulted request carries `fault` (the action) and `fault_phase`.
 
 ## Limits
@@ -300,5 +336,6 @@ instances and start at zero when the rules are set.
   `delay_ms`; beyond that the connection is closed at once.
 - [Recorded latency](/guides/web/latency-failures#latency) is applied first; fault timing adds to it.
 - [Hybrid runners](/self-hosting/hybrid-runner) and [browser replay](/guides/extension/replay) do not
-  apply fault rules.
+  apply fault rules: they answer every request from the recording, and the counters stay at zero. Call the
+  cloud mock's own address, or use the local CLI.
 - Setting rules on an expired or deleted mock fails with `409 mock_not_active`.

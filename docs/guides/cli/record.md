@@ -329,7 +329,8 @@ Credential headers and cookies, passwords in URLs, and fields named like secrets
 (`password`, `token`, `api_key`, `email`, `phone` and similar) get the value `[REDACTED]`. Fields are
 found in query strings, redirect URLs, JSON bodies and form-encoded bodies. In JSON, numbers, booleans
 and `null` are kept, so token counts such as `"max_tokens": 256` still replay. Values shaped like a JSON
-Web Token are replaced under any name (CLI v0.14.0 or later). Other bodies (multipart, plain text,
+Web Token are replaced under any name (CLI v0.14.0 or later), and so are further copies of a replaced credential
+in the same body (v0.15.0 or later). Other bodies (multipart, plain text,
 binary) and free text inside values stay as recorded. The rules are those of
 [Secret redaction](/concepts/redaction#what-is-replaced).
 
