@@ -35,6 +35,9 @@ or a Postman collection, which is converted to OpenAPI. If detection picks the w
 No contract yet? Export the OpenAPI document of a template and start from that; see
 [Export to HAR, Postman, OpenAPI](/guides/web/export).
 
+Split very large documents. A request can have up to 10 MB, and an OpenAPI document that is nested more than 200
+levels deep, has an extreme number of values or repeats large parts is refused with `request_too_complex`. See [Limits](/reference/limits#uploads).
+
 ## 2. Choose the current contract
 
 **2. Choose the current contract** lists the contracts of the workspace with their version, for example
