@@ -164,7 +164,7 @@ recorded request answer all of these paths:
   `/orders/17/items`. All other characters stand for themselves.
 - Write the pattern with decoded characters: `/my files/*`, not `/my%20files/*`. A `%2F` in a request path counts
   as `/`.
-- The pattern starts with `/`, has 1 to 16 `*` and matches the recorded path of its entry. Otherwise the request
+- The pattern starts with `/`, has 1 to 16 `*` and at most 2,048 bytes, and matches the recorded path of its entry. Otherwise the request
   is refused with `400`. `matching_rules` can have up to 100 different patterns.
 
 Entries with exactly the path of the request win. Then the patterns are tried, the one with the most other
