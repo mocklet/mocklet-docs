@@ -3,7 +3,7 @@ title: "Response sequences"
 description: "How a mock returns different recorded responses to the same request, and how to keep tests independent."
 type: concept
 prerequisites: [/concepts/matching]
-related: [/guides/testing/parallel-sessions, /concepts/mocks]
+related: [/guides/testing/state, /guides/testing/parallel-sessions, /concepts/mocks]
 ---
 
 # Response sequences
@@ -26,6 +26,9 @@ and gets the response at that position. What happens after the last response dep
 
 `stick_last` suits polling: once the job reports `done`, it stays done. Mocks spawned for
 [browser replay](/guides/extension/replay) use `stick_last` unless you choose otherwise.
+
+A sequence counts calls of one request. When the answer depends on another request, such as an order that is paid after
+`POST /pay`, use the rule `after`: see [Mocks that keep state](/guides/testing/state).
 
 Set `--sequence-mode` to `cycle` or `stick_last` when you create or spawn the mock. With
 [MCP](/reference/mcp), pass the same value as `sequence_mode` to `mocklet_create_mock` or
@@ -90,11 +93,12 @@ X-Mocklet-Session: checkout-test-7
 - Requests without the header share the mock's common counter.
 - A mock keeps up to 10,000 sessions at a time in Mocklet Cloud, and up to 1,000 in a
   [hybrid runner](/self-hosting/hybrid-runner) or a self-hosted server without Redis. Requests from sessions beyond
-  the limit use the common counter.
+  the limit use the common counter. A mock with the rule [`after`](/guides/testing/state) answers them with
+  `429 too_many_sessions` instead.
 - Local `mocklet mock serve` keeps up to 1,000 sessions. Invalid IDs use the common counter.
 - Browsers may send the header from other origins: the runtime allows it in CORS preflight.
 
-Restarting a mock resets session counters too. [Parallel tests on one mock](/guides/testing/parallel-sessions)
+Restarting a mock resets session counters too, and what the rule `after` waits for. [Parallel tests on one mock](/guides/testing/parallel-sessions)
 shows how to set the header in Playwright, pytest and plain HTTP clients.
 
 ## Seeing where a sequence is
