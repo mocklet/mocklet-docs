@@ -195,7 +195,8 @@ mocklet replay e2e.har --history-file requests.jsonl -- npm run e2e
 ```
 
 The file has one JSON object per line ([JSON Lines](https://jsonlines.org/)), written as requests
-finish:
+finish. Each run replaces the history of the run before; from CLI v0.19.1 a run that cannot start leaves
+it as it is:
 
 ```json
 {"id":1,"time":"2026-12-22T10:00:01.5Z","method":"POST","url":"https://hooks.example.com/alert?access_token=%5BREDACTED%5D","host":"hooks.example.com","headers":{"Authorization":["[REDACTED]"],"Content-Type":["application/json"]},"body":"{\"status\":\"firing\"}","body_size":19,"source":"har","entry":3,"outcome":"answered","fault":null,"status":200,"response_bytes":2,"duration_ms":1.2,"client_closed":false,"redacted":true}
@@ -316,7 +317,8 @@ From CLI v0.16.0 an upstream also takes `preserve_host` or `host` (see [The Host
 the top level takes `history_pending`.
 
 Unknown keys are rejected. Every listener is bound before any is served: if one upstream is invalid or
-its address is taken, nothing starts. One Ctrl+C (or `SIGTERM`) stops them all.
+its address is taken, nothing starts. From CLI v0.19.1 the same goes for upstreams that forward to each other,
+since a request would go around between them without end. One Ctrl+C (or `SIGTERM`) stops them all.
 
 Top-level fault rules apply to every upstream unless a rule's `match.upstream` names one; an
 upstream's own `fault_rules` come after them. Counters (`nth`, `every`) count per upstream.

@@ -9,10 +9,10 @@ related: [/integrations/cli, /integrations/ci, /integrations/mcp]
 
 The CLI is published as the image `keystr0ke/mocklet-cli` for linux/amd64 and linux/arm64. Use it
 when you do not want to install a binary, or to run a local mock next to other containers. Tags
-follow the CLI releases (`0.19.0`) plus `latest`; pin a version in anything you rerun.
+follow the CLI releases (`0.19.1`) plus `latest`; pin a version in anything you rerun.
 
 ```sh
-docker run --rm keystr0ke/mocklet-cli:0.19.0 version
+docker run --rm keystr0ke/mocklet-cli:0.19.1 version
 ```
 
 The image runs `mocklet` as its entrypoint, so the arguments after the image name are CLI
@@ -25,7 +25,7 @@ there. Pass a [service token](/reference/api/auth#service-tokens) in `MOCKLET_TO
 
 ```sh
 read -rs MOCKLET_TOKEN && export MOCKLET_TOKEN   # paste the token; it is not echoed or saved in history
-docker run --rm -e MOCKLET_TOKEN keystr0ke/mocklet-cli:0.19.0 mock list
+docker run --rm -e MOCKLET_TOKEN keystr0ke/mocklet-cli:0.19.1 mock list
 ```
 
 `-e MOCKLET_TOKEN` without a value copies the variable from your shell, so the token does not appear
@@ -42,7 +42,7 @@ directory:
 
 ```sh
 docker run --rm -e MOCKLET_TOKEN -v "$PWD":/work -w /work \
-  keystr0ke/mocklet-cli:0.19.0 mock validate coffee-shop.har
+  keystr0ke/mocklet-cli:0.19.1 mock validate coffee-shop.har
 ```
 
 ```text
@@ -65,7 +65,7 @@ with `-o`. This records a client that calls `http://localhost:8080` instead of t
 
 ```sh
 docker run --rm -p 8080:8080 -v "$PWD":/work --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  keystr0ke/mocklet-cli:0.19.0 record -o /work/api.har \
+  keystr0ke/mocklet-cli:0.19.1 record -o /work/api.har \
   --upstream https://api.example.com --listen 0.0.0.0:8080 --allow-remote
 ```
 
@@ -80,7 +80,7 @@ volume at `/home/mocklet` and export the certificate from it:
 
 ```sh
 docker volume create mocklet-home
-docker run --rm -v mocklet-home:/home/mocklet keystr0ke/mocklet-cli:0.19.0 record ca export > mocklet-ca.pem
+docker run --rm -v mocklet-home:/home/mocklet keystr0ke/mocklet-cli:0.19.1 record ca export > mocklet-ca.pem
 ```
 
 Then run the CLI with `-v mocklet-home:/home/mocklet` every time, without `--user` (the volume belongs
@@ -121,7 +121,7 @@ account and no network access. Listen on all interfaces and publish the port:
 
 ```sh
 docker run --rm -p 8080:8080 -v "$PWD":/work -w /work \
-  keystr0ke/mocklet-cli:0.19.0 mock serve coffee-shop.har --listen 0.0.0.0:8080
+  keystr0ke/mocklet-cli:0.19.1 mock serve coffee-shop.har --listen 0.0.0.0:8080
 ```
 
 In a second terminal:
@@ -139,7 +139,7 @@ In Docker Compose, other services reach it by service name:
 ```yaml
 services:
   api-mock:
-    image: keystr0ke/mocklet-cli:0.19.0
+    image: keystr0ke/mocklet-cli:0.19.1
     command: ["mock", "serve", "/har/coffee-shop.har", "--listen", "0.0.0.0:8080"]
     volumes:
       - ./har:/har:ro
