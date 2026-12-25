@@ -74,6 +74,8 @@ recorded request and can name:
 - fields of a `multipart/form-data` body (`multipart_parameters`);
 - the whole body (`body: true`), see [Accept any body](#accept-any-body).
 
+An entry can also answer more paths than its own (`path_pattern`), see [Path patterns](#path-patterns).
+
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
 fields and are written in a canonical order. Two requests that differ only in ignored fields then match.
@@ -144,6 +146,38 @@ Such an entry is tried last: entries of the same method and path that compare th
 In the web app, turn on **Accept any body** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields). Local mocks need CLI
 v0.17.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock with this rule and
 does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the rule and compares the body.
+
+### Path patterns {#path-patterns}
+
+A path can contain a value that changes on every run, such as the id of a new order. `path_pattern` lets one
+recorded request answer all of these paths:
+
+```json
+{
+  "ignore": {
+    "2": { "path_pattern": "/orders/*/items" }
+  }
+}
+```
+
+- `*` stands for any characters except `/`, also none. `/orders/*` matches `/orders/17` and `/orders/`, but not
+  `/orders/17/items`. All other characters stand for themselves.
+- Write the pattern with decoded characters: `/my files/*`, not `/my%20files/*`. A `%2F` in a request path counts
+  as `/`.
+- The pattern starts with `/`, has 1 to 16 `*` and matches the recorded path of its entry. Otherwise the request
+  is refused with `400`. `matching_rules` can have up to 100 different patterns.
+
+Entries with exactly the path of the request win. Then the patterns are tried, the one with the most other
+characters first: `/orders/new-*` before `/orders/*`. The method, query, body and `Authorization` still have to
+match. Entries with the same pattern that agree in all of these answer [in turn](/concepts/sequences), whatever
+their recorded paths are.
+
+The response is sent as recorded: the id of the recorded order stays in the body.
+
+In the web app, fill in **Path pattern** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
+Local mocks need CLI v0.18.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock
+with a pattern and does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the pattern and
+compares the recorded path.
 
 ## JSON-RPC
 

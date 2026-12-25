@@ -30,6 +30,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Webhooks, compressed requests and outages
 
+- **December 25**: [path patterns](/concepts/matching#path-patterns). One recorded request such as `/orders/17`
+  answers `/orders/*`, so ids that change on every run no longer miss. In the API, the web app, CLI **0.18.0** and
+  MCP server **1.17.0**.
 - **December 25**: mocks answer `413` to JSON with too many values and `429` with `Retry-After` when too many
   [large bodies](/concepts/matching#large-bodies) arrive at once.
 - **December 25**: uploads, contracts and [exports](/guides/web/export#very-large-templates) of files with extremely
