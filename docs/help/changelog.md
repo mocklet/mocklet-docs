@@ -216,6 +216,13 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Browser extension
 
+- **0.14.0** (December 25): submitted to Firefox Add-ons; the Chrome Web Store update follows. It has what the web
+  app got since 0.13.1: [share links](/guides/web/share-template), the matching rules on the **Match** tab
+  ([path patterns](/concepts/matching#path-patterns), [any body](/concepts/matching#accept-any-body),
+  [nested JSON fields](/concepts/matching#nested-json-fields)), [network faults](/guides/testing/network-faults#web-app)
+  and stricter [redaction](/concepts/redaction). A self-hosted server needs version 1.4.0 for all of these. With
+  **Redact secrets** on, update the server first: older servers do not match some of the redacted requests.
+  Save older redacted templates again before you replay them in the browser.
 - **0.13.1** (December 21): released to Firefox Add-ons and submitted to the Chrome Web Store, so
   the Chrome extension catches up with 0.12.0 and 0.13.0. Secondary text on selected rows keeps a
   readable contrast, and the store screenshots show the current UI.
@@ -254,6 +261,13 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.4.0** (December 25): [share links](/guides/web/share-template), JSON bodies compared
+  [by their meaning](/concepts/matching#json-bodies), [path patterns](/concepts/matching#path-patterns), the new
+  matching rules and network faults, limits for the memory and disk space that large files take, the web UI 0.14.0 and
+  the `mocklet/mcp` image 1.18.0 by default. Four database migrations run at startup: back up before you upgrade.
+  Update [hybrid runners](/self-hosting/hybrid-runner) too. If people upload recordings of tens of MiB, see
+  [Sizing](/self-hosting/sizing#memory-for-large-recordings). See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.4.0).
 - **1.3.0** (December 23): [network faults](/guides/testing/network-faults) on replay mocks,
   including `stall`, the `entry_index` and `body_parameters` selectors, the redaction changes and
   `redact_headers`, the stats `endpoints` filter, and the `mocklet/mcp` image 1.14.0 by default. Four
@@ -278,5 +292,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.3.0. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.4.0. See
   [Overview and license](/self-hosting/).
