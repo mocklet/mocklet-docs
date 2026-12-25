@@ -42,8 +42,8 @@ closest recorded request. Stats can take up to 5 seconds to show a new request.
 | Query parameter values differ | A timestamp, page number or cache buster in the query | [Ignore the parameter](/concepts/matching#ignore-rules), or record each value |
 | Query parameters missing or extra | The app adds or drops a parameter | Ignore the parameter, or record the request as the app sends it |
 | Header mismatch | `Authorization` was sent in one and not the other | Ignore `Authorization`, or record with the same sign-in state |
-| Request JSON body mismatch | A volatile field such as a request ID or a time | Ignore that body field |
-| JSON body formatting differs | Only key order or spaces differ | Add an ignore rule for one body field, even one that never changes. The body is then compared as JSON, not byte by byte |
+| Request JSON body mismatch | A volatile field such as a request ID or a time | Ignore that body field, [also inside objects and lists](/concepts/matching#nested-json-fields) |
+| JSON body formatting differs | Only key order, spaces or the spelling of a value differ | The entry has `exact_body`: remove it. A mock from before December 25, 2026 compares bytes: create it again |
 
 **Every request with `Authorization` misses.** Recent Chrome versions export HAR files without
 `Authorization` headers and cookies unless you allow sensitive data in DevTools. If your app sends the

@@ -91,7 +91,7 @@ A request the mock cannot match gets `404 endpoint_not_found`. Common reasons in
 | --- | --- |
 | A query parameter with a timestamp or cache buster (`?_=1734...`) | Add an [ignore rule](/concepts/matching#ignore-rules) for it. |
 | The `Authorization` header is sent now but was not recorded, or the other way round | The mock checks whether the header is present. Record with the same sign-in state. |
-| A JSON body serialized differently (spaces, key order) | Bodies are compared byte for byte. Send the body exactly as recorded, or ignore the changing fields. |
+| A time or an id inside a JSON body | Ignore the field, [also inside objects and lists](/concepts/matching#nested-json-fields). |
 | A screen state you never recorded | Record it and upload a new HAR or [template revision](/concepts/templates#revisions). |
 
 The mock's [stats](/guides/web/stats) list each miss with the reason. See

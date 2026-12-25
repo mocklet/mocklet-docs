@@ -57,7 +57,7 @@ Misses grouped by reason, with the fields involved. Common ones:
 | Endpoint not found | The path was never recorded | Record it, or fix the URL your app calls |
 | Query parameter values differ | Same parameters, other values | Ignore the parameter, or record the other value |
 | Request JSON body mismatch | Top-level fields of the JSON body | Ignore the volatile field, or record the request |
-| JSON body formatting differs | Only spaces or key order | Ignore any body field so the body is parsed instead of compared byte by byte |
+| JSON body formatting differs | Only spaces, key order or the spelling of a value | Turn off **Compare the exact bytes of the JSON body** for the entry, or create a mock from before December 25, 2026 again |
 
 The full list of reasons, with their API names, is in
 [Request matching](/concepts/matching#when-a-request-misses).
@@ -104,7 +104,7 @@ are in `hints`, most frequent first, each with a `code`, a `count` and a `messag
 | Code | When | Fix |
 | --- | --- | --- |
 | `authorization_presence` | Misses are `header_mismatch`: the requests and the recording differ in whether an `Authorization` header is present, for example because the recorder dropped it | An ignore rule for the `Authorization` header |
-| `body_rules_skipped` | The entry has `body_parameters` rules, but the request bodies are not a JSON object or a form | Send a JSON object or a form, or record the body as the client sends it |
+| `body_rules_skipped` | The entry has `body_parameters` rules, but the request bodies are not a JSON object or a form | For a JSON list, name the fields in [`body_paths`](/concepts/matching#nested-json-fields). Otherwise send a JSON object or a form, or record the body as the client sends it |
 
 A message says "All N misses" only when it explains every miss of the mock.
 

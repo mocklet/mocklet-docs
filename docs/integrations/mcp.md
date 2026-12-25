@@ -47,7 +47,7 @@ Things worth knowing when an agent works with Mocklet:
   `matching_rules`; the stats `hints` say when a missing `Authorization` header or a non-JSON body is
   the cause. See [Request matching](/concepts/matching).
 - **JSON-RPC.** Responses get the live request `id` automatically, but requests with new ids still
-  need `body_parameters: ["id"]` in the ignore rules of each entry. See
+  need `body_parameters: ["id"]` in the ignore rules of each entry, and batches `body_paths: ["[].id"]`. See
   [JSON-RPC](/concepts/matching#json-rpc).
 - **Redaction.** HARs are redacted by default and the result's `redaction_report` lists what was
   replaced. When a replaced response value breaks the client and the HAR holds only test data, pass

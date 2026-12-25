@@ -141,7 +141,7 @@ module.exports = { test, expect };
 Install the CLI in the job before the tests; the package needs nothing else:
 
 ```sh
-curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.17.0/downloads/mocklet_0.17.0_linux_amd64.tar.gz" \
+curl -fsSL "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v0.19.0/downloads/mocklet_0.19.0_linux_amd64.tar.gz" \
   | tar -xz -C /usr/local/bin mocklet
 npm ci
 npx playwright test
