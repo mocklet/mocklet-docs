@@ -23,16 +23,41 @@ keys are equal. The key is built from:
 | Path | Exactly as sent, for example `/api/users/42` |
 | Query | Parameters sorted by name, then by value, so their order does not matter. Recorded entries use the HAR `queryString`; see [below](#url-and-querystring) |
 | `Authorization` | Only whether the header is present. Its value is not compared |
-| Body | A SHA-256 hash of the body bytes (up to 10 MB), [decoded](#compressed-bodies) when the request is compressed. An empty body counts as no body |
+| Body | Up to 10 MB, [decoded](#compressed-bodies) when the request is compressed. JSON is compared [by its meaning](#json-bodies), any other body byte for byte. An empty body counts as no body |
 
 Everything else is left out: the host, the scheme, cookies and all other headers. So a recording made
 against `https://staging.example.com` matches requests sent to the mock's own host, and a new session
 cookie does not cause a miss.
 
-::: tip The body is compared byte for byte
-Unless an ignore rule names a body field, the raw bytes are hashed. `{"a":1,"b":2}` and
-`{"b":2,"a":1}` are different bodies. Send bodies the way your app sent them when it was recorded.
-:::
+### JSON bodies {#json-bodies}
+
+JSON is compared by what it means, not by how it is written. These are the same:
+
+- white space: `{"a":1}` and `{ "a": 1 }`;
+- the order of names: `{"a":1,"b":2}` and `{"b":2,"a":1}`;
+- the spelling of numbers and strings: `1.50` and `1.5`, `"\u0061"` and `"a"`.
+
+Every value counts, and so do types and the order of a list: `1` and `"1"` are different, `[1,2]` and `[2,1]` too.
+
+A body with a JSON `Content-Type` is compared this way, and any other body that is a JSON object or list,
+except forms and `multipart/*`. An entry with exactly the bytes of the request wins. When a recording holds the same data in
+several spellings, these entries answer together, [in turn](/concepts/sequences) and in the order of the recording.
+
+To compare the bytes after all, for example because your API signs the body, set `exact_body` for the entry:
+
+```json
+{
+  "ignore": {
+    "0": { "exact_body": true }
+  }
+}
+```
+
+It cannot be combined with other rules about the body. In the web app it is **Compare the exact bytes of the JSON
+body** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
+
+A mock that was started before December 25, 2026 compares bytes until you create it again. Local mocks need CLI
+v0.19.0 or later. A self-hosted server or [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 compares bytes.
 
 ### Compressed bodies {#compressed-bodies}
 
@@ -71,6 +96,7 @@ recorded request and can name:
 - headers, by name (`headers`; useful for `Authorization`, the only header in the key);
 - top-level fields of a JSON object body or of a form body (`application/x-www-form-urlencoded`)
   (`body_parameters`);
+- fields of a JSON body at any depth, also inside lists (`body_paths`), see [Nested JSON fields](#nested-json-fields);
 - fields of a `multipart/form-data` body (`multipart_parameters`);
 - the whole body (`body: true`), see [Accept any body](#accept-any-body).
 
@@ -85,8 +111,8 @@ match.
 A body counts as JSON when it parses as a JSON object, whatever its `Content-Type` (`text/plain`, none,
 or a wrong one), unless the type is a form or `multipart/*`. Many RPC clients post JSON as `text/plain`;
 their `body_parameters` rules apply all the same. A body that is not a JSON object or a form (a JSON
-array, plain text) cannot drop fields: the rules are skipped, the raw bytes are compared, and a miss
-reads `body_rules_skipped`.
+array, plain text) has no top-level fields: the rules are skipped, the whole body is compared, and a miss
+reads `body_rules_skipped`. For a JSON array, use `body_paths`.
 
 Rules are sent as `matching_rules`, a map from the index of the entry in the HAR (starting at 0) to the
 fields to ignore:
@@ -124,6 +150,37 @@ An unknown field is refused with `400` and its name, so a typo cannot leave a ru
 In the web app you choose ignored fields per endpoint when you
 [choose endpoints and hosts](/guides/web/endpoints). [Templates](/concepts/templates) store the rules
 with each revision.
+
+### Nested JSON fields {#nested-json-fields}
+
+`body_paths` names fields of a JSON body wherever they are. An alert webhook sends a list with new times and ids on
+every call:
+
+```json
+{ "status": "firing", "alerts": [{ "name": "DiskFull", "startsAt": "2026-12-25T08:00:00Z", "labels": { "id": 81 } }] }
+```
+
+This rule keeps the rest of the body in the comparison:
+
+```json
+{
+  "ignore": {
+    "0": { "body_paths": ["alerts[].startsAt", "alerts[].labels.id"] }
+  }
+}
+```
+
+- `.` goes into an object, `[]` into every element of a list. A body that is a list itself starts with `[]`: `[].id`.
+- A path ends with the name of a field, which is left out with everything in it. There are no indexes and no `*`.
+- Names are case-sensitive, unlike those in `body_parameters`.
+- A name with a special character such as a dot or a space is written as a JSON string in brackets:
+  `labels["app.kubernetes.io/name"]`.
+- A field that a body does not have is no problem.
+- An entry can have up to 32 paths of at most 16 steps. A path that is not valid is refused with `400`.
+
+In the web app, fill in **Ignored JSON fields** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
+Local mocks need CLI v0.19.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock
+with this rule and does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the rule.
 
 ### Accept any body {#accept-any-body}
 
@@ -195,8 +252,8 @@ recording and a later run:
 - **The response `id`.** When a matched request is a single JSON-RPC 2.0 request (`jsonrpc`, `method`
   and `id`) and the recorded response is a single JSON-RPC 2.0 response, the mock puts the live
   request's `id` into the response, as a real server would. Nothing else in the response changes.
-  Notifications and batches (arrays) are served as recorded; a batch matches only with the recorded
-  ids, because ignore rules apply to top-level objects.
+  Notifications and batches (arrays) are served as recorded, with the recorded ids. To match a batch whose ids
+  change, use `body_paths: ["[].id"]`; `body_parameters` does not reach into an array.
 
 Local replay with the [CLI](/integrations/cli) (`mocklet mock serve`, `mocklet replay`, CLI v0.13.0 or
 later) echoes the id the same way, except for ids longer than 1 KiB.
@@ -230,14 +287,13 @@ with the reason and the difference from the closest recorded request:
 | `query_value_mismatch` | Same parameter names, different values |
 | `header_mismatch` | `Authorization` is present in one and absent in the other |
 | `body_json_diff` | Top-level JSON body fields differ |
-| `body_format_only` | The JSON is the same, but its bytes differ (key order, spaces) |
-| `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, so the rules could not apply and the raw bytes differ |
+| `body_format_only` | The JSON means the same, but its bytes differ, and the entry has `exact_body` or the mock was started before December 25, 2026 |
+| `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, or it has `body_paths` rules and the body is not JSON. The rules could not apply, and the whole body differs |
 | `body_undecodable` | The request body has a `Content-Encoding` that could not be [undone](#compressed-bodies), and its bytes as sent match nothing |
 | `body_hash_mismatch` | The bodies differ and cannot be compared field by field. A body over 512 KiB (decoded), sent or recorded, or one with very many values, is not compared field by field |
 
 The usual fix for `query_value_mismatch` and `body_json_diff` on a volatile field is an ignore rule.
-For `body_format_only`, add an ignore rule for any body field (even one that never changes) so the
-body is parsed instead of compared byte by byte. The stats also give
+For `body_format_only`, remove `exact_body` from the entry, or create an older mock again. The stats also give
 [hints](/guides/web/stats#hints) for the two most common surprises: an `Authorization` header present on
 one side only, and skipped body rules. See [Stats and unmatched requests](/guides/web/stats) to find
 these misses.

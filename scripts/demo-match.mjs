@@ -2,6 +2,7 @@
 // so tests can tell without a network whether a request would get a recorded answer.
 // Method, path, query (without ignored names), whether Authorization is sent (unless
 // ignored) and the body (without ignored top-level JSON or multipart fields) must match.
+// JSON that no entry has byte for byte is compared by its meaning. The demo has no body_paths.
 import { readFileSync } from 'node:fs'
 
 const lower = list => new Set((list ?? []).map(name => name.toLowerCase()))
@@ -19,17 +20,18 @@ function sortKeys(value) {
   return value
 }
 
-async function bodyKey(body, contentType, rules) {
+async function bodyKey(body, contentType, rules, byMeaning) {
   if (!body?.length) return null
   const media = (contentType ?? '').split(';')[0].trim().toLowerCase()
-  if (rules.body_parameters?.length && (media === 'application/json' || media.endsWith('+json'))) {
+  if ((byMeaning || rules.body_parameters?.length) && (media === 'application/json' || media.endsWith('+json'))) {
     try {
       const value = JSON.parse(Buffer.from(body).toString('utf8'))
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const isObject = value && typeof value === 'object' && !Array.isArray(value)
+      if (isObject) {
         const ignored = lower(rules.body_parameters)
         for (const key of Object.keys(value)) if (ignored.has(key.toLowerCase())) delete value[key]
-        return 'json:' + JSON.stringify(sortKeys(value))
       }
+      if (isObject || byMeaning) return 'json:' + JSON.stringify(sortKeys(value))
     } catch {}
   }
   if (rules.multipart_parameters?.length && media === 'multipart/form-data' && /boundary=/i.test(contentType)) {
@@ -44,7 +46,7 @@ async function bodyKey(body, contentType, rules) {
 }
 
 /** The key of a request: { method, url, headers: { name: value }, body: Uint8Array | string | null }. */
-export async function requestKey({ method, url, headers, body }, rules = {}) {
+export async function requestKey({ method, url, headers, body }, rules = {}, byMeaning = false) {
   const parsed = new URL(url)
   const header = name => Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]
   const auth = lower(rules.headers).has('authorization') ? false : header('authorization') !== undefined
@@ -52,7 +54,7 @@ export async function requestKey({ method, url, headers, body }, rules = {}) {
   return JSON.stringify([
     method.toUpperCase(), parsed.pathname,
     canonical([...parsed.searchParams], lower(rules.query_parameters)),
-    auth, await bodyKey(bytes, header('content-type'), rules),
+    auth, await bodyKey(bytes, header('content-type'), rules, byMeaning),
   ])
 }
 
@@ -76,8 +78,10 @@ function harRequest({ request }) {
 
 /** The recorded entry a request gets, or undefined when the demo mock would answer 404. */
 export async function findEntry(demo, request) {
-  for (const [index, entry] of demo.entries.entries()) {
-    const rules = demo.ignore[index] ?? {}
-    if (await requestKey(request, rules) === await requestKey(harRequest(entry), rules)) return entry
+  for (const byMeaning of [false, true]) {
+    for (const [index, entry] of demo.entries.entries()) {
+      const rules = demo.ignore[index] ?? {}
+      if (await requestKey(request, rules, byMeaning) === await requestKey(harRequest(entry), rules, byMeaning)) return entry
+    }
   }
 }

@@ -30,6 +30,11 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Webhooks, compressed requests and outages
 
+- **December 25**: [JSON bodies are compared by their meaning](/concepts/matching#json-bodies). White space, the order
+  of names and the spelling of numbers no longer cause a miss. `exact_body` compares the bytes as before. Mocks that
+  were already running keep comparing bytes.
+- **December 25**: [ignore nested JSON fields](/concepts/matching#nested-json-fields) with `body_paths`, such as
+  `alerts[].startsAt`, also in lists. Both are in the API, the web app, CLI **0.19.0** and MCP server **1.18.0**.
 - **December 25**: [path patterns](/concepts/matching#path-patterns). One recorded request such as `/orders/17`
   answers `/orders/*`, so ids that change on every run no longer miss. In the API, the web app, CLI **0.18.0** and
   MCP server **1.17.0**.

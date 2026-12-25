@@ -73,6 +73,11 @@ The app helps you find these fields:
 - For an entry with several recordings, you choose whether the rule applies to **This entry**, the
   **Whole group**, or **All entries with this field**.
 
+Fields inside of an object or a list go into **Ignored JSON fields**, for example `alerts[].startsAt, meta.request_id`.
+See [Nested JSON fields](/concepts/matching#nested-json-fields). JSON bodies are compared
+[by their meaning](/concepts/matching#json-bodies); **Compare the exact bytes of the JSON body** turns that off for an
+entry without other rules about the body.
+
 For a webhook or a log collector that gives the same answer whatever it is sent, turn on
 **Accept any body**: the request body is no longer compared, and entries that do compare it are tried first.
 The switch is not shown for `GET` and `HEAD` entries without a body.

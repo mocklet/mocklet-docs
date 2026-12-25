@@ -115,10 +115,10 @@ The reason is in the `502` answer, in the [log](#the-log) and in the [history](#
 {"code":"replay_miss","message":"mocklet replay has no recorded response for GET api.example.com/products: the nearest entry is 0: query parameters differ (only in the request: token)"}
 ```
 
-It can point at a path segment, query parameters, the `Authorization` header, body fields or a body that
-differs only in white space, key order or escaping. It shows names and entry indexes, never values, so it is
-safe in a CI log. When a query parameter or body field changes on every call, add an
-[ignore rule](/concepts/matching#ignore-rules) for that entry. A path is always compared as it is.
+It can point at a path segment, query parameters, the `Authorization` header, or body fields. It shows names and
+entry indexes, never values, so it is safe in a CI log. When a query parameter or body field changes on every call, add an
+[ignore rule](/concepts/matching#ignore-rules) for that entry, and a [path pattern](/concepts/matching#path-patterns) for a changing
+id in the path.
 
 A replay of a cloud mock (`--mock`) gives no reason: look at the mock's [stats](/guides/web/stats).
 
