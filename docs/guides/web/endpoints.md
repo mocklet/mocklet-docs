@@ -58,7 +58,8 @@ the **In mock** switch, which leaves just this entry out. The details have two t
 > · 4 compared · 0 ignored
 
 Below it, each field of the [request key](/concepts/matching#the-request-key) is listed with its
-recorded value and a **Compare** / **Ignore** switch. Method and path are always compared.
+recorded value and a **Compare** / **Ignore** switch. The method is always compared, and the path unless you
+set a [path pattern](/concepts/matching#path-patterns).
 
 Choose **Ignore** for a field that changes on every call: a timestamp, a nonce, a cache-busting
 parameter. The summary changes at once, for example to `3 compared · 1 ignored`, and the mock no longer
@@ -75,6 +76,9 @@ The app helps you find these fields:
 For a webhook or a log collector that gives the same answer whatever it is sent, turn on
 **Accept any body**: the request body is no longer compared, and entries that do compare it are tried first.
 The switch is not shown for `GET` and `HEAD` entries without a body.
+
+When the path itself contains a changing id, fill in **Path pattern**, for example `/orders/*`. The entry then
+answers every path that the pattern matches. See [Path patterns](/concepts/matching#path-patterns).
 
 Ignore rules are saved with the mock or the template. The rules themselves are explained in
 [Request matching](/concepts/matching#ignore-rules).
