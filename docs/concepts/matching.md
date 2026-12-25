@@ -57,7 +57,7 @@ Mocks in the cloud share the memory of one server, so a mock limits what large b
 - `413 request_too_complex`: the body has too many JSON values or form fields. Ordinary records fit up to
   10 MB. JSON made of very many tiny values, such as a list of `{"a":1}`, can be refused from about 3 MB, and a form
   with very many tiny fields from about 1.5 MB. Send it in smaller parts.
-- `429 too_many_requests`: too many large or compressed bodies are handled at the same time. Try again after the
+- `429 too_many_requests`: too many large or compressed bodies, or large responses, are handled at the same time. Try again after the
   time in `Retry-After`, or send fewer at once.
 
 Small requests to a mock are answered while large ones wait. The CLI and self-hosted servers up to 1.3.0 have no

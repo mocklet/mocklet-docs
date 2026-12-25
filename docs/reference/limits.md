@@ -25,6 +25,11 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | --- | --- | --- |
 | Request body of a Management API call (a [HAR](/concepts/glossary#har) upload) | 100 MB | harmockery `deploy/nomad/harmockery.nomad.hcl` |
 | Normalized HAR data of one mock or template revision | 100 MB | harmockery `internal/infrastructure/config/defaults.go` |
+| Values in an uploaded HAR or contract | ordinary recordings fit up to 100 MB; a file made of very many tiny values gets `413 request_too_complex` | harmockery `internal/infrastructure/harbudget/budget.go` |
+| Large uploads and exports at once | shared by all accounts, with a part for each; a request waits up to 20 seconds, then `429 too_many_requests` | harmockery `internal/infrastructure/harbudget/budget.go` |
+| `matching_rules` sent with a mock or a template | 4 MB | harmockery `internal/adapters/http/management/handlers.go` |
+| Endpoints in an OpenAPI document or a Postman collection | 20,000 | harmockery `internal/app/usecases/har_budget.go` |
+| Nesting of an OpenAPI document or a Postman collection that you import | 200 levels | harmockery `internal/infrastructure/yamlguard/guard.go` |
 | HAR entries in a contract patch proposal | exactly 1 | harmockery `docs/CONTRACT_PATCHES.md` |
 
 ## Mocks
@@ -43,7 +48,7 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | --- | --- | --- |
 | Request body accepted by a mock | 10 MB | harmockery `internal/infrastructure/config/defaults.go` |
 | JSON values in a request body | depends on the shape: ordinary records fit up to 10 MB, very many tiny values from about 3 MB, or tiny form fields from about 1.5 MB, get `413 request_too_complex` | harmockery `internal/app/usecases/request_body_budget.go` |
-| Large requests at once | shared by all mocks, with a part for each; then `429 too_many_requests` | harmockery `internal/app/usecases/request_body_budget.go` |
+| Large requests and responses at once | shared by all mocks, with a part for each; then `429 too_many_requests` | harmockery `internal/app/usecases/request_body_budget.go` |
 | Body compared field by field in the reason for a miss | 512 KiB | harmockery `internal/ports/endpoint_repo.go` |
 | Emulated latency of one response | 9.5 seconds | harmockery `internal/infrastructure/config/config.go` |
 | Responses waiting on emulated latency at once | 256, then `429 too_many_requests` | harmockery `internal/infrastructure/config/defaults.go` |

@@ -32,6 +32,8 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 - **December 25**: mocks answer `413` to JSON with too many values and `429` with `Retry-After` when too many
   [large bodies](/concepts/matching#large-bodies) arrive at once, so that they cannot affect other mocks.
+- **December 25**: uploads, contracts and [exports](/guides/web/export#very-large-templates) of files with extremely
+  many values answer `413`, and `429` with `Retry-After` when too many large files are processed at once.
 - **December 24**: [set network faults in the web app](/guides/testing/network-faults#web-app), see which of them
   fired and reset the counters: **My Mocks → Faults**.
 - **December 24**: fault rules can start [from the Nth call on](/guides/testing/network-faults#choose-the-calls),
