@@ -7,6 +7,12 @@ related: [/help/troubleshooting, /help/faq, /help/changelog]
 
 # Support
 
+## Check the service status
+
+If Mocklet Cloud does not respond, look at [status.mocklet.io](https://status.mocklet.io) first. It shows
+whether the web app, the API, sign-in, mocks and the MCP server are up. The page is hosted separately from
+Mocklet, so it stays available during an outage. It does not cover self-hosted servers.
+
 ## Before you write
 
 Most questions are answered in these pages:
