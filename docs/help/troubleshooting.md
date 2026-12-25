@@ -44,6 +44,7 @@ closest recorded request. Stats can take up to 5 seconds to show a new request.
 | Header mismatch | `Authorization` was sent in one and not the other | Ignore `Authorization`, or record with the same sign-in state |
 | Request JSON body mismatch | A volatile field such as a request ID or a time | Ignore that body field, [also inside objects and lists](/concepts/matching#nested-json-fields) |
 | A field of `match_on` differs or is missing | No entry was recorded with this value | Record a request with the value, or [compare fewer fields](/concepts/matching#chosen-fields) |
+| The entry that has to answer first has not answered yet | The entry has [`after`](/guides/testing/state), and the other request did not come in this session | Send it first, with the same `X-Mocklet-Session` |
 | JSON body formatting differs | Only key order, spaces or the spelling of a value differ | The entry has `exact_body`: remove it. A mock from before December 25, 2026 compares bytes: create it again |
 
 **Every request with `Authorization` misses.** Recent Chrome versions export HAR files without
@@ -65,6 +66,7 @@ parallel, give each one its own [session](/guides/testing/parallel-sessions).
 | `410 mock_gone` | The mock expired or was deleted | Create a new mock from the HAR or template. Extend mocks you still need before they expire |
 | `404 mock_not_found` | No mock has this ID | Check the URL. A copied ID may be cut short |
 | `400 invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` | Fix the value your tests send |
+| `429 too_many_sessions` | A mock with the rule [`after`](/guides/testing/state) has no room for a new session | Reuse sessions, or restart the mock |
 | `429 too_many_requests` | Too many slow responses at once with latency emulation on, or too many large or compressed bodies at once | Lower the parallelism; for slow responses, you can also turn latency emulation off; for large or compressed bodies, try again after the time in `Retry-After` |
 | `413 request_too_complex` | The body has too many JSON values or form fields | Send [smaller bodies](/concepts/matching#large-bodies), or replay with the CLI |
 

@@ -30,6 +30,11 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Webhooks, compressed requests and outages
 
+- **December 25**: [mocks that keep state](/guides/testing/state). With the rule `after`, an entry answers only after
+  another one has answered in the same session: an order shows `paid` after `POST /pay`.
+- **December 25**: [compare only chosen fields](/concepts/matching#chosen-fields) with `match_on`, such as
+  `json.order.country`, whatever else a request contains. Both rules are in the API, the web app, CLI **0.20.0** and MCP
+  server **1.20.0**.
 - **December 25**: [JSON bodies are compared by their meaning](/concepts/matching#json-bodies). White space, the order
   of names and the spelling of numbers no longer cause a miss. `exact_body` compares the bytes as before. Mocks that
   were already running keep comparing bytes.

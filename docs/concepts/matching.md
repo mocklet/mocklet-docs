@@ -3,7 +3,7 @@ title: "Request matching"
 description: "How the runtime decides which recorded response answers a request, and how to ignore volatile fields."
 type: concept
 prerequisites: [/concepts/mocks]
-related: [/concepts/sequences, /guides/web/stats, /reference/runtime]
+related: [/concepts/sequences, /guides/testing/state, /guides/web/stats, /reference/runtime]
 ---
 
 # Request matching
@@ -104,7 +104,8 @@ recorded request and can name:
 When only a few fields select the response, name these instead (`match_on`), see
 [Compare only chosen fields](#chosen-fields).
 
-An entry can also answer more paths than its own (`path_pattern`), see [Path patterns](#path-patterns).
+An entry can also answer more paths than its own (`path_pattern`), see [Path patterns](#path-patterns). It can wait until
+another entry has answered (`after`), see [Mocks that keep state](/guides/testing/state).
 
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
@@ -338,6 +339,7 @@ with the reason and the difference from the closest recorded request:
 | `body_json_diff` | Top-level JSON body fields differ |
 | `body_format_only` | The JSON means the same, but its bytes differ, and the entry has `exact_body` or the mock was started before December 25, 2026 |
 | `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, or it has `body_paths` rules and the body is not JSON. The rules could not apply, and the whole body differs |
+| `after_not_reached` | The request matches, but the recorded entry answers only [after another one](/guides/testing/state), which has not answered yet in this session |
 | `match_on_mismatch` | The recorded entry has [`match_on`](#chosen-fields), and a field that it names is missing or has another value |
 | `body_undecodable` | The request body has a `Content-Encoding` that could not be [undone](#compressed-bodies), and its bytes as sent match nothing |
 | `body_hash_mismatch` | The bodies differ and cannot be compared field by field. A body over 512 KiB (decoded), sent or recorded, or one with very many values, is not compared field by field |

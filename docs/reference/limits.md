@@ -54,7 +54,7 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Body compared field by field in the reason for a miss | 512 KiB | harmockery `internal/ports/endpoint_repo.go` |
 | Emulated latency of one response | 9.5 seconds | harmockery `internal/infrastructure/config/config.go` |
 | Responses waiting on emulated latency at once | 256, then `429 too_many_requests` | harmockery `internal/infrastructure/config/defaults.go` |
-| Sessions (`X-Mocklet-Session`) per mock | 10,000; further sessions share the common counter | harmockery `docs/RUNTIME_ENDPOINT.md` |
+| Sessions (`X-Mocklet-Session`) per mock | 10,000; further sessions share the common counter, or get `429` from a mock with the rule `after` | harmockery `docs/RUNTIME_ENDPOINT.md` |
 | Session value | 1 to 64 characters: letters, digits, `-`, `_` | harmockery `docs/RUNTIME_ENDPOINT.md` |
 | Idle session forgotten after | 1 hour | harmockery `docs/RUNTIME_ENDPOINT.md` |
 | Delay before stats show a request | up to 5 seconds | harmockery `internal/infrastructure/config/defaults.go` |
