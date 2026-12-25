@@ -8,6 +8,13 @@
       "rows": [
         { "limit": "Request body of a Management API call (a [HAR](/concepts/glossary#har) upload)", "value": 104857600, "format": "bytes", "source": "deploy/nomad/harmockery.nomad.hcl (MAX_REQUEST_BODY_BYTES=100mb)" },
         { "limit": "Normalized HAR data of one mock or template revision", "value": 104857600, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultMaxHarBytes)" },
+        { "limit": "Values in an uploaded HAR or contract", "value": "ordinary files fit up to the size limit; one with an extreme number of values gets `413 request_too_complex`", "source": "internal/infrastructure/harbudget/budget.go" },
+        { "limit": "Large uploads and exports at once", "value": "shared by all accounts, with a part for each; a request waits up to 20 seconds, then `429 too_many_requests`", "source": "internal/infrastructure/harbudget/budget.go" },
+        { "limit": "`matching_rules` sent with a mock or a template", "value": 4194304, "format": "bytes", "source": "internal/adapters/http/management/handlers.go (maxMatchingRulesBytes)" },
+        { "limit": "Endpoints in an OpenAPI document or a Postman collection", "value": 20000, "format": "number", "source": "internal/app/usecases/har_budget.go (maxDocsEndpoints)" },
+        { "limit": "Fields described in one OpenAPI document", "value": "50,000, and 50,000 headers and query parameters", "source": "internal/app/openapi/limits.go" },
+        { "limit": "Contract import or patch request", "value": 10485760, "format": "bytes", "source": "internal/adapters/http/management/contract_handlers.go (defaultMaxContractBytes)" },
+        { "limit": "Nesting of an OpenAPI document that you import", "value": "200 levels", "source": "internal/infrastructure/yamlguard/guard.go" },
         { "limit": "HAR entries in a contract patch proposal", "value": "exactly 1", "source": "docs/CONTRACT_PATCHES.md" }
       ]
     },
@@ -25,8 +32,8 @@
       "title": "Runtime (mock URLs)",
       "rows": [
         { "limit": "Request body accepted by a mock", "value": 10485760, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultMaxRequestBodyBytes; runtime has no override)" },
-        { "limit": "JSON values in a request body", "value": "depends on the shape: ordinary records fit up to 10 MB, very many tiny values from about 3 MB, or tiny form fields from about 1.5 MB, get `413 request_too_complex`", "source": "internal/app/usecases/request_body_budget.go" },
-        { "limit": "Large requests at once", "value": "shared by all mocks, with a part for each; then `429 too_many_requests`", "source": "internal/app/usecases/request_body_budget.go" },
+        { "limit": "JSON values in a request body", "value": "depends on the shape: ordinary records fit up to 10 MB; a body with an extreme number of values or form fields gets `413 request_too_complex`", "source": "internal/app/usecases/request_body_budget.go" },
+        { "limit": "Large requests and responses at once", "value": "shared by all mocks, with a part for each; then `429 too_many_requests`", "source": "internal/app/usecases/request_body_budget.go" },
         { "limit": "Body compared field by field in the reason for a miss", "value": "512 KiB", "source": "internal/ports/endpoint_repo.go" },
         { "limit": "Emulated latency of one response", "value": "9.5 seconds", "source": "internal/infrastructure/config/config.go (default cap: 10 s write timeout minus a 500 ms margin)" },
         { "limit": "Responses waiting on emulated latency at once", "value": "256, then `429 too_many_requests`", "source": "internal/infrastructure/config/defaults.go (defaultRuntimeMaxDelayedInflight)" },

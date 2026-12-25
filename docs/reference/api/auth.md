@@ -229,3 +229,5 @@ optional and lists the fields that failed validation. Authentication failures:
 | `401` | `session_revoked` | The JWT was issued before a password reset. |
 | `403` | depends on the endpoint | The token is valid but your role does not allow the action, for example a workspace viewer deleting someone else's mock. |
 | `429` | `rate_limit_exceeded` | Too many requests from your account (service tokens count toward the account that owns them) or, without a valid token, from your IP. Wait for the time in `Retry-After`. |
+| `429` | `too_many_requests` | Too many large files are processed at the moment. Wait for the time in `Retry-After`. |
+| `413` | `request_too_complex` | The file has too many values to process, or the template is too large to export. See [Limits](/reference/limits#uploads). |
