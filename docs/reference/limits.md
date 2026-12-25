@@ -30,7 +30,7 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | `matching_rules` sent with a mock or a template | 4 MB | harmockery `internal/adapters/http/management/handlers.go` |
 | Endpoints in an OpenAPI document or a Postman collection | 20,000 | harmockery `internal/app/usecases/har_budget.go` |
 | Fields described in one OpenAPI document | 50,000, and 50,000 headers and query parameters | harmockery `internal/app/openapi/limits.go` |
-| Contract import or patch request | 10 MB | harmockery `internal/infrastructure/config/defaults.go` |
+| Contract import or patch request | 10 MB | harmockery `internal/adapters/http/management/contract_handlers.go` |
 | Nesting of an OpenAPI document that you import | 200 levels | harmockery `internal/infrastructure/yamlguard/guard.go` |
 | HAR entries in a contract patch proposal | exactly 1 | harmockery `docs/CONTRACT_PATCHES.md` |
 
