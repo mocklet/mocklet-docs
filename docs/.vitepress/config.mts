@@ -114,7 +114,7 @@ export default withMermaid(defineConfig({
     outline: { level: [2, 3] },
     footer: {
       message: 'Text licensed under CC BY 4.0, code examples under Apache 2.0.',
-      copyright: '<a href="https://mocklet.io">mocklet.io</a> · <a href="https://mocklet.io/privacy">Privacy</a> · <a href="https://mocklet.io/terms">Terms</a>',
+      copyright: '<a href="https://mocklet.io">mocklet.io</a> · <a href="https://mocklet.io/privacy">Privacy</a> · <a href="https://mocklet.io/terms">Terms</a> · <a href="https://status.mocklet.io">Status</a>',
     },
   },
 

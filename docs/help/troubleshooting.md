@@ -10,6 +10,8 @@ related: [/help/faq, /help/support]
 Find the symptom, then the fix. If nothing here helps, see [Support](/help/support) for what to include
 in a report.
 
+If nothing in Mocklet Cloud responds, check [status.mocklet.io](https://status.mocklet.io).
+
 ## Uploads
 
 **The upload is rejected as too large.** A HAR upload can be up to 100 MB. Most of that is usually
