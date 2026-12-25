@@ -174,6 +174,9 @@ their recorded paths are.
 
 The response is sent as recorded: the id of the recorded order stays in the body.
 
+[Browser replay](/guides/extension/replay) in extension versions up to 0.13.1 compares only the part before the first
+`*`. A pattern such as `/*/comments` for `POST` then blocks other `POST` requests to the same site.
+
 In the web app, fill in **Path pattern** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
 Local mocks need CLI v0.18.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock
 with a pattern and does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the pattern and
