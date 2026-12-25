@@ -43,6 +43,7 @@ closest recorded request. Stats can take up to 5 seconds to show a new request.
 | Query parameters missing or extra | The app adds or drops a parameter | Ignore the parameter, or record the request as the app sends it |
 | Header mismatch | `Authorization` was sent in one and not the other | Ignore `Authorization`, or record with the same sign-in state |
 | Request JSON body mismatch | A volatile field such as a request ID or a time | Ignore that body field, [also inside objects and lists](/concepts/matching#nested-json-fields) |
+| A field of `match_on` differs or is missing | No entry was recorded with this value | Record a request with the value, or [compare fewer fields](/concepts/matching#chosen-fields) |
 | JSON body formatting differs | Only key order, spaces or the spelling of a value differ | The entry has `exact_body`: remove it. A mock from before December 25, 2026 compares bytes: create it again |
 
 **Every request with `Authorization` misses.** Recent Chrome versions export HAR files without

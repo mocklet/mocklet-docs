@@ -2,7 +2,7 @@
 // so tests can tell without a network whether a request would get a recorded answer.
 // Method, path, query (without ignored names), whether Authorization is sent (unless
 // ignored) and the body (without ignored top-level JSON or multipart fields) must match.
-// JSON that no entry has byte for byte is compared by its meaning. The demo has no body_paths.
+// JSON that no entry has byte for byte is compared by its meaning. The demo has no body_paths and no match_on.
 import { readFileSync } from 'node:fs'
 
 const lower = list => new Set((list ?? []).map(name => name.toLowerCase()))
