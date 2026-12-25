@@ -78,6 +78,13 @@ See [Nested JSON fields](/concepts/matching#nested-json-fields). JSON bodies are
 [by their meaning](/concepts/matching#json-bodies); **Compare the exact bytes of the JSON body** turns that off for an
 entry without other rules about the body.
 
+When only a few fields select the response, fill in **Compare only these fields**, for example
+`json.order.country, query.page`. Nothing else in the query and the body is compared, so this rule takes the place of
+the rules that ignore parts of them. See [Compare only chosen fields](/concepts/matching#chosen-fields).
+
+When an answer depends on an earlier request, choose that request in **Answer only after**: `GET /order` shows `paid` only
+after `POST /pay`. See [Mocks that keep state](/guides/testing/state).
+
 For a webhook or a log collector that gives the same answer whatever it is sent, turn on
 **Accept any body**: the request body is no longer compared, and entries that do compare it are tried first.
 The switch is not shown for `GET` and `HEAD` entries without a body.

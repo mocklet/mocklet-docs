@@ -3,7 +3,7 @@ title: "Request matching"
 description: "How the runtime decides which recorded response answers a request, and how to ignore volatile fields."
 type: concept
 prerequisites: [/concepts/mocks]
-related: [/concepts/sequences, /guides/web/stats, /reference/runtime]
+related: [/concepts/sequences, /guides/testing/state, /guides/web/stats, /reference/runtime]
 ---
 
 # Request matching
@@ -101,7 +101,11 @@ recorded request and can name:
 - fields of a `multipart/form-data` body (`multipart_parameters`);
 - the whole body (`body: true`), see [Accept any body](#accept-any-body).
 
-An entry can also answer more paths than its own (`path_pattern`), see [Path patterns](#path-patterns).
+When only a few fields select the response, name these instead (`match_on`), see
+[Compare only chosen fields](#chosen-fields).
+
+An entry can also answer more paths than its own (`path_pattern`), see [Path patterns](#path-patterns). It can wait until
+another entry has answered (`after`), see [Mocks that keep state](/guides/testing/state).
 
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
@@ -182,6 +186,51 @@ This rule keeps the rest of the body in the comparison:
 In the web app, fill in **Ignored JSON fields** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
 Local mocks need CLI v0.19.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock
 with this rule and does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the rule.
+
+### Compare only chosen fields {#chosen-fields}
+
+Sometimes a few fields decide about the response, and the rest of the request is different on every call.
+`match_on` names the fields that count. Everything else in the query and the body is left out:
+
+```json
+{
+  "ignore": {
+    "0": { "match_on": ["json.order.customer.country", "query.page"] },
+    "1": { "match_on": ["json.order.customer.country", "query.page"] }
+  }
+}
+```
+
+If entry 0 was recorded with the country `DE` and entry 1 with `FR`, both with `?page=1`, then any order from
+France with `?page=1` gets the response of entry 1, whatever else it contains.
+
+| Field | What is compared |
+| --- | --- |
+| `json.<path>` | A field of a JSON body, by [its meaning](#json-bodies). The path is written as in [`body_paths`](#nested-json-fields), but without `[]`: `json.order.total`, `json.labels["a.b"]`. The value can be an object or a list, which is compared as a whole |
+| `query.<name>` | All values of a query parameter, in any order |
+| `form.<name>` | All values of a field of an `application/x-www-form-urlencoded` body, in any order |
+
+- Names are case-sensitive. The name after `query.` or `form.` is taken as it is: `query.filter[a.b]`.
+- An entry can have 1 to 16 fields. The recorded request must have all of them, otherwise the rule is refused with `400`.
+- A request that lacks one of the fields does not match the entry. `null` is a value.
+- The method, the path and `Authorization` still have to match.
+- `match_on` can stand with `headers` and `path_pattern`, but not with the other rules about the query or the
+  body.
+- [Redaction](/concepts/redaction) replaces values such as passwords, tokens and postal addresses with
+  `[REDACTED]`, so they cannot tell entries apart. A rule that names such a field is refused with `400`: name another
+  field, or create the mock without redaction.
+
+The [OpenAPI and Postman exports](/guides/web/templates) leave the query of such an entry out, so a request made from
+them can miss when `query.` fields are compared.
+
+Entries that compare the whole body are tried first, then those with `match_on`, the ones with more fields before the
+others (with as many fields, the one recorded first), and last those that [accept any body](#accept-any-body). Entries with the same fields and values answer
+[in turn](/concepts/sequences).
+
+In the web app, fill in **Compare only these fields** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields).
+Local mocks need CLI v0.20.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.4.0 refuses a mock
+with this rule and does not serve it: update the runner. A self-hosted server 1.4.0 refuses the rule, earlier ones
+ignore it.
 
 ### Accept any body {#accept-any-body}
 
@@ -290,6 +339,8 @@ with the reason and the difference from the closest recorded request:
 | `body_json_diff` | Top-level JSON body fields differ |
 | `body_format_only` | The JSON means the same, but its bytes differ, and the entry has `exact_body` or the mock was started before December 25, 2026 |
 | `body_rules_skipped` | The recorded entry has `body_parameters` rules, but the request body is not a JSON object or a form, or it has `body_paths` rules and the body is not JSON. The rules could not apply, and the whole body differs |
+| `after_not_reached` | The request matches, but the recorded entry answers only [after another one](/guides/testing/state), which has not answered yet in this session |
+| `match_on_mismatch` | The recorded entry has [`match_on`](#chosen-fields), and a field that it names is missing or has another value |
 | `body_undecodable` | The request body has a `Content-Encoding` that could not be [undone](#compressed-bodies), and its bytes as sent match nothing |
 | `body_hash_mismatch` | The bodies differ and cannot be compared field by field. A body over 512 KiB (decoded), sent or recorded, or one with very many values, is not compared field by field |
 
