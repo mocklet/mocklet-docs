@@ -56,10 +56,10 @@ and query parameters nobody sent are not in it. Review the document before you p
   Postman collection would become too large is refused too: `413 request_too_complex`. Its HAR can still be
   downloaded.
 - Of a template with very many different fields or very large bodies, the OpenAPI document describes a part: up to
-  1,000 fields of one object and 100 examples of one response. A warning in the document says when something is
+  1,000 fields of one object, 100 examples of one response and 50,000 fields in all. A warning in the document says when something is
   left out. A [contract patch](/guides/web/contract-patches) from such a request is refused.
 
-Self-hosted servers up to 1.3.0 have no such limits.
+These limits apply in Mocklet Cloud.
 
 ## Secrets
 

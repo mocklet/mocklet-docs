@@ -31,7 +31,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 ### Webhooks, compressed requests and outages
 
 - **December 25**: mocks answer `413` to JSON with too many values and `429` with `Retry-After` when too many
-  [large bodies](/concepts/matching#large-bodies) arrive at once, so that they cannot affect other mocks.
+  [large bodies](/concepts/matching#large-bodies) arrive at once.
 - **December 25**: uploads, contracts and [exports](/guides/web/export#very-large-templates) of files with extremely
   many values answer `413`, and `429` with `Retry-After` when too many large files are processed at once.
 - **December 24**: [set network faults in the web app](/guides/testing/network-faults#web-app), see which of them
