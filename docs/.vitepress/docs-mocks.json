@@ -2,9 +2,9 @@
   "mocks": [
     {
       "name": "mocklet-api",
-      "mock_id": "lc2se3v2kwcfaxzz",
-      "base_url": "https://lc2se3v2kwcfaxzz.mocklet.io",
-      "source_sha256": "9155b1da435bbc70a1fbe728cb94c4807af8da5cf38214d24f1015242713c48e"
+      "mock_id": "3eilwxoy7jiszik7",
+      "base_url": "https://3eilwxoy7jiszik7.mocklet.io",
+      "source_sha256": "fd9d60bf87e81d843cbfc67a7bd5bba1299afd0976433c6f174e5f4b49ac57f1"
     },
     {
       "name": "coffee-shop",
