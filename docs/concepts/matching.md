@@ -42,6 +42,7 @@ Every value counts, and so do types and the order of a list: `1` and `"1"` are d
 A body with a JSON `Content-Type` is compared this way, and any other body that is a JSON object or list,
 except forms and `multipart/*`. An entry with exactly the bytes of the request wins. When a recording holds the same data in
 several spellings, these entries answer together, [in turn](/concepts/sequences) and in the order of the recording.
+Up to 100 spellings of one body count.
 
 To compare the bytes after all, for example because your API signs the body, set `exact_body` for the entry:
 
@@ -246,7 +247,7 @@ hash keeps the calls apart, so each recorded call answers its own request. Two t
 recording and a later run:
 
 - **The request `id`.** Clients number their calls, so the ids of a new run rarely equal the recorded
-  ones and change the body hash. Ignore `id` in every JSON-RPC entry:
+  ones and change the body. Ignore `id` in every JSON-RPC entry:
   `{"ignore": {"0": {"body_parameters": ["id"]}, "1": {"body_parameters": ["id"]}}}`. Add other fields
   that change per call, such as nonces, the same way.
 - **The response `id`.** When a matched request is a single JSON-RPC 2.0 request (`jsonrpc`, `method`
