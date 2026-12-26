@@ -90,7 +90,7 @@ version and install method, with no installation ID. [Telemetry](/self-hosting/t
 
 ## Updates and support
 
-Releases are tagged `vX.Y.Z`, and the image tag drops the `v` (`mocklet/mocklet:1.5.1`). The latest
+Releases are tagged `vX.Y.Z`, and the image tag drops the `v` (`mocklet/mocklet:1.6.0`). The latest
 minor version gets bug and security fixes; the previous one gets security fixes for three months. See
 the [Support policy](/self-hosting/support-policy).
 
