@@ -20,7 +20,7 @@ attached to every release on the [releases page](https://gitlab.com/keystr0ke/mo
 ::: code-group
 
 ```sh [Linux]
-VERSION=0.19.1
+VERSION=0.22.0
 ARCH=amd64   # or arm64
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_linux_${ARCH}.tar.gz" mocklet
@@ -28,7 +28,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```sh [macOS]
-VERSION=0.19.1
+VERSION=0.22.0
 ARCH=arm64   # amd64 on Intel Macs
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_darwin_${ARCH}.tar.gz" mocklet
@@ -36,7 +36,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```powershell [Windows]
-$Version = "0.19.1"
+$Version = "0.22.0"
 $Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
 Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
 Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
@@ -44,7 +44,7 @@ Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.19.1 version
+docker run --rm keystr0ke/mocklet-cli:0.22.0 version
 ```
 
 :::
@@ -56,7 +56,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.19.1
+mocklet v0.22.0
 ```
 
 Using Docker? See [Docker](/integrations/docker) for mounting files and passing a token.
@@ -72,7 +72,7 @@ sha256sum --ignore-missing -c checksums.txt
 ```
 
 ```text
-mocklet_0.19.1_linux_amd64.tar.gz: OK
+mocklet_0.22.0_linux_amd64.tar.gz: OK
 ```
 
 On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`.

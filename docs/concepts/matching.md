@@ -109,6 +109,9 @@ another entry has answered (`after`), see [Mocks that keep state](/guides/testin
 meet a condition such as `request.json.amount > 1000` (`when`), see
 [Responses by condition](/guides/testing/conditions).
 
+One rule changes the answer instead of the key: `set` computes fields of the recorded response, only in the CLI, see
+[Computed response fields](/guides/testing/computed-fields).
+
 When a rule names a body field, the body is parsed and normalized before hashing: JSON loses the
 ignored top-level keys, form bodies (`application/x-www-form-urlencoded` and multipart) lose the ignored
 fields and are written in a canonical order. Two requests that differ only in ignored fields then match.

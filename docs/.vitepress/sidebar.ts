@@ -83,6 +83,7 @@ export const sidebar: DefaultTheme.Sidebar = [
           { text: 'Frontend development against a mock', link: '/guides/testing/frontend' },
           { text: 'Mocks that keep state', link: '/guides/testing/state' },
           { text: 'Responses by condition', link: '/guides/testing/conditions' },
+          { text: 'Computed response fields', link: '/guides/testing/computed-fields' },
           { text: 'Parallel tests on one mock', link: '/guides/testing/parallel-sessions' },
           { text: 'Network faults', link: '/guides/testing/network-faults' },
           { text: 'Keep a mock alive', link: '/guides/testing/mock-lifetime' },
