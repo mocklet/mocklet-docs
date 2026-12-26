@@ -64,8 +64,7 @@ Two licenses apply:
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted) (Helm chart, Compose and Nomad
   files, examples) are under the Apache License 2.0. You may change and redistribute them.
 - **The server image** (`mocklet/mocklet`, including the web UI) is closed source and free to use under
-  the [Mocklet Self-Hosted License](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/blob/master/EULA.md),
-  which takes effect with the first release.
+  the [Mocklet Self-Hosted License](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/blob/master/EULA.md).
 
 In short, the Self-Hosted License lets you:
 
