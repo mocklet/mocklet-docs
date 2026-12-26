@@ -3,7 +3,7 @@ title: "Responses by condition"
 description: "Choose the recorded response by a range or a combination of values: a payment above a limit is declined."
 type: guide
 prerequisites: [/concepts/matching]
-related: [/guides/testing/state, /guides/web/endpoints, /concepts/matching]
+related: [/guides/testing/state, /guides/testing/computed-fields, /guides/web/endpoints, /concepts/matching]
 ---
 
 # Responses by condition
