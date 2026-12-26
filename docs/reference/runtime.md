@@ -93,6 +93,7 @@ Errors have a JSON body with a machine-readable `code` and a `message`:
 | `400` | `invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` |
 | `429` | `too_many_sessions` | The mock has the rule [`after`](/guides/testing/state) and as many sessions as it can keep |
 | `429` | `too_many_requests` | Too many responses are waiting on emulated latency, or too many large or [compressed](/concepts/matching#compressed-bodies) requests, or large responses, are handled at the same time. `Retry-After` says when to try again |
+| `413` | `condition_too_complex` | The [conditions](/guides/testing/conditions#limits) of the mock take too much work for this request, or need a JSON body above 1 MiB |
 | `413` | `request_too_complex` | The request body has too many JSON values or form fields to compare, see [Large bodies](/concepts/matching#large-bodies) |
 | `408` | `request_timeout` | The request body did not arrive completely, or comparing it took too long |
 
