@@ -137,6 +137,8 @@ build:
   variables:
     # Full history: VitePress shows "last updated" from git.
     GIT_DEPTH: "0"
+    # A job has 2 GB; by default Node takes half of it, too little for the site.
+    NODE_OPTIONS: --max-old-space-size=1400
   script:
     - npm run build
   artifacts:
