@@ -32,7 +32,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 - **December 26**: [responses by condition](/guides/testing/conditions). With the rule `when`, an entry answers only
   requests for which a condition such as `request.json.amount > 1000` is true. In the API, the web app, CLI **0.21.0**
-  and MCP server **1.21.0**.
+  and MCP server **1.21.1**.
 - **December 25**: [mocks that keep state](/guides/testing/state). With the rule `after`, an entry answers only after
   another one has answered in the same session: an order shows `paid` after `POST /pay`.
 - **December 25**: [compare only chosen fields](/concepts/matching#chosen-fields) with `match_on`, such as
