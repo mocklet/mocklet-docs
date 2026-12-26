@@ -28,6 +28,8 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Values in an uploaded HAR or contract | ordinary files fit up to the size limit; one with an extreme number of values gets `413 request_too_complex` | harmockery `internal/infrastructure/harbudget/budget.go` |
 | Large uploads and exports at once | shared by all accounts, with a part for each; a request waits up to 20 seconds, then `429 too_many_requests` | harmockery `internal/infrastructure/harbudget/budget.go` |
 | `matching_rules` sent with a mock or a template | 4 MB | harmockery `internal/adapters/http/management/handlers.go` |
+| Conditions (`when`) in one recording | 100 different ones, 16 KB of text in total | harmockery `internal/condition/condition.go` |
+| Text of one condition | 1 KB | harmockery `internal/condition/condition.go` |
 | Endpoints in an OpenAPI document or a Postman collection | 20,000 | harmockery `internal/app/usecases/har_budget.go` |
 | Fields described in one OpenAPI document | 50,000, and 50,000 headers and query parameters | harmockery `internal/app/openapi/limits.go` |
 | Contract import or patch request | 10 MB | harmockery `internal/adapters/http/management/handlers.go` |

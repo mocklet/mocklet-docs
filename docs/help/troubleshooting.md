@@ -45,6 +45,7 @@ closest recorded request. Stats can take up to 5 seconds to show a new request.
 | Request JSON body mismatch | A volatile field such as a request ID or a time | Ignore that body field, [also inside objects and lists](/concepts/matching#nested-json-fields) |
 | A field of `match_on` differs or is missing | No entry was recorded with this value | Record a request with the value, or [compare fewer fields](/concepts/matching#chosen-fields) |
 | The entry that has to answer first has not answered yet | The entry has [`after`](/guides/testing/state), and the other request did not come in this session | Send it first, with the same `X-Mocklet-Session` |
+| The condition of the entry is not true | The entry has [`when`](/guides/testing/conditions). A comparison with a missing field is not true either | Change the condition, or add an entry without one for all other requests |
 | JSON body formatting differs | Only key order, spaces or the spelling of a value differ | The entry has `exact_body`: remove it. A mock from before December 25, 2026 compares bytes: create it again |
 
 **Every request with `Authorization` misses.** Recent Chrome versions export HAR files without
@@ -68,6 +69,7 @@ parallel, give each one its own [session](/guides/testing/parallel-sessions).
 | `400 invalid_session_header` | `X-Mocklet-Session` is not 1 to 64 letters, digits, `_` or `-` | Fix the value your tests send |
 | `429 too_many_sessions` | A mock with the rule [`after`](/guides/testing/state) has no room for a new session | Reuse sessions, or restart the mock |
 | `429 too_many_requests` | Too many slow responses at once with latency emulation on, or too many large or compressed bodies at once | Lower the parallelism; for slow responses, you can also turn latency emulation off; for large or compressed bodies, try again after the time in `Retry-After` |
+| `413 condition_too_complex` | The [conditions](/guides/testing/conditions#limits) take too long, or need a JSON body above 1 MiB | Use shorter conditions or smaller bodies |
 | `413 request_too_complex` | The body has too many JSON values or form fields | Send [smaller bodies](/concepts/matching#large-bodies), or replay with the CLI |
 
 **The browser reports a CORS error.** Mocks allow every origin, so the cause is usually elsewhere:
