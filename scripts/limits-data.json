@@ -11,6 +11,8 @@
         { "limit": "Values in an uploaded HAR or contract", "value": "ordinary files fit up to the size limit; one with an extreme number of values gets `413 request_too_complex`", "source": "internal/infrastructure/harbudget/budget.go" },
         { "limit": "Large uploads and exports at once", "value": "shared by all accounts, with a part for each; a request waits up to 20 seconds, then `429 too_many_requests`", "source": "internal/infrastructure/harbudget/budget.go" },
         { "limit": "`matching_rules` sent with a mock or a template", "value": 4194304, "format": "bytes", "source": "internal/adapters/http/management/handlers.go (maxMatchingRulesBytes)" },
+        { "limit": "Conditions (`when`) in one recording", "value": "100 different ones, 16 KB of text in total", "source": "internal/condition/condition.go" },
+        { "limit": "Text of one condition", "value": 1024, "format": "bytes", "source": "internal/condition/condition.go" },
         { "limit": "Endpoints in an OpenAPI document or a Postman collection", "value": 20000, "format": "number", "source": "internal/app/usecases/har_budget.go (maxDocsEndpoints)" },
         { "limit": "Fields described in one OpenAPI document", "value": "50,000, and 50,000 headers and query parameters", "source": "internal/app/openapi/limits.go" },
         { "limit": "Contract import or patch request", "value": 10485760, "format": "bytes", "source": "internal/adapters/http/management/handlers.go (defaultMaxContractBytes)" },
