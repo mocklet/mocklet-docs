@@ -269,6 +269,10 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.6.0** (December 26): [responses by condition](/guides/testing/conditions) with the rule `when`. Includes the web
+  UI 0.16.0 and the `mocklet/mcp` image 1.21.1 by default. No database migration. Update
+  [hybrid runners](/self-hosting/hybrid-runner) too. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.6.0).
 - **1.5.1** (December 26): [mocks that keep state](/guides/testing/state) with `after`, and
   [comparing only chosen fields](/concepts/matching#chosen-fields) with `match_on`. The limit of sessions per mock now
   counts only sessions with a request in the last hour. Includes the web UI 0.15.0 and the `mocklet/mcp` image 1.20.0 by
@@ -306,5 +310,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.5.1. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.6.0. See
   [Overview and license](/self-hosting/).
