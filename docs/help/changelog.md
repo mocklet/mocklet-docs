@@ -30,6 +30,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Webhooks, compressed requests and outages
 
+- **December 26**: [computed response fields](/guides/testing/computed-fields). With the rule `set`, the CLI fills fields
+  of a recorded response from the request: each `Idempotency-Key` gets its own id, and the same key the same id. In CLI
+  **0.22.0**; `mocklet mock serve --template` serves a stored template with such rules.
 - **December 26**: [responses by condition](/guides/testing/conditions). With the rule `when`, an entry answers only
   requests for which a condition such as `request.json.amount > 1000` is true. In the API, the web app, CLI **0.21.0**
   and MCP server **1.21.1**.
