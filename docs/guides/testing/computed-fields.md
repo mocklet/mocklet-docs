@@ -12,8 +12,8 @@ A payment service gives every payment its own id, and the same id again when a c
 recording has one id for everyone. With the rule `set`, the CLI computes fields of the recorded response for each request.
 
 ::: warning Only in the CLI
-Only `mocklet mock serve` and `mocklet replay` compute fields, from CLI v0.22.0. Mocklet Cloud stores a
-[template](/concepts/templates) with `set`, but does not start a mock from it.
+Only `mocklet mock serve` and `mocklet replay` compute fields, from CLI v0.22.0. Mocklet Cloud and
+self-hosted servers from 1.6.1 store a [template](/concepts/templates) with `set`, but do not start a mock from it.
 :::
 
 ## Compute fields of a response
@@ -121,6 +121,9 @@ Then start it on any machine where the [CLI has a token](/integrations/cli):
 ```sh
 mocklet mock serve --template <template-id>
 ```
+
+For a self-hosted server, use its address in the `curl` command, and
+[set it up in the CLI](/integrations/cli#self-hosted-servers). Otherwise the CLI looks for the template in Mocklet Cloud.
 
 The command downloads the current [revision](/concepts/templates#revisions) at the start. The latency setting of the
 template does not apply here; use `--latency-emulation`.
