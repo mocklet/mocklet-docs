@@ -13,6 +13,7 @@ build the API. Mocklet keeps its versions, asks the right people to approve each
 clients, and starts a mock that behaves as the document says. Contracts are at
 [app.mocklet.io/contracts](https://app.mocklet.io/contracts), and in the [CLI](/reference/cli/) and the
 [API](/reference/api/). [Self-hosted](/self-hosting/) servers have them from version 1.7.0, at `/contracts`.
+There, mocks without an account are off by default.
 
 ```mermaid
 flowchart LR
