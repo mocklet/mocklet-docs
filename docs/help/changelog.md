@@ -284,6 +284,13 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.7.0** (December 29): a security fix, recommended to every installation. Secrets in JSON that was recorded with
+  another content type are now redacted in the OpenAPI and Postman exports of templates. Also
+  [API contracts](/concepts/contracts) at `/contracts` of your server, with mocks, public contracts, audit events and
+  metrics; mocks without an account are [off by default](/self-hosting/security#access-control). It adds the matching rule
+  [`query`](/concepts/matching#accept-any-query) and uses the `mocklet/mcp` image 1.23.0 by default. Three database
+  migrations run at startup: back up before you upgrade. Update [hybrid runners](/self-hosting/hybrid-runner) too. See
+  the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.7.0).
 - **1.6.1** (December 26): the server stores templates with [computed response fields](/guides/testing/computed-fields)
   (`set`), which only the CLI can serve. Includes the web UI 0.17.0 and the `mocklet/mcp` image 1.22.0 by default. No
   database migration. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.6.1).
@@ -328,5 +335,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.6.1. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.7.0. See
   [Overview and license](/self-hosting/).

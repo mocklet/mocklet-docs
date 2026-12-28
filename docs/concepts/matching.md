@@ -94,6 +94,7 @@ key, a replayed request never matches. Ignore rules remove such fields from the 
 recorded request and can name:
 
 - query parameters, by name (`query_parameters`);
+- the whole query (`query: true`), see [Accept any query](#accept-any-query);
 - headers, by name (`headers`; useful for `Authorization`, the only header in the key);
 - top-level fields of a JSON object body or of a form body (`application/x-www-form-urlencoded`)
   (`body_parameters`);
@@ -258,6 +259,28 @@ Such an entry is tried last: entries of the same method and path that compare th
 In the web app, turn on **Accept any body** on the [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields). Local mocks need CLI
 v0.17.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.3.0 refuses a mock with this rule and
 does not serve it: update the runner. A self-hosted server up to 1.3.0 ignores the rule and compares the body.
+
+### Accept any query {#accept-any-query}
+
+`"query": true` leaves the whole query out of the key, so one recorded request answers any query, also none:
+
+```json
+{
+  "ignore": {
+    "0": { "query": true }
+  }
+}
+```
+
+Entries of the same path that compare the query are tried first, so a recorded `?page=2` still gets its own answer. The
+method, path, body and `Authorization` still have to match. For any query and any body, set `body: true` too.
+`query: true` cannot stand with `match_on` (`400`), and `query_parameters` do nothing next to it.
+
+The [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields) of the web app shows the rule. It has no
+switch for it: set `"anyQuery": true` in the **JSON** view. Extension versions up to 0.17.0 remove the rule when they
+save the matching rules of a template. Local mocks need CLI v0.23.0 or later. A [hybrid
+runner](/self-hosting/hybrid-runner) up to 1.6.1 refuses a mock with this rule and does not serve it: update the
+runner. Self-hosted servers have the rule from 1.7.0.
 
 ### Path patterns {#path-patterns}
 
