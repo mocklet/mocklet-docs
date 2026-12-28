@@ -2,7 +2,7 @@
 title: "From Optic"
 description: "Move from Optic to Mocklet: keep your OpenAPI file as the source of truth, replace traffic capture with HAR recordings, and use drift checks and contract patches for changes."
 type: guide
-related: [/concepts/drift, /guides/testing/drift-ci, /guides/web/contract-patches]
+related: [/concepts/drift, /guides/testing/drift-ci, /guides/web/contract-proposals]
 ---
 
 # From Optic
@@ -18,15 +18,15 @@ running until the last step.
 | --- | --- |
 | Captured traffic | A [HAR](/concepts/glossary#har) recording, kept as a file or a [template](/concepts/templates) |
 | Checking live traffic against the spec | [Drift checks](/concepts/drift#drift-checks): live responses against a recording, in CI |
-| Updating the spec from traffic | [Contract patches](/guides/web/contract-patches): a proposed change from one recorded request, reviewed and applied |
-| Breaking-change detection between spec versions | The breaking-change analysis of a contract patch, using the [oasdiff](https://github.com/oasdiff/oasdiff) rules |
+| Updating the spec from traffic | [Propose and approve changes](/guides/web/contract-proposals): a proposed change from one recorded request, reviewed and approved |
+| Breaking-change detection between spec versions | The breaking-change analysis of a proposal, using the [oasdiff](https://github.com/oasdiff/oasdiff) rules |
 | Mocks | A [mock](/concepts/mocks) built from the recording |
 
 Two differences matter:
 
 - A drift check compares live responses with a **recording**, not with the OpenAPI document. The
   recording is the baseline.
-- A contract patch is made from **one** request at a time and reviewed by a person. Nothing updates
+- A proposal from traffic is made from **one** request at a time, and people approve it. Nothing updates
   the document on its own.
 
 ## Before you start
@@ -59,14 +59,15 @@ when a field disappears, changes type, or appears unannounced.
 
 ## 3. Move the contract
 
-In a [workspace](/concepts/workspaces), import your OpenAPI file on the **Contracts** page. When a
-drift check reports an intended change, record the request and propose a patch from it. Reviewers
-see the diff and the breaking changes, accept or reject each change, and apply. See
-[Contract patches](/guides/web/contract-patches).
+Create a [contract](/guides/web/contracts-create) from your OpenAPI file, in a
+[workspace](/concepts/workspaces) or as a personal one. When a
+drift check reports an intended new field or status, record the request and propose the change from it. Reviewers
+see the marked changes and what breaks clients, comment, and approve the proposal. See
+[Propose and approve changes](/guides/web/contract-proposals).
 
-A proposal describes the operation only as the one recorded response shows it, so it can replace
-hand-written descriptions and drop `required` fields. Keep the OpenAPI file in version control and
-read the diff of every `REPLACE` before you accept it.
+A recording only adds what is missing. It keeps your descriptions and required fields, and it does not change types that are
+described already or shared models (`$ref`). When the drift check reports a changed type or a field that is gone, edit the
+contract [by hand](/guides/web/contracts-edit) and propose that.
 
 ## 4. Use the recording as a mock
 
@@ -84,4 +85,4 @@ for the next service.
 - The original OpenAPI file and Optic configuration are still in version control.
 - Each migrated service has a recording without live credentials and a scheduled drift check.
 - CI still lints the OpenAPI file and checks it for breaking changes.
-- Someone owns reviewing contract patches.
+- Someone owns reviewing proposals.

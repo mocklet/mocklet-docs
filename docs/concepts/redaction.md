@@ -185,7 +185,7 @@ Some outputs are always redacted, whatever you chose:
 
 - OpenAPI documents and Postman collections generated from a [template](/concepts/templates);
 - HARs from which an [API contract](/concepts/contracts) is created or a
-  [change of it](/guides/web/contract-patches) is proposed.
+  [change of it](/guides/web/contract-proposals#propose-from-recorded-traffic) is proposed.
 
 Each mock and template revision reports what happened as `secrets_redacted`.
 

@@ -135,8 +135,9 @@ A JSON body needs a `Content-Type` that the contract has. A client that sends JS
 
 ### Where validation works
 
-Only in Mocklet Cloud and on a self-hosted server. A [hybrid runner](/self-hosting/hybrid-runner) of version 1.7.0
-or later serves such a mock too, but always as a lenient one and without counting differences.
+Only in Mocklet Cloud and on a self-hosted server from version 1.7.0. A
+[hybrid runner](/self-hosting/hybrid-runner), also from version 1.7.0, serves such a mock too, but always as a lenient
+one and without counting differences.
 
 ## Errors when starting
 

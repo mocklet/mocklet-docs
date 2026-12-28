@@ -28,6 +28,18 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### API contracts
+
+- **December 28**: [API contracts](/concepts/contracts) at [app.mocklet.io/contracts](https://app.mocklet.io/contracts).
+  Start one from OpenAPI, Postman, a HAR file or a template, [edit it](/guides/web/contracts-edit) as a form or as code,
+  and [agree on changes](/guides/web/contract-proposals): Mocklet marks what breaks clients, people
+  [comment](/guides/web/contracts-comments) on fields and approve the next version. Contracts are also in CLI **0.23.0**
+  and MCP server **1.23.0**.
+- **December 28**: [mocks from a contract](/guides/web/contracts-spawn). A strict mock answers requests that
+  break the contract with `422` and the list of differences, and `Prefer: code=404` asks for another response.
+- **December 28**: [public contracts](/guides/web/contracts-share#make-it-public). Anybody with the link can read one and
+  start a 5-minute mock of it without an account.
+
 ### Webhooks, compressed requests and outages
 
 - **December 26**: [computed response fields](/guides/testing/computed-fields). With the rule `set`, the CLI fills fields
@@ -168,7 +180,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   `{"status":"ok"}` answer is only the fallback. See [Runtime behaviour](/reference/runtime#reserved-path).
 - **December 18**: unmatched requests no longer store the client's IP address or CDN headers, and the
   ones already stored were removed. See [Security](/help/security).
-- **December 18**: [contract patches](/guides/web/contract-patches) work from text (**Propose patch from
+- **December 18**: [contract patches](/guides/web/contract-proposals) work from text (**Propose patch from
   text**), and a patch from traffic maps `/products/1` to `/products/{id}` and merges into the existing
   operation instead of replacing it.
 - **December 18**: [mocklet.io/.well-known/security.txt](https://mocklet.io/.well-known/security.txt)
