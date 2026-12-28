@@ -10,6 +10,18 @@ related: [/concepts/how-it-works]
 Short definitions of the terms used across the Mocklet documentation. Each links to the page that
 explains it in full.
 
+## Agreed version
+
+The current version of a [contract](#contract): the first document, or the last
+proposal that got its approvals. See
+[API contracts](/concepts/contracts#versions-and-proposals).
+
+## Approver
+
+A person who may propose and approve changes of a [contract](#contract). A **viewer** reads, comments
+and starts mocks. See
+[Who can do what](/concepts/contracts#who-can-do-what).
+
 ## Baseline
 
 The recording a [drift check](#drift) compares live responses with: a HAR file or the current HAR of a
@@ -18,7 +30,7 @@ template. See [Contracts and drift](/concepts/drift#drift-checks).
 ## Breaking change
 
 A change to a [contract](#contract) that can break existing clients, such as a removed field or a new
-required parameter. Mocklet classifies [patches](#patch) as `breaking` or `non_breaking`.
+required parameter. Mocklet classifies [proposals](#proposal) as `breaking` or `non_breaking`.
 
 ## Browser replay
 
@@ -33,8 +45,14 @@ MCP server. See [Connected apps](/guides/teams/connected-apps).
 
 ## Contract
 
-An OpenAPI 3 document owned by a [workspace](#workspace), with immutable versions. See
-[Contracts and drift](/concepts/drift#contracts).
+An OpenAPI 3 document that people agree on, with versions that never change, proposals, approvals and comments. See
+[API contracts](/concepts/contracts).
+
+## Contract mock
+
+A [mock](#mock) that is started from a [contract](#contract) instead of a recording. A **strict** one refuses requests that
+differ from the contract with `422`, a **lenient** one answers them and counts the differences. See
+[Mocks from a contract](/reference/contract-mocks).
 
 ## Cross-domain group
 
@@ -48,8 +66,8 @@ The difference between how a real API answers now and how it answered when it wa
 ## HAR
 
 HTTP Archive: a JSON file with a list of HTTP requests and the responses to them. Browsers, the
-Mocklet extension and many proxies can save one. Every mock is built from a HAR. See
-[Recording a good HAR](/get-started/recording-har).
+Mocklet extension and many proxies can save one. A mock is built from a HAR or from a
+[contract](#contract). See [Recording a good HAR](/get-started/recording-har).
 
 ## Hybrid runner
 
@@ -79,7 +97,7 @@ gives assistants tools to create and inspect mocks. See [MCP server](/integratio
 
 ## Mock
 
-A running copy of a HAR with its own URL and a lifetime. See [Mocks](/concepts/mocks).
+A running copy of a HAR or a [contract](#contract) with its own URL and a lifetime. See [Mocks](/concepts/mocks).
 
 ## Mock ID
 
@@ -88,8 +106,12 @@ The identifier of a mock. It is also the first label of the mock's host name, as
 
 ## Patch
 
-A proposed set of changes to a [contract](#contract), reviewed change by change before it is applied.
-See [Contracts and drift](/concepts/drift#patches).
+The name of a [proposal](#proposal) in the API.
+
+## Proposal
+
+A changed document that becomes the next version of a [contract](#contract) when it has enough approvals. See
+[API contracts](/concepts/contracts#versions-and-proposals).
 
 ## Redaction
 

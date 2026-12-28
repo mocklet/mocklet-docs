@@ -45,23 +45,29 @@ If the recording has several responses for the request, the next one in the
 
 Browsers can call any mock from any origin ([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)).
 
-- A preflight request (`OPTIONS` with an `Origin` header) is answered by the runtime itself with
+- A preflight request (`OPTIONS` with `Origin` and `Access-Control-Request-Method`) is answered by the runtime itself with
   `204`, allowing the request's origin, the methods `GET`, `POST`, `PUT`, `PATCH`, `DELETE`,
-  `OPTIONS`, and the headers `Content-Type`, `Authorization` and `X-Mocklet-Session`, for 24 hours.
-  Recorded `OPTIONS` responses are not used for preflights.
+  `OPTIONS`, every header that the page asks for, and cookies, for 24 hours.
+  Recorded `OPTIONS` responses are not used for preflights. Any other `OPTIONS` request is matched like the rest.
 - Other requests with an `Origin` header get `Access-Control-Allow-Origin` set to that origin and
   `Access-Control-Allow-Credentials: true`, so requests with cookies work too.
+  Of the response headers that browsers hide, a script can read only `X-Mocklet-Contract-Violation`; recorded
+  `Access-Control-*` headers are not sent.
+- Every answer has `Vary: Origin`, besides a recorded `Vary`, so a browser does not reuse a cached answer for a page of another
+  origin.
 
 ```http
 OPTIONS /products/1 HTTP/1.1
 Host: abc123.mocklet.io
 Origin: https://app.example.org
 Access-Control-Request-Method: GET
+Access-Control-Request-Headers: prefer,x-api-key
 
 HTTP/2 204
 access-control-allow-origin: https://app.example.org
+access-control-allow-credentials: true
 access-control-allow-methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
-access-control-allow-headers: Content-Type, Authorization, X-Mocklet-Session
+access-control-allow-headers: prefer,x-api-key
 access-control-max-age: 86400
 ```
 
@@ -73,6 +79,7 @@ access-control-max-age: 86400
 | `Content-Type` | Decides how the body is normalized when [ignore rules](/concepts/matching#ignore-rules) name body fields |
 | `Content-Encoding` | The request body is [decoded](/concepts/matching#compressed-bodies) before it is compared |
 | `X-Mocklet-Session` | Gives the caller its own [sequence counters](/concepts/sequences#sessions-one-counter-per-test) |
+| `Prefer` | `Prefer: code=404` selects a response of a [mock from a contract](/reference/contract-mocks#which-response-it-answers) |
 | `Origin` | Turns on the CORS headers above |
 
 The extension uses further `X-Mocklet-*` headers for [browser replay](/reference/replay-protocol).
@@ -95,6 +102,7 @@ Errors have a JSON body with a machine-readable `code` and a `message`:
 | `429` | `too_many_requests` | Too many responses are waiting on emulated latency, or too many large or [compressed](/concepts/matching#compressed-bodies) requests, or large responses, are handled at the same time. `Retry-After` says when to try again |
 | `413` | `condition_too_complex` | The [conditions](/guides/testing/conditions#limits) of the mock take too much work for this request, or need a JSON body above 1 MiB |
 | `413` | `request_too_complex` | The request body has too many JSON values or form fields to compare, see [Large bodies](/concepts/matching#large-bodies) |
+| `422` | `contract_violation` (in `error`) | The request differs from the contract of a [strict mock](/reference/contract-mocks#validation) |
 | `408` | `request_timeout` | The request body did not arrive completely, or comparing it took too long |
 
 The local runtime of the CLI (`mocklet mock serve`, 0.8.0 or later) answers an unmatched request

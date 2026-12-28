@@ -320,9 +320,10 @@
         "Authorization"
       ],
       "body_parameters": [
-        "base_version",
-        "har",
-        "document"
+        "name",
+        "visibility",
+        "min_approvals",
+        "workspace_id"
       ]
     },
     "49": {
@@ -333,9 +334,6 @@
     "50": {
       "headers": [
         "Authorization"
-      ],
-      "body_parameters": [
-        "decisions"
       ]
     },
     "51": {
@@ -343,10 +341,183 @@
         "Authorization"
       ],
       "body_parameters": [
-        "base_version"
+        "base_version",
+        "har",
+        "document",
+        "supersedes",
+        "title",
+        "apply_when_approved"
       ]
     },
     "52": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "53": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "decisions"
+      ]
+    },
+    "54": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "base_version"
+      ]
+    },
+    "55": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "56": {
+      "headers": [
+        "Authorization"
+      ],
+      "multipart_parameters": [
+        "name",
+        "source",
+        "workspace_id",
+        "template_id",
+        "file"
+      ]
+    },
+    "57": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "version",
+        "patch_id",
+        "validation",
+        "ttl_seconds"
+      ]
+    },
+    "58": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "59": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "60": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "61": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "62": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "63": {
+      "query_parameters": [
+        "state"
+      ],
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "64": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "json_pointer",
+        "label",
+        "body"
+      ]
+    },
+    "65": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "body"
+      ]
+    },
+    "66": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "67": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "68": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "69": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "70": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "role"
+      ]
+    },
+    "71": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "72": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "73": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "email",
+        "role"
+      ]
+    },
+    "74": {
+      "headers": [
+        "Authorization"
+      ]
+    },
+    "75": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "token"
+      ]
+    },
+    "76": {
+      "headers": [
+        "Authorization"
+      ],
+      "body_parameters": [
+        "token"
+      ]
+    },
+    "77": {
       "query_parameters": [
         "workspace_id",
         "ttl_seconds",
@@ -368,7 +539,7 @@
         "log"
       ]
     },
-    "53": {
+    "78": {
       "query_parameters": [
         "workspace_id",
         "limit",
@@ -378,7 +549,7 @@
         "Authorization"
       ]
     },
-    "54": {
+    "79": {
       "query_parameters": [
         "workspace_id",
         "ttl_seconds",
@@ -399,12 +570,12 @@
         "fault_rules"
       ]
     },
-    "55": {
+    "80": {
       "headers": [
         "Authorization"
       ]
     },
-    "56": {
+    "81": {
       "headers": [
         "Authorization"
       ],
@@ -412,22 +583,22 @@
         "ttl_seconds"
       ]
     },
-    "57": {
+    "82": {
       "headers": [
         "Authorization"
       ]
     },
-    "58": {
+    "83": {
       "headers": [
         "Authorization"
       ]
     },
-    "59": {
+    "84": {
       "headers": [
         "Authorization"
       ]
     },
-    "60": {
+    "85": {
       "headers": [
         "Authorization"
       ],
@@ -435,17 +606,17 @@
         "fault_rules"
       ]
     },
-    "61": {
+    "86": {
       "headers": [
         "Authorization"
       ]
     },
-    "62": {
+    "87": {
       "headers": [
         "Authorization"
       ]
     },
-    "63": {
+    "88": {
       "query_parameters": [
         "history_limit",
         "summary_only",
@@ -457,12 +628,12 @@
         "Authorization"
       ]
     },
-    "64": {
+    "89": {
       "headers": [
         "Authorization"
       ]
     },
-    "65": {
+    "90": {
       "query_parameters": [
         "workspace_id",
         "limit"
@@ -471,7 +642,7 @@
         "Authorization"
       ]
     },
-    "66": {
+    "91": {
       "headers": [
         "Authorization"
       ],
@@ -488,7 +659,7 @@
         "redact_headers"
       ]
     },
-    "67": {
+    "92": {
       "headers": [
         "Authorization"
       ],
@@ -505,12 +676,12 @@
         "matching_rules"
       ]
     },
-    "68": {
+    "93": {
       "headers": [
         "Authorization"
       ]
     },
-    "69": {
+    "94": {
       "headers": [
         "Authorization"
       ],
@@ -524,12 +695,12 @@
         "replay"
       ]
     },
-    "70": {
+    "95": {
       "headers": [
         "Authorization"
       ]
     },
-    "71": {
+    "96": {
       "query_parameters": [
         "format"
       ],
@@ -537,22 +708,22 @@
         "Authorization"
       ]
     },
-    "72": {
+    "97": {
       "headers": [
         "Authorization"
       ]
     },
-    "73": {
+    "98": {
       "headers": [
         "Authorization"
       ]
     },
-    "74": {
+    "99": {
       "headers": [
         "Authorization"
       ]
     },
-    "75": {
+    "100": {
       "headers": [
         "Authorization"
       ],
@@ -563,7 +734,7 @@
         "redact_headers"
       ]
     },
-    "76": {
+    "101": {
       "headers": [
         "Authorization"
       ],
@@ -574,7 +745,7 @@
         "matching_rules"
       ]
     },
-    "77": {
+    "102": {
       "query_parameters": [
         "format"
       ],
@@ -582,17 +753,17 @@
         "Authorization"
       ]
     },
-    "78": {
+    "103": {
       "headers": [
         "Authorization"
       ]
     },
-    "79": {
+    "104": {
       "headers": [
         "Authorization"
       ]
     },
-    "80": {
+    "105": {
       "headers": [
         "Authorization"
       ],
@@ -607,7 +778,7 @@
         "time_ms"
       ]
     },
-    "81": {
+    "106": {
       "headers": [
         "Authorization"
       ],
@@ -623,12 +794,12 @@
         "replace_links"
       ]
     },
-    "82": {
+    "107": {
       "headers": [
         "Authorization"
       ]
     },
-    "83": {
+    "108": {
       "headers": [
         "Authorization"
       ],
@@ -640,7 +811,7 @@
         "fault_rules"
       ]
     },
-    "84": {
+    "109": {
       "headers": [
         "Authorization"
       ],
@@ -648,27 +819,27 @@
         "expires_in_seconds"
       ]
     },
-    "85": {
+    "110": {
       "headers": [
         "Authorization"
       ]
     },
-    "86": {
+    "111": {
       "headers": [
         "Authorization"
       ]
     },
-    "87": {
+    "112": {
       "headers": [
         "Authorization"
       ]
     },
-    "88": {
+    "113": {
       "headers": [
         "Authorization"
       ]
     },
-    "89": {
+    "114": {
       "query_parameters": [
         "history_limit",
         "summary_only",
@@ -680,12 +851,12 @@
         "Authorization"
       ]
     },
-    "90": {
+    "115": {
       "headers": [
         "Authorization"
       ]
     },
-    "91": {
+    "116": {
       "headers": [
         "Authorization"
       ],
@@ -694,7 +865,7 @@
         "description"
       ]
     },
-    "92": {
+    "117": {
       "query_parameters": [
         "limit"
       ],
@@ -702,7 +873,7 @@
         "Authorization"
       ]
     },
-    "93": {
+    "118": {
       "headers": [
         "Authorization"
       ],
@@ -711,7 +882,7 @@
         "expires_in_seconds"
       ]
     },
-    "94": {
+    "119": {
       "query_parameters": [
         "limit"
       ],
@@ -719,12 +890,12 @@
         "Authorization"
       ]
     },
-    "95": {
+    "120": {
       "headers": [
         "Authorization"
       ]
     },
-    "96": {
+    "121": {
       "query_parameters": [
         "cursor",
         "limit"
@@ -733,7 +904,7 @@
         "Authorization"
       ]
     },
-    "97": {
+    "122": {
       "headers": [
         "Authorization"
       ],
@@ -742,12 +913,12 @@
         "expires_in_seconds"
       ]
     },
-    "98": {
+    "123": {
       "headers": [
         "Authorization"
       ]
     },
-    "99": {
+    "124": {
       "query_parameters": [
         "cursor",
         "limit"
@@ -756,17 +927,17 @@
         "Authorization"
       ]
     },
-    "100": {
+    "125": {
       "headers": [
         "Authorization"
       ]
     },
-    "101": {
+    "126": {
       "headers": [
         "Authorization"
       ]
     },
-    "102": {
+    "127": {
       "headers": [
         "Authorization"
       ],
@@ -774,7 +945,7 @@
         "changes"
       ]
     },
-    "103": {
+    "128": {
       "headers": [
         "Authorization"
       ],
@@ -782,7 +953,7 @@
         "settings"
       ]
     },
-    "104": {
+    "129": {
       "query_parameters": [
         "limit",
         "cursor",
@@ -796,27 +967,27 @@
         "Authorization"
       ]
     },
-    "105": {
+    "130": {
       "headers": [
         "Authorization"
       ]
     },
-    "106": {
+    "131": {
       "headers": [
         "Authorization"
       ]
     },
-    "107": {
+    "132": {
       "headers": [
         "Authorization"
       ]
     },
-    "108": {
+    "133": {
       "headers": [
         "Authorization"
       ]
     },
-    "109": {
+    "134": {
       "headers": [
         "Authorization"
       ],

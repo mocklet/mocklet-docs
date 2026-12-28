@@ -10,7 +10,7 @@ related: [/guides/teams/workspaces, /guides/teams/service-tokens]
 
 Everything you create in Mocklet belongs either to you or to a workspace. A workspace is shared space
 for a team: its [mocks](/concepts/mocks), [templates](/concepts/templates) and
-[contracts](/concepts/drift#contracts) are visible to every member.
+[contracts](/concepts/contracts) are visible to every member.
 
 ## Personal or shared
 
@@ -36,7 +36,8 @@ curl -X POST "https://api.mocklet.io/api/v1/mocks?ttl_seconds=86400&workspace_id
 
 :::
 
-Contracts exist only in workspaces.
+A [contract](/concepts/contracts) can also be shared with single people, by an invitation to that contract, or be public.
+They see this contract and nothing else of the workspace.
 
 ## Roles
 
@@ -49,13 +50,18 @@ Each member has one role. A workspace can have several owners.
 | Extend, restart or delete mocks they created | ✓ | ✓ | ✓ |
 | Extend, restart or delete any workspace mock | ✓ | ✓ | |
 | Create mocks from a HAR, create and change templates | ✓ | ✓ | |
-| Import contracts, propose, review and apply patches | ✓ | ✓ | |
+| Comment on contracts and start mocks from them | ✓ | ✓ | ✓ |
+| Create contracts, propose and approve changes | ✓ | ✓ | |
+| Set visibility, minimum of approvals and people of any workspace contract | ✓ | | |
 | Create runner tokens for [hybrid runners](/self-hosting/hybrid-runner) | ✓ | ✓ | |
 | Invite people, change roles, remove members | ✓ | | |
 | Rename or delete the workspace | ✓ | | |
 
 The viewer role suits people who use mocks without changing them: a tester who spawns a fresh mock
 for each run, or a teammate who reads the stats.
+
+In a contract, owners and editors are **approvers** and viewers are **viewers**. The creator of a contract manages it too,
+whatever their role. See [Who can do what](/concepts/contracts#who-can-do-what).
 
 ## Invitations
 

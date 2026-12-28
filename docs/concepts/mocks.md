@@ -29,11 +29,12 @@ The full list is in the [API reference](/reference/api/).
 
 ## Creating a mock
 
-A mock is always built from a [HAR](/concepts/glossary#har). You can:
+A mock is built from a [HAR](/concepts/glossary#har) or from an [API contract](/concepts/contracts). You can:
 
 - upload a HAR in the [web app](/guides/web/create-mock) or with the [CLI](/integrations/cli);
 - spawn a mock from a [template](/concepts/templates), which keeps the HAR for reuse;
-- send a HAR to the API.
+- send a HAR to the API;
+- start a version or a proposal of a contract, see [Mocks from a contract](/reference/contract-mocks).
 
 `$MOCKLET_TOKEN` in the examples is your API token: see [Service users and tokens](/guides/teams/service-tokens).
 
