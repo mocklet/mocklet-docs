@@ -7,7 +7,7 @@ related: [/get-started/web, /concepts/redaction, /guides/cli/record]
 
 # Recording a good HAR
 
-A [HAR](/concepts/glossary#har) file is the input for every mock. Mocklet can answer only what the file
+A [HAR](/concepts/glossary#har) file is the input for every mock of recorded traffic. Mocklet can answer only what the file
 recorded, so a good recording is one that has every request your app will send, with the full
 responses, and nothing private.
 

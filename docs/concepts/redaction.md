@@ -184,7 +184,8 @@ setting, so that the placeholders and live values are treated alike.
 Some outputs are always redacted, whatever you chose:
 
 - OpenAPI documents and Postman collections generated from a [template](/concepts/templates);
-- HARs used to propose [contract patches](/guides/web/contract-patches).
+- HARs from which an [API contract](/concepts/contracts) is created or a
+  [change of it](/guides/web/contract-patches) is proposed.
 
 Each mock and template revision reports what happened as `secrets_redacted`.
 

@@ -33,14 +33,15 @@
     {
       "title": "Contracts",
       "rows": [
-        {"limit": "Responses in a recording or template that becomes a contract", "value": 100000, "format": "number", "source": "internal/app/usecases/contract_sources.go"},
+        {"limit": "Document made from a recording or a template", "value": "10 MB; then `413 request_too_complex`", "source": "internal/app/usecases/contract_sources.go"},
+        {"limit": "Responses in a recording that becomes a contract", "value": "100,000; then `413 request_too_complex`", "source": "internal/app/usecases/contract_sources.go"},
         {"limit": "Minimum of approvals", "value": "1 to 20", "source": "internal/domain/contract.go"},
         {"limit": "Comment", "value": "4,000 bytes", "source": "internal/app/usecases/contract_comments.go"},
         {"limit": "Comments of one contract", "value": "5,000, with 4 MB of text; then `409 contract_comments_full`", "source": "internal/app/usecases/contract_comments.go"},
         {"limit": "Pending invitations of one contract", "value": 100, "format": "number", "source": "internal/app/usecases/contract_invitations.go"},
-        {"limit": "Invitations by one person to contracts", "value": "200 a day, 5 of them to one address", "source": "internal/app/usecases/contract_invitations.go"},
+        {"limit": "Invitations by one person to contracts", "value": "200 a day, 5 of them to one address, a minute apart for the same contract", "source": "internal/app/usecases/contract_invitations.go"},
         {"limit": "Lifetime of an invitation", "value": "7 days", "source": "internal/app/usecases/workspace_invitations.go"},
-        {"limit": "Contract started as a mock", "value": "1,000 paths with parameters, and 5,000 responses with 10 MB in total; then `422 contract_not_mockable`", "source": "docs/CONTRACT_PATCHES.md"},
+        {"limit": "Contract started as a mock", "value": "1,000 paths with parameters, 16 parameters in a path, 100 statuses of an operation, and 5,000 responses with 10 MB in total; then `422 contract_not_mockable`", "source": "docs/CONTRACT_PATCHES.md"},
         {"limit": "Schemas of one operation in a [strict mock](/reference/contract-mocks#validation)", "value": "about 1 MB; 64 MB for all operations", "source": "docs/CONTRACT_PATCHES.md"},
         {"limit": "Mock of a public contract without an account", "value": "5 minutes, one at a time for an IP address (IPv6: a /64 network), 50 at a time for a contract", "source": "internal/infrastructure/config/defaults.go"}
       ]

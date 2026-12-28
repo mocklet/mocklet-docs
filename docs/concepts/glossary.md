@@ -12,12 +12,14 @@ explains it in full.
 
 ## Agreed version
 
-The current version of a [contract](#contract): the last document that got its approvals. See
+The current version of a [contract](#contract): the first document, or the last
+proposal that got its approvals. See
 [API contracts](/concepts/contracts#versions-and-proposals).
 
 ## Approver
 
-A person who may propose and approve changes of a [contract](#contract). A **viewer** reads and comments. See
+A person who may propose and approve changes of a [contract](#contract). A **viewer** reads, comments
+and starts mocks. See
 [Who can do what](/concepts/contracts#who-can-do-what).
 
 ## Baseline
@@ -64,8 +66,8 @@ The difference between how a real API answers now and how it answered when it wa
 ## HAR
 
 HTTP Archive: a JSON file with a list of HTTP requests and the responses to them. Browsers, the
-Mocklet extension and many proxies can save one. Every mock is built from a HAR. See
-[Recording a good HAR](/get-started/recording-har).
+Mocklet extension and many proxies can save one. A mock is built from a HAR or from a
+[contract](#contract). See [Recording a good HAR](/get-started/recording-har).
 
 ## Hybrid runner
 
@@ -95,7 +97,7 @@ gives assistants tools to create and inspect mocks. See [MCP server](/integratio
 
 ## Mock
 
-A running copy of a HAR with its own URL and a lifetime. See [Mocks](/concepts/mocks).
+A running copy of a HAR or a [contract](#contract) with its own URL and a lifetime. See [Mocks](/concepts/mocks).
 
 ## Mock ID
 

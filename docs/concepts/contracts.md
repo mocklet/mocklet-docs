@@ -28,8 +28,8 @@ flowchart LR
 | Source | What version 1 contains |
 | --- | --- |
 | Nothing | An empty document, to be written in the editor |
-| An OpenAPI 3 document or a Postman collection | The document, written as OpenAPI in YAML |
-| A [HAR](/concepts/glossary#har) | Every recorded request as an operation, with schemas inferred from the bodies. Secrets are [redacted](/concepts/redaction) first, and the recording is not kept |
+| An OpenAPI 3 document or a Postman collection | The document, written as OpenAPI in YAML. Postman collections work in the web app and the API |
+| A [HAR](/concepts/glossary#har) | An operation for each method and path that was recorded, with schemas inferred from the bodies. Secrets are [redacted](/concepts/redaction) first, and the recording is not kept |
 | A [template](/concepts/templates) | The same, made from the current revision. Later revisions do not change the contract |
 
 A contract that comes from a recording says what the API did, not what it means. Descriptions, required fields and
@@ -39,17 +39,23 @@ limits are yours to add.
 
 A version never changes. To change a contract, propose a complete new document:
 
-- A contract has at most one **open proposal**. Another one takes its place only when it names the proposal that it
-  replaces, and the approvals start again.
+- A contract has at most one **open proposal**. Another one has to name the proposal that it replaces, otherwise it
+  is refused with `409 open_patch_exists`. The approvals then start again.
 - A proposal belongs to the version it was made from. If the contract has a newer version by then, the proposal is
-  refused with `version_conflict`, so nobody undoes the change of somebody else without noticing.
+  refused with `409 version_conflict`, so nobody undoes the change of somebody else without noticing.
 - Mocklet compares the proposal with the current version by the rules of
   [oasdiff](https://github.com/oasdiff/oasdiff) and marks it as [breaking](/concepts/glossary#breaking-change) or not.
   This informs people; it does not block anything.
 
+::: warning Direct calls of the API
+With a minimum of 1 approval, a request without `"apply_when_approved": true` replaces the open proposal of anybody
+without naming it. The web app, the CLI and the MCP server always send that field; send it in your own calls too.
+:::
+
 | Status | Meaning |
 | --- | --- |
-| `draft`, `reviewed` | Open |
+| `draft` | Open |
+| `reviewed` | Open, and each of its changes was accepted or rejected in a review |
 | `applied` | Became a version |
 | `superseded` | Replaced by another proposal |
 | `withdrawn` | Closed by its author or by those who manage the contract |
@@ -59,16 +65,19 @@ A version never changes. To change a contract, propose a complete new document:
 
 Each contract has a **minimum of approvals**, 1 by default. When a proposal has that many, it becomes the next version.
 
-- The author's own approval counts. With a minimum of 1, a change by an approver is applied when it is saved.
+- The author's own approval counts. With a minimum of 1, a change by an approver becomes a version at once, in the web
+  app and with `mocklet contract propose`. A call of the API does this with `"apply_when_approved": true`.
 - Only approvals by people who are approvers at that moment count.
 - Only signed-in people approve. A proposal made with a [service token](/concepts/glossary#service-token) or by an
   AI assistant starts without approvals and waits for a person.
 - Lowering the minimum applies an open proposal that has enough approvals already.
+- With a minimum of 1, a proposal can also be reviewed change by change: only the accepted changes become the version.
+  With a higher minimum such a review gets `409 approvals_required`, because people approve the whole document.
 
 ## Who can do what
 
-People get access to a contract from its [workspace](/concepts/workspaces) or by an invitation to this one contract.
-A contract without a workspace is personal: only its creator and invited people see it. The highest role counts.
+People get access to a contract from its [workspace](/concepts/workspaces) or by an invitation to this one contract
+as an approver or a viewer. A contract without a workspace is personal: only its creator and invited people see it. The highest role counts.
 
 | Action | Creator, workspace owner | Approver | Viewer | Anybody, if public |
 | --- | :---: | :---: | :---: | :---: |
@@ -76,18 +85,24 @@ A contract without a workspace is personal: only its creator and invited people 
 | Start a mock from it | ✓ | ✓ | ✓ | ✓ |
 | Write, resolve and reopen comments | ✓ | ✓ | ✓ | |
 | Propose and approve changes | ✓ | ✓ | | |
+| Withdraw a proposal, delete a comment | ✓ | their own | their own comments | |
 | Invite people, set the minimum and the visibility, delete the contract | ✓ | | | |
 
 Workspace editors are approvers, and workspace viewers are viewers. The creator of a contract in a workspace has the
 rights of the creator while they are a member of the workspace.
 
-An **internal** contract, the default, answers `404` to everybody else, as if it did not exist. Anybody with the link
+A [service token](/concepts/glossary#service-token) can read contracts, propose changes, comment and start mocks.
+Approving, withdrawing, settings, invitations and deleting the contract need a signed-in person.
+
+An **internal** contract, the default, answers everybody else as if it did not exist: `404` with an account, `401`
+without one. Anybody with the link
 can read a **public** contract, also without an account; they do not see email addresses.
 
 ## Comments
 
 A comment belongs to an endpoint, a field or another part of the document, and starts a thread that people answer,
-resolve and reopen. When a later version no longer has that part, the thread stays in the list as **outdated**.
+resolve and reopen. When a later version no longer has that part, the web app keeps the thread in the list and marks it
+as **outdated**.
 
 ## Mocks from a contract
 

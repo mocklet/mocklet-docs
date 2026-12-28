@@ -47,21 +47,25 @@ Browsers can call any mock from any origin ([CORS](https://developer.mozilla.org
 
 - A preflight request (`OPTIONS` with an `Origin` header) is answered by the runtime itself with
   `204`, allowing the request's origin, the methods `GET`, `POST`, `PUT`, `PATCH`, `DELETE`,
-  `OPTIONS`, and the headers `Content-Type`, `Authorization` and `X-Mocklet-Session`, for 24 hours.
+  `OPTIONS`, every header that the page asks for, and cookies, for 24 hours.
   Recorded `OPTIONS` responses are not used for preflights.
 - Other requests with an `Origin` header get `Access-Control-Allow-Origin` set to that origin and
   `Access-Control-Allow-Credentials: true`, so requests with cookies work too.
+  Of the response headers that browsers hide, a script can read only `X-Mocklet-Contract-Violation`; recorded
+  `Access-Control-*` headers are not sent.
 
 ```http
 OPTIONS /products/1 HTTP/1.1
 Host: abc123.mocklet.io
 Origin: https://app.example.org
 Access-Control-Request-Method: GET
+Access-Control-Request-Headers: prefer,x-api-key
 
 HTTP/2 204
 access-control-allow-origin: https://app.example.org
+access-control-allow-credentials: true
 access-control-allow-methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
-access-control-allow-headers: Content-Type, Authorization, X-Mocklet-Session
+access-control-allow-headers: prefer,x-api-key
 access-control-max-age: 86400
 ```
 

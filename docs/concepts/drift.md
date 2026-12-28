@@ -59,7 +59,7 @@ because the API changed on purpose, one recorded request can propose the change:
 2. Mocklet infers the path, parameters and schemas, compares them with the current version and lists each change as `add`,
    `replace` or `remove` at a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901), and whether the result is `breaking` or
    `non_breaking`.
-3. People review the proposal. Agreed, it becomes the next version.
+3. People review the proposal. With enough approvals it becomes the next version.
 
 The steps in the web app are in [Contract patches](/guides/web/contract-patches), and the rules for approvals in
 [API contracts](/concepts/contracts#approvals).
