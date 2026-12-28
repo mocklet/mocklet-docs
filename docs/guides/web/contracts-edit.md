@@ -36,6 +36,8 @@ a change of a model. What the form cannot change, such as limits and patterns, i
 **Split** shows the code beside the form, in windows that are at least 1280 pixels wide, and **Code** shows it alone. Choose
 the current endpoint or the **Whole document**, and **YAML** or **JSON**.
 
+![POST /orders in Split: the form on the left, the same endpoint as YAML on the right](/screenshots/web/contract-edit.webp)
+
 While the code cannot be read, the form waits and says where the problem is. **Revert the code** goes back to the last state
 that could be read. Comments in YAML are not stored: put what people should know into a `description`.
 

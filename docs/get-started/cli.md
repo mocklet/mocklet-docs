@@ -47,7 +47,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.22.0
+mocklet v0.23.0
 ```
 
 ## 2. Sign in

@@ -14,6 +14,8 @@ version.
 Open [app.mocklet.io/contracts](https://app.mocklet.io/contracts) and choose **New contract**. The section
 **Contracts** in the main window of Mocklet has the same button.
 
+![The New contract page with four things to start from, the workspace and the name](/screenshots/web/contract-create.webp)
+
 ## 1. Choose what to start from
 
 | Start from | You need |

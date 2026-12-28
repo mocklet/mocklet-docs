@@ -32,6 +32,8 @@ withdraw it.
   [oasdiff](https://github.com/oasdiff/oasdiff). A change that may break some clients has the tag **warning**. Neither
   blocks anything: people decide.
 
+![A proposal in which total changed from integer to string and the field table was added](/screenshots/web/contract-proposal.webp)
+
 Ask about a field with a [comment](/guides/web/contracts-comments), or try the change:
 [**Spawn Mock**](/guides/web/contracts-spawn) starts a mock of the proposal.
 

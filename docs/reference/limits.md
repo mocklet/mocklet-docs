@@ -116,7 +116,7 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | OAuth consent page valid for | 10 minutes | harmockery `internal/app/oauthserver/service.go` |
 | OAuth protocol requests (`auth.mocklet.io/oauth/*`) per IP address | 100 per second | harmockery `cmd/internal/roles/auth/oauth.go` |
 
-Server values are from harmockery `90862ae` and mocklet-mcp `v1.6.0`.
+Server values are from harmockery `9b6bc8e4` and mocklet-mcp `v1.6.0`.
 <!-- limits:end -->
 
 ## Need more?

@@ -23,6 +23,8 @@ or data made up from its schemas, and tells you when a request breaks the contra
 
 The dialog shows the address of the mock and commands to try it. They are for a Unix shell, not for PowerShell.
 
+![The dialog Spawn a mock from this contract, with the version, Strict or Lenient, and the lifetime](/screenshots/web/contract-spawn.webp)
+
 The mock is a snapshot: changes that are not saved are not in it, and later versions do not reach it.
 
 ## Use it

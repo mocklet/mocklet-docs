@@ -11,6 +11,8 @@ related: [/guides/teams/workspaces, /guides/web/contract-proposals, /concepts/wo
 **Share** in the header of a [contract](/concepts/contracts) decides who can do what. Only the creator and the owners of its
 workspace have this button. Changes apply at once, except the number of approvals, which needs **Set**.
 
+![The Share dialog with the visibility, the number of approvals, the people and the workspace](/screenshots/web/contract-share.webp)
+
 ## Invite a person
 
 People do not need to be members of your workspace, and do not need an account yet.

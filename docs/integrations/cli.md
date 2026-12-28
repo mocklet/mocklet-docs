@@ -56,7 +56,7 @@ mocklet version
 ```
 
 ```text
-mocklet v0.22.0
+mocklet v0.23.0
 ```
 
 Using Docker? See [Docker](/integrations/docker) for mounting files and passing a token.
@@ -72,7 +72,7 @@ sha256sum --ignore-missing -c checksums.txt
 ```
 
 ```text
-mocklet_0.22.0_linux_amd64.tar.gz: OK
+mocklet_0.23.0_linux_amd64.tar.gz: OK
 ```
 
 On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`.
