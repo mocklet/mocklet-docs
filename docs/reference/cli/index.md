@@ -294,6 +294,7 @@ mocklet contract export <contract-id> [flags]
 | `--format` | `string` | OpenAPI format: yaml\|json (default `yaml`) |
 | `-o`, `--output-file` | `string` | Write the document to a file instead of stdout |
 | `--proposal` | `string` | ID of the proposal to export instead of a version |
+| `--version` | `int` | Version to export (default `the current one`) |
 
 #### mocklet contract get
 
@@ -347,6 +348,7 @@ mocklet contract spawn <contract-id> [flags]
 | `--lenient` | - | Answer requests that differ from the contract |
 | `--proposal` | `string` | ID of the open proposal to spawn instead of a version |
 | `--ttl-seconds` | `int` | Mock time-to-live in seconds (default `1 hour`) |
+| `--version` | `int` | Version to spawn (default `the current one`) |
 
 ### mocklet drift
 

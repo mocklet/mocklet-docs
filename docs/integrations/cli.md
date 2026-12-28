@@ -20,7 +20,7 @@ attached to every release on the [releases page](https://gitlab.com/keystr0ke/mo
 ::: code-group
 
 ```sh [Linux]
-VERSION=0.22.0
+VERSION=0.23.0
 ARCH=amd64   # or arm64
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_linux_${ARCH}.tar.gz" mocklet
@@ -28,7 +28,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```sh [macOS]
-VERSION=0.22.0
+VERSION=0.23.0
 ARCH=arm64   # amd64 on Intel Macs
 curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_${ARCH}.tar.gz"
 tar -xzf "mocklet_${VERSION}_darwin_${ARCH}.tar.gz" mocklet
@@ -36,7 +36,7 @@ sudo install mocklet /usr/local/bin/
 ```
 
 ```powershell [Windows]
-$Version = "0.22.0"
+$Version = "0.23.0"
 $Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
 Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
 Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
@@ -44,7 +44,7 @@ Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.22.0 version
+docker run --rm keystr0ke/mocklet-cli:0.23.0 version
 ```
 
 :::
