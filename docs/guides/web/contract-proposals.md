@@ -81,10 +81,15 @@ jq '.log.entries |= [.[] | select(.request.method == "GET" and (.request.url | e
 The recorded `/products/1` is matched to `/products/{id}` of the contract, and the texts that you wrote stay. Mocklet
 [redacts](/concepts/redaction) the recording before it infers anything.
 
-::: warning Shared models are not changed
-A recording adds fields only to schemas that are written in the endpoint itself. It does not change shared models
-(`$ref`), or schemas with `oneOf`, `anyOf` or `allOf`; Mocklet then says that the recording adds nothing. Contracts that were
-made from a recording describe most objects as models, so add such a field [by hand](/guides/web/contracts-edit).
+::: warning A recording only adds what is missing
+Mocklet says that there is nothing to add from the recording, even if the recorded answer differs, when the difference is in:
+
+- a type that is described already, for example a `string` that is now a number;
+- a shared model (`$ref`), or a schema with `oneOf`, `anyOf` or `allOf`;
+- a response that the contract describes only as `2XX` or `default`.
+
+Make such a change [by hand](/guides/web/contracts-edit). Contracts that were made from a recording describe most objects as
+models, so this happens often with them.
 :::
 
 To notice that the API changed without recording by hand, run [drift checks in CI](/guides/testing/drift-ci).

@@ -61,12 +61,13 @@ when a field disappears, changes type, or appears unannounced.
 
 Create a [contract](/guides/web/contracts-create) from your OpenAPI file, in a
 [workspace](/concepts/workspaces) or as a personal one. When a
-drift check reports an intended change, record the request and propose the change from it. Reviewers
+drift check reports an intended new field or status, record the request and propose the change from it. Reviewers
 see the marked changes and what breaks clients, comment, and approve the proposal. See
 [Propose and approve changes](/guides/web/contract-proposals).
 
-A recording keeps your descriptions and required fields, and does not change shared models (`$ref`): add new
-fields of those by hand.
+A recording only adds what is missing. It keeps your descriptions and required fields, and it does not change types that are
+described already or shared models (`$ref`). When the drift check reports a changed type or a field that is gone, edit the
+contract [by hand](/guides/web/contracts-edit) and propose that.
 
 ## 4. Use the recording as a mock
 

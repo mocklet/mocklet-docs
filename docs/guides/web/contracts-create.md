@@ -47,7 +47,8 @@ just the endpoints and models with something to add. This filter is on when the 
 
 Check these by hand, because they are guesses from the recorded examples:
 
-- which fields are required: a field counts as required only when at least two recorded objects have it;
+- which fields are required: a field counts as required only when there are at least two recorded objects and
+  all of them have it;
 - numbers in paths: `/products/1` becomes `/products/{id}` only when at least two different numbers were recorded;
 - fields that were `null` or missing in the recording;
 - error responses that nobody recorded.
