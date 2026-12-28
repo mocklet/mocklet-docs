@@ -3,7 +3,7 @@ title: "Contracts and drift"
 description: "How Mocklet notices that a real API no longer answers like its recording, and how contracts track API changes."
 type: concept
 prerequisites: [/concepts/templates]
-related: [/concepts/contracts, /guides/testing/drift-ci, /guides/web/contract-patches, /guides/migrate/optic]
+related: [/concepts/contracts, /guides/testing/drift-ci, /guides/web/contract-proposals, /guides/migrate/optic]
 ---
 
 # Contracts and drift
@@ -56,10 +56,10 @@ because the API changed on purpose, one recorded request can propose the change:
 
 1. You give Mocklet a [HAR](/concepts/glossary#har) with exactly one request. It is [redacted](/concepts/redaction) before
    anything is inferred or stored.
-2. Mocklet infers the path, parameters and schemas, compares them with the current version and lists each change as `add`,
-   `replace` or `remove` at a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901), and whether the result is `breaking` or
-   `non_breaking`.
+2. Mocklet infers the path, parameters and schemas, compares them with the current version and adds what is missing. The
+   change is listed as `add` or `replace` of the endpoint at a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901), and as
+   `breaking` or `non_breaking`. A changed type or a field that is gone is not taken from a recording: change it by hand.
 3. People review the proposal. With enough approvals it becomes the next version.
 
-The steps in the web app are in [Contract patches](/guides/web/contract-patches), and the rules for approvals in
+The steps in the web app are in [Propose and approve changes](/guides/web/contract-proposals), and the rules for approvals in
 [API contracts](/concepts/contracts#approvals).

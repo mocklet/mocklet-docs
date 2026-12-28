@@ -1,6 +1,6 @@
 {
   "_comment": "Source of docs/reference/limits.md. Entries with \"contract\" read their value from external/contract/openapi.yaml; the others are Mocklet Cloud settings, each with the file it comes from (harmockery is private, so its values are copied here). Rows with \"repo\" come from that repository instead, at the ref in <repo>_ref. Run `npm run gen:limits` after changing this file or the contract.",
-  "harmockery_ref": "90862ae",
+  "harmockery_ref": "9b6bc8e4",
   "mocklet-mcp_ref": "v1.6.0",
   "sections": [
     {

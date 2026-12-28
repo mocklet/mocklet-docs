@@ -51,7 +51,8 @@ function flags(lines = []) {
     if (m) rows.push({ short: m[1], name: m[2], type: m[3] ?? '', text: m[4] })
     else if (rows.length) rows[rows.length - 1].text += ' ' + line.trim()
   }
-  return rows.filter((r) => r.name !== '--help' && r.name !== '--version')
+  // the flag --version without a value is the one that every command has
+  return rows.filter((r) => r.name !== '--help' && !(r.name === '--version' && !r.type))
 }
 
 const esc = (s) => s.replaceAll('|', '\\|').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

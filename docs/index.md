@@ -24,6 +24,9 @@ features:
   - title: Web app
     details: Upload a HAR file, choose endpoints and get a mock URL in minutes.
     link: /get-started/web
+  - title: API contracts
+    details: Describe an API, agree on changes with your team and mock it before it exists.
+    link: /guides/web/contracts-create
   - title: Browser extension
     details: Capture traffic from any tab and replay mocks on the live site.
     link: /get-started/extension
