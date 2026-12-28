@@ -3,7 +3,7 @@ title: "Contracts and drift"
 description: "How Mocklet notices that a real API no longer answers like its recording, and how contracts track API changes."
 type: concept
 prerequisites: [/concepts/templates]
-related: [/concepts/contracts, /guides/testing/drift-ci, /guides/web/contract-patches, /guides/migrate/optic]
+related: [/concepts/contracts, /guides/testing/drift-ci, /guides/web/contract-proposals, /guides/migrate/optic]
 ---
 
 # Contracts and drift
@@ -61,5 +61,5 @@ because the API changed on purpose, one recorded request can propose the change:
    `non_breaking`.
 3. People review the proposal. With enough approvals it becomes the next version.
 
-The steps in the web app are in [Contract patches](/guides/web/contract-patches), and the rules for approvals in
+The steps in the web app are in [Propose and approve changes](/guides/web/contract-proposals), and the rules for approvals in
 [API contracts](/concepts/contracts#approvals).

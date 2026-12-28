@@ -46,7 +46,18 @@ export const sidebar: DefaultTheme.Sidebar = [
           { text: 'Manage templates', link: '/guides/web/templates' },
           { text: 'Share a template', link: '/guides/web/share-template' },
           { text: 'Export to HAR, Postman, OpenAPI', link: '/guides/web/export' },
-          { text: 'Contract patches', link: '/guides/web/contract-patches' },
+        ],
+      },
+      {
+        text: 'API contracts',
+        collapsed: true,
+        items: [
+          { text: 'Create a contract', link: '/guides/web/contracts-create' },
+          { text: 'Edit a contract', link: '/guides/web/contracts-edit' },
+          { text: 'Propose and approve changes', link: '/guides/web/contract-proposals' },
+          { text: 'Discuss a contract', link: '/guides/web/contracts-comments' },
+          { text: 'Share a contract', link: '/guides/web/contracts-share' },
+          { text: 'Mock a contract', link: '/guides/web/contracts-spawn' },
         ],
       },
       {

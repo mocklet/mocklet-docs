@@ -3,7 +3,7 @@ title: "API contracts"
 description: "OpenAPI documents that a team agrees on: versions, proposals, approvals, roles, comments, public contracts and mocks."
 type: concept
 prerequisites: [/concepts/how-it-works]
-related: [/guides/web/contract-patches, /reference/contract-mocks, /concepts/workspaces, /concepts/drift]
+related: [/guides/web/contracts-create, /guides/web/contracts-spawn, /reference/contract-mocks, /concepts/workspaces, /concepts/drift]
 ---
 
 # API contracts
@@ -115,5 +115,5 @@ version: later versions do not reach it. See [Mocks from a contract](/reference/
 
 When the real API answers in a way that the contract does not describe, one recorded request can propose the change.
 It can add to an endpoint, but it does not change shared models (`$ref`). See
-[Contract patches](/guides/web/contract-patches) for the web app, and [Contracts and drift](/concepts/drift) for finding
+[Propose and approve changes](/guides/web/contract-proposals) for the web app, and [Contracts and drift](/concepts/drift) for finding
 such differences in CI.

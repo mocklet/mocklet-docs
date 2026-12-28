@@ -14,7 +14,7 @@ A [template](/concepts/templates) can leave Mocklet in three formats:
 | --- | --- |
 | HAR | Keep the recording in a repository, use it as a [drift baseline](/guides/testing/drift-ci), or replay it locally with `mocklet mock serve` |
 | Postman collection | Explore and call the recorded requests in Postman or a compatible client |
-| OpenAPI | Document the API as it behaves, seed a [contract](/guides/web/contract-patches), or generate a client |
+| OpenAPI | Document the API as it behaves, seed a [contract](/guides/web/contracts-create), or generate a client |
 
 To move whole templates between Mocklet servers, use [Export and import](/guides/testing/export-import)
 instead.
@@ -57,7 +57,7 @@ and query parameters nobody sent are not in it. Review the document before you p
   downloaded.
 - Of a template with very many different fields or very large bodies, the OpenAPI document describes a part: up to
   1,000 fields of one object, 100 examples of one response and 50,000 fields in all. A warning in the document says when something is
-  left out. A [contract patch](/guides/web/contract-patches) from such a request is refused.
+  left out. A [contract patch](/guides/web/contract-proposals) from such a request is refused.
 
 These limits apply in Mocklet Cloud.
 
