@@ -34,7 +34,7 @@ flowchart LR
 - **[Template](/concepts/templates).** A HAR you keep. It has numbered revisions, default settings and
   exports to OpenAPI and Postman. A template does not answer requests by itself.
 - **[Mock](/concepts/mocks).** A running copy of a HAR with its own URL and a lifetime. You create a mock
-  directly from a HAR or spawn one from a template.
+  directly from a HAR, spawn one from a template, or start one from an [API contract](/concepts/contracts).
 - **Runtime.** The public server that answers requests sent to a mock's URL.
 
 ## AI assistants

@@ -77,8 +77,8 @@ becomes `${api}/api/products/1`.
 
 The mock answers browser calls from any origin, `http://localhost:5173` included:
 
-- [CORS preflight](https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request) requests are answered with your page's origin, the usual methods and the headers
-  `Content-Type`, `Authorization` and `X-Mocklet-Session`.
+- [CORS preflight](https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request) requests are answered with your page's origin, the usual methods and every header that
+  the page asks for.
 - Responses allow credentials, so `fetch(..., { credentials: 'include' })` works.
 
 No proxy is needed. Details are in [Runtime behaviour](/reference/runtime#cors).

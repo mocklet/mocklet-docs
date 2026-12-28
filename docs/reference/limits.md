@@ -32,9 +32,9 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Text of one condition | 1 KB | harmockery `internal/condition/condition.go` |
 | Endpoints in an OpenAPI document or a Postman collection | 20,000 | harmockery `internal/app/usecases/har_budget.go` |
 | Fields described in one OpenAPI document | 50,000, and 50,000 headers and query parameters | harmockery `internal/app/openapi/limits.go` |
-| Contract import or patch request | 10 MB | harmockery `internal/adapters/http/management/handlers.go` |
+| Contract document or proposal | 10 MB | harmockery `internal/adapters/http/management/handlers.go` |
 | Nesting of an OpenAPI document that you import | 200 levels | harmockery `internal/infrastructure/yamlguard/guard.go` |
-| HAR entries in a contract patch proposal | exactly 1 | harmockery `docs/CONTRACT_PATCHES.md` |
+| HAR entries in a proposal made from a recording | exactly 1 | harmockery `docs/CONTRACT_PATCHES.md` |
 
 ## Mocks
 
@@ -45,6 +45,22 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Body kept with a stored unmatched request | 64 KB | harmockery `internal/infrastructure/config/defaults.go` |
 | Recent requests returned by the stats endpoint (`history_limit`) | 500 | OpenAPI contract |
 | Mocks or templates per list page (`limit`) | 200 | OpenAPI contract |
+
+## Contracts
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| Document made from a recording or a template | 10 MB; then `413 request_too_complex` | harmockery `internal/app/usecases/contract_sources.go` |
+| Responses in a recording that becomes a contract | 100,000; then `413 request_too_complex` | harmockery `internal/app/usecases/contract_sources.go` |
+| Minimum of approvals | 1 to 20 | harmockery `internal/domain/contract.go` |
+| Comment | 4,000 bytes | harmockery `internal/app/usecases/contract_comments.go` |
+| Comments of one contract | 5,000, with 4 MB of text; then `409 contract_comments_full` | harmockery `internal/app/usecases/contract_comments.go` |
+| Pending invitations of one contract | 100 | harmockery `internal/app/usecases/contract_invitations.go` |
+| Invitations by one person to contracts | 200 a day, 5 of them to one address, a minute apart for the same contract | harmockery `internal/app/usecases/contract_invitations.go` |
+| Lifetime of an invitation | 7 days | harmockery `internal/app/usecases/workspace_invitations.go` |
+| Contract started as a mock | 1,000 paths with parameters, 16 parameters in a path, 100 statuses of an operation, and 5,000 responses with 10 MB in total; then `422 contract_not_mockable` | harmockery `docs/CONTRACT_PATCHES.md` |
+| Schemas of one operation in a [strict mock](/reference/contract-mocks#validation) | about 1 MB; 64 MB for all operations | harmockery `docs/CONTRACT_PATCHES.md` |
+| Mock of a public contract without an account | 5 minutes, one at a time for an IP address (IPv6: a /64 network), 50 at a time for a contract | harmockery `internal/infrastructure/config/defaults.go` |
 
 ## Runtime (mock URLs)
 

@@ -8,7 +8,7 @@ related: [/guides/testing/drift-ci, /guides/web/export, /concepts/workspaces]
 
 # Contract patches
 
-A [contract](/concepts/drift#contracts) is the OpenAPI document a team agrees on. When the API starts
+A [contract](/concepts/contracts) is the OpenAPI document a team agrees on. When the API starts
 returning something the contract does not describe, a contract patch proposes the change from one
 recorded request, shows whether it would break clients, and lets a reviewer accept or reject it. This
 guide walks through it in the web app with a small example.

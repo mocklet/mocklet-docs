@@ -77,8 +77,6 @@ parallel, give each one its own [session](/guides/testing/parallel-sessions).
 - The page calls an `http://` mock URL. Plain HTTP is redirected to HTTPS, and browsers do not follow a
   redirect from a preflight request. Use the `https://` URL.
 - The request missed. The `404` is real; check the stats as above.
-- The page sends a custom header outside `Content-Type`, `Authorization` and `X-Mocklet-Session`, which
-  the preflight does not allow.
 
 See [Runtime behaviour](/reference/runtime#cors) and the guide for
 [front-end development](/guides/testing/frontend).

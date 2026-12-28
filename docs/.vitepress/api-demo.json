@@ -324,6 +324,30 @@
       },
       "query": {}
     },
+    "PATCH /api/v1/contracts/{contract_id}": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {},
+      "body": {
+        "name": "Payments API",
+        "visibility": "internal",
+        "min_approvals": 2,
+        "workspace_id": "01hworkspaceid"
+      }
+    },
+    "DELETE /api/v1/contracts/{contract_id}": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/contracts/{contract_id}/patches": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
     "POST /api/v1/contracts/{contract_id}/patches": {
       "path": {
         "contract_id": "01hcontractid"
@@ -350,7 +374,10 @@
               }
             ]
           }
-        }
+        },
+        "supersedes": "01hcontractpatchid",
+        "title": "Integer amounts",
+        "apply_when_approved": false
       }
     },
     "GET /api/v1/contracts/{contract_id}/patches/{patch_id}": {
@@ -384,6 +411,165 @@
       "body": {
         "base_version": 3
       }
+    },
+    "GET /api/v1/contracts": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/contracts": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/mocks": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {},
+      "body": {
+        "version": 3,
+        "patch_id": "01hpatchid",
+        "validation": "strict",
+        "ttl_seconds": 3600
+      }
+    },
+    "GET /api/v1/contracts/{contract_id}/versions": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/contracts/{contract_id}/versions/{version}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "version": 6
+      },
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/patches/{patch_id}/approvals": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "patch_id": "01hcontractpatchid"
+      },
+      "query": {}
+    },
+    "DELETE /api/v1/contracts/{contract_id}/patches/{patch_id}/approvals": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "patch_id": "01hcontractpatchid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/patches/{patch_id}/withdraw": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "patch_id": "01hcontractpatchid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/contracts/{contract_id}/comments": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/comments": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {},
+      "body": {
+        "json_pointer": "/paths/~1orders/post",
+        "label": "POST /orders · body.amount",
+        "body": "Can we switch to integer cents?"
+      }
+    },
+    "POST /api/v1/contracts/{contract_id}/comments/{thread_id}/replies": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "thread_id": "01hthreadid"
+      },
+      "query": {},
+      "body": {
+        "body": "Fine for the backend."
+      }
+    },
+    "POST /api/v1/contracts/{contract_id}/comments/{thread_id}/resolve": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "thread_id": "01hthreadid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/comments/{thread_id}/reopen": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "thread_id": "01hthreadid"
+      },
+      "query": {}
+    },
+    "DELETE /api/v1/contracts/{contract_id}/comments/{thread_id}/comments/{comment_id}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "thread_id": "01hthreadid",
+        "comment_id": "01hcommentid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/contracts/{contract_id}/members": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/contracts/{contract_id}/members/{user_id}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "user_id": 42
+      },
+      "query": {},
+      "body": {
+        "role": "approver"
+      }
+    },
+    "DELETE /api/v1/contracts/{contract_id}/members/{user_id}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "user_id": 42
+      },
+      "query": {}
+    },
+    "GET /api/v1/contracts/{contract_id}/invitations": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/contracts/{contract_id}/invitations": {
+      "path": {
+        "contract_id": "01hcontractid"
+      },
+      "query": {},
+      "body": {
+        "email": "teammate@example.com",
+        "role": "approver"
+      }
+    },
+    "DELETE /api/v1/contracts/{contract_id}/invitations/{invitation_id}": {
+      "path": {
+        "contract_id": "01hcontractid",
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/contract-invitations/preview": {
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "POST /api/v1/contract-invitations/accept": {
+      "path": {},
+      "query": {},
+      "body": {}
     },
     "POST /api/v1/mocks": {
       "path": {},
