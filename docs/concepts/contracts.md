@@ -113,6 +113,7 @@ version: later versions do not reach it. See [Mocks from a contract](/reference/
 
 ## Changes from recorded traffic
 
-When the real API answers in a way that the contract does not describe, one recorded request can propose the change. See
+When the real API answers in a way that the contract does not describe, one recorded request can propose the change.
+It can add to an endpoint, but it does not change shared models (`$ref`). See
 [Contract patches](/guides/web/contract-patches) for the web app, and [Contracts and drift](/concepts/drift) for finding
 such differences in CI.

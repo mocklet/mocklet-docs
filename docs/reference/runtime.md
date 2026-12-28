@@ -45,14 +45,16 @@ If the recording has several responses for the request, the next one in the
 
 Browsers can call any mock from any origin ([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)).
 
-- A preflight request (`OPTIONS` with an `Origin` header) is answered by the runtime itself with
+- A preflight request (`OPTIONS` with `Origin` and `Access-Control-Request-Method`) is answered by the runtime itself with
   `204`, allowing the request's origin, the methods `GET`, `POST`, `PUT`, `PATCH`, `DELETE`,
   `OPTIONS`, every header that the page asks for, and cookies, for 24 hours.
-  Recorded `OPTIONS` responses are not used for preflights.
+  Recorded `OPTIONS` responses are not used for preflights. Any other `OPTIONS` request is matched like the rest.
 - Other requests with an `Origin` header get `Access-Control-Allow-Origin` set to that origin and
   `Access-Control-Allow-Credentials: true`, so requests with cookies work too.
   Of the response headers that browsers hide, a script can read only `X-Mocklet-Contract-Violation`; recorded
   `Access-Control-*` headers are not sent.
+- Every answer has `Vary: Origin`, besides a recorded `Vary`, so a browser does not reuse a cached answer for a page of another
+  origin.
 
 ```http
 OPTIONS /products/1 HTTP/1.1
