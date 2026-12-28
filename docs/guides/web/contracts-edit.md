@@ -9,7 +9,8 @@ related: [/guides/web/contract-proposals, /concepts/contracts, /reference/contra
 # Edit a contract
 
 People who may change a [contract](/concepts/contracts) edit it on its page. The form and the code show the same document:
-a change in one appears in the other.
+a change in one appears in the other. While a [proposal](/guides/web/contract-proposals) is open, the agreed version cannot
+be edited: change the proposal, or withdraw it.
 
 ## The form
 
@@ -23,12 +24,12 @@ Choose an endpoint or a model in the list on the left. The search finds endpoint
 | Add a field | **+ Add field** below the list, or **+** in the row of an object for a field inside it |
 | Add a parameter or a response | **Add parameter**, **Add response** |
 | Add an endpoint or a model | The input at the end of the list on the left |
-| Delete something | **✕** in its row |
+| Delete something | **✕** in its row, or beside the name of an endpoint, model or response |
 
 In a text with several lines, **Ctrl+Enter** (**⌘ Enter** on a Mac) keeps the text.
 
-A field or model with the tag **shared** is used in several places, and a change applies to all of them. What the form
-cannot change is shown with **edit in code**.
+A row with the tag **shared** refers to something that is used in several places, and a change applies to all of them. So does
+a change of a model. What the form cannot change, such as limits and patterns, is shown with **edit in code**.
 
 ## The code
 

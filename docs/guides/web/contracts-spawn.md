@@ -14,11 +14,12 @@ or data made up from its schemas, and tells you when a request breaks the contra
 ## Start the mock
 
 1. Choose **Spawn Mock** in the header. On the page of a proposal or an earlier version, the mock is made from that one.
-2. Choose what happens to **Requests that break the contract**:
+2. Check the **Version**: the agreed one, the open proposal or an earlier one.
+3. Choose what happens to **Requests that break the contract**:
    - **Strict**: they get `422` with the list of differences. Use it for tests of a client.
    - **Lenient**: they get the usual answer, and the differences are counted. Use it for a demo, or while the contract is
      still moving.
-3. Choose the **Lifetime** and **Spawn Mock**.
+4. Choose the **Lifetime** and **Spawn Mock**.
 
 The dialog shows the address of the mock and commands to try it. They are for a Unix shell, not for PowerShell.
 
@@ -54,5 +55,5 @@ contract and the most frequent differences.
 
 ## Without an account
 
-Anybody can start a mock of a public contract. Without an account it runs for 5 minutes, and you can have one at a time. Sign
-in for a longer lifetime.
+Anybody can start a mock of a public contract. Without an account it runs for 5 minutes, and you can have one at a time;
+**Stop this mock** in the dialog ends it early. Sign in for a longer lifetime and for statistics.

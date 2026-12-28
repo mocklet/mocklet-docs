@@ -18,7 +18,8 @@ from the proposal to the next version. How many approvals are needed is set in
 2. Choose **Propose changes**, and say in a few words what changes.
 
 Your proposal already has your own approval. The contract stays at its version, and everybody who opens it sees a line with
-your name and **Review the proposal**.
+your name and **Review the proposal**. While a proposal is open, the agreed version cannot be edited: change the proposal, or
+withdraw it.
 
 ## Review
 
@@ -26,9 +27,10 @@ your name and **Review the proposal**.
 `Proposal for v7 · 1 of 2 approvals`.
 
 - Changed endpoints and models are marked in the list on the left.
-- In the page, each field is marked as added, changed or removed.
+- In the page, each field that differs is marked as added, changed or removed.
 - Endpoints that would break existing clients have the tag **breaking**, with the reason. This uses the rules of
-  [oasdiff](https://github.com/oasdiff/oasdiff), and it does not block anything: people decide.
+  [oasdiff](https://github.com/oasdiff/oasdiff). A change that may break some clients has the tag **warning**. Neither
+  blocks anything: people decide.
 
 Ask about a field with a [comment](/guides/web/contracts-comments), or try the change:
 [**Spawn Mock**](/guides/web/contracts-spawn) starts a mock of the proposal.
@@ -41,7 +43,7 @@ Choose **Approve v7**. The last approval that is needed makes the proposal the n
 ## Change the proposal
 
 Edit the page of the proposal like the contract, and choose **Propose changes** again. The new proposal takes the place of the
-old one, and all approvals start again: people approve exactly the document that they saw.
+old one and starts with your approval only: people approve exactly the document that they saw.
 
 ## Withdraw
 
@@ -59,13 +61,15 @@ The author, and those who manage the contract, can close a proposal with **Withd
 
 When the real API returns something that the contract does not describe, one recorded request can propose the change.
 
-1. Open **Contracts** in the main window of Mocklet, or in the extension.
-2. Under **Propose a change from a recorded request**, choose the contract and a HAR file with exactly one request.
-3. Choose **Propose**, and open the proposal to review it.
+1. Open **Contracts** in the main window of Mocklet, and select the workspace of the contract or **Personal**.
+2. Under **Propose a change from a recorded request**, choose the contract and a HAR file with exactly one request. The list
+   has the contracts that you can change and that have no open proposal.
+3. Choose **Propose**. If the contract needs one approval, the change becomes the next version at once. If it needs more, the
+   proposal opens for review.
 
 To try it, create a contract from [coffee-shop-openapi.yaml](https://docs.mocklet.io/examples/coffee-shop-openapi.yaml) and
 propose [products-with-roast.har](https://docs.mocklet.io/examples/products-with-roast.har), a recorded `GET /products/1`
-whose product has a new field, `roast`.
+whose product has a new field, `roast`. The new contract needs one approval, so version 2 opens with that field.
 
 To cut one request out of a larger recording, use [jq](https://jqlang.org/):
 
@@ -76,5 +80,11 @@ jq '.log.entries |= [.[] | select(.request.method == "GET" and (.request.url | e
 
 The recorded `/products/1` is matched to `/products/{id}` of the contract, and the texts that you wrote stay. Mocklet
 [redacts](/concepts/redaction) the recording before it infers anything.
+
+::: warning Shared models are not changed
+A recording adds fields only to schemas that are written in the endpoint itself. It does not change shared models
+(`$ref`), or schemas with `oneOf`, `anyOf` or `allOf`; Mocklet then says that the recording adds nothing. Contracts that were
+made from a recording describe most objects as models, so add such a field [by hand](/guides/web/contracts-edit).
+:::
 
 To notice that the API changed without recording by hand, run [drift checks in CI](/guides/testing/drift-ci).

@@ -23,7 +23,7 @@ Open [app.mocklet.io/contracts](https://app.mocklet.io/contracts) and choose **N
 | **Template** | A [template](/concepts/templates) in the same place, **Personal** or a workspace |
 | **Empty** | Nothing. You add endpoints by hand |
 
-From a recording, every recorded request becomes an endpoint, and fields and types are inferred from the bodies. Secrets
+From a recording, every method and path becomes an endpoint, and fields and types are inferred from the bodies. Secrets
 are removed in your browser before the file is sent, and Mocklet does not keep the recording.
 
 ## 2. Choose where it belongs
@@ -41,13 +41,14 @@ Mocklet suggests a **Name** from the file or the template. Choose **Create contr
 
 ## 4. Describe what a recording cannot know
 
-A recording shows that a field was a number, not that it is an amount in cents. The list on the left shows
-**Described fields** as a percentage, and **Only without descriptions** leaves just the endpoints and models with something
-to add. A contract from a recording opens with this filter on.
+A recording shows that a field was a number, not that it is an amount in cents. For a contract from a recording or
+a template, the list on the left shows **Described fields**, for example `12 of 40`, and **Only without descriptions** leaves
+just the endpoints and models with something to add. This filter is on when the new contract opens.
 
 Check these by hand, because they are guesses from the recorded examples:
 
-- which fields are required;
+- which fields are required: a field counts as required only when at least two recorded objects have it;
+- numbers in paths: `/products/1` becomes `/products/{id}` only when at least two different numbers were recorded;
 - fields that were `null` or missing in the recording;
 - error responses that nobody recorded.
 

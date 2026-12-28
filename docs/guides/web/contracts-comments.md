@@ -8,15 +8,15 @@ related: [/guides/web/contract-proposals, /guides/web/contracts-share]
 
 # Discuss a contract
 
-Comments belong to a place in the [contract](/concepts/contracts): an endpoint, a parameter, a response or a field. Everybody
+Comments belong to a place in the [contract](/concepts/contracts): an endpoint, a model, a parameter, a header or a field. Everybody
 with a role in the contract can write them, viewers included. People who only read a public contract can read the comments.
 
 ## Start a thread
 
-1. Choose the speech bubble in the row of the field, or beside the name of the endpoint.
+1. Choose the speech bubble in the row of the field, or beside the name of the endpoint or model.
 2. Write the comment and send it with **Ctrl+Enter** (**⌘ Enter** on a Mac).
 
-A number beside the bubble shows how many open threads the place has.
+A number beside the bubble shows how many comments the open threads of the place have.
 
 ## Answer and resolve
 

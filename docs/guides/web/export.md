@@ -57,7 +57,7 @@ and query parameters nobody sent are not in it. Review the document before you p
   downloaded.
 - Of a template with very many different fields or very large bodies, the OpenAPI document describes a part: up to
   1,000 fields of one object, 100 examples of one response and 50,000 fields in all. A warning in the document says when something is
-  left out. A [contract patch](/guides/web/contract-proposals) from such a request is refused.
+  left out. A [proposal](/guides/web/contract-proposals) from such a request is refused.
 
 These limits apply in Mocklet Cloud.
 
