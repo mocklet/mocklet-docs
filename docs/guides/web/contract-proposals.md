@@ -88,6 +88,8 @@ Mocklet says that there is nothing to add from the recording, even if the record
 - a shared model (`$ref`), or a schema with `oneOf`, `anyOf` or `allOf`;
 - a response that the contract describes only as `2XX` or `default`.
 
+If the recording also has something new, only that is proposed, and Mocklet does not mention the rest.
+
 Make such a change [by hand](/guides/web/contracts-edit). Contracts that were made from a recording describe most objects as
 models, so this happens often with them.
 :::
