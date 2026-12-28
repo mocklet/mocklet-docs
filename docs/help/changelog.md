@@ -287,8 +287,8 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 - **1.7.0** (December 29): a security fix, recommended to every installation. Secrets in JSON that was recorded with
   another content type are now redacted in the OpenAPI and Postman exports of templates. Also
   [API contracts](/concepts/contracts) at `/contracts` of your server, with mocks, public contracts, audit events and
-  metrics; mocks without an account are [off by default](/self-hosting/security#access-control). The matching rule
-  [`query`](/concepts/matching#accept-any-query), and the `mocklet/mcp` image 1.23.0 by default. Three database
+  metrics; mocks without an account are [off by default](/self-hosting/security#access-control). It adds the matching rule
+  [`query`](/concepts/matching#accept-any-query) and uses the `mocklet/mcp` image 1.23.0 by default. Three database
   migrations run at startup: back up before you upgrade. Update [hybrid runners](/self-hosting/hybrid-runner) too. See
   the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.7.0).
 - **1.6.1** (December 26): the server stores templates with [computed response fields](/guides/testing/computed-fields)

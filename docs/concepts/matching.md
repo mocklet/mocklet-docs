@@ -277,9 +277,10 @@ method, path, body and `Authorization` still have to match. For any query and an
 `query: true` cannot stand with `match_on` (`400`), and `query_parameters` do nothing next to it.
 
 The [Match tab](/guides/web/endpoints#make-the-mock-ignore-volatile-fields) of the web app shows the rule. It has no
-switch for it: set `"anyQuery": true` in the **JSON** view. Extension versions up to 0.17.0 remove the rule when they save
-the matching rules of a template. Local mocks need CLI v0.23.0 or later. A [hybrid runner](/self-hosting/hybrid-runner) up to 1.6.1 refuses a mock
-with this rule and does not serve it: update the runner. Self-hosted servers have the rule from 1.7.0.
+switch for it: set `"anyQuery": true` in the **JSON** view. Extension versions up to 0.17.0 remove the rule when they
+save the matching rules of a template. Local mocks need CLI v0.23.0 or later. A [hybrid
+runner](/self-hosting/hybrid-runner) up to 1.6.1 refuses a mock with this rule and does not serve it: update the
+runner. Self-hosted servers have the rule from 1.7.0.
 
 ### Path patterns {#path-patterns}
 
