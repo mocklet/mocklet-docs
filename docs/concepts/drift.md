@@ -3,7 +3,7 @@ title: "Contracts and drift"
 description: "How Mocklet notices that a real API no longer answers like its recording, and how contracts track API changes."
 type: concept
 prerequisites: [/concepts/templates]
-related: [/guides/testing/drift-ci, /guides/web/contract-patches, /guides/migrate/optic]
+related: [/concepts/contracts, /guides/testing/drift-ci, /guides/web/contract-patches, /guides/migrate/optic]
 ---
 
 # Contracts and drift
@@ -15,8 +15,8 @@ product fails against the real API.
 Mocklet has two tools for this:
 
 - **Drift checks** compare a live response with the recording and fail when the shape differs.
-- **Contracts** keep a reviewed OpenAPI description of an API in a [workspace](/concepts/workspaces) and
-  update it from recorded traffic, one reviewed change at a time.
+- **[Contracts](/concepts/contracts)** keep the OpenAPI description that people agreed on, and can be updated from
+  recorded traffic.
 
 ## Drift checks
 
@@ -51,47 +51,15 @@ new [template revision](/concepts/templates#revisions).
 
 ## Contracts
 
-A contract is an OpenAPI 3 document owned by a workspace. You import it from OpenAPI (YAML or JSON) or
-from a Postman collection, and Mocklet stores it as normalized OpenAPI YAML. Each change produces a new
-version; old versions never change.
+A [contract](/concepts/contracts) is an OpenAPI document with versions, proposals and approvals. When a drift check fails
+because the API changed on purpose, one recorded request can propose the change:
 
-```mermaid
-flowchart LR
-    v1["Contract v1"] --> p["Patch proposal<br/>from one recorded request"]
-    p --> r["Review<br/>accept or reject each change"]
-    r --> a["Apply"] --> v2["Contract v2"]
-```
+1. You give Mocklet a [HAR](/concepts/glossary#har) with exactly one request. It is [redacted](/concepts/redaction) before
+   anything is inferred or stored.
+2. Mocklet infers the path, parameters and schemas, compares them with the current version and lists each change as `add`,
+   `replace` or `remove` at a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901), and whether the result is `breaking` or
+   `non_breaking`.
+3. People review the proposal. Agreed, it becomes the next version.
 
-### Patches
-
-A patch proposes changes to the contract. You create it from a HAR with exactly one request, or from
-an OpenAPI document. From a HAR, Mocklet infers the path, parameters, request schema and response
-schema, compares them with the current version and lists:
-
-- each change as `add`, `replace` or `remove` at a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901) in the document, with the before and
-  after fragments;
-- whether the result is `breaking` or `non_breaking`, using the same rules as
-  [oasdiff](https://github.com/oasdiff/oasdiff), with each rule that fired.
-
-The HAR is always [redacted](/concepts/redaction) before anything is inferred or stored.
-
-### Review and apply
-
-Owners and editors accept or reject each change separately. A patch is `reviewed` when every change has
-a decision. Applying it writes the accepted changes as the next version. At least one change must be
-accepted.
-
-A patch is made against a specific version. If the contract moves on first (another patch was applied),
-the patch becomes `stale` and has to be proposed again. This keeps two reviewers from overwriting each
-other's work.
-
-| Patch status | Meaning |
-| --- | --- |
-| `draft` | Proposed, some changes have no decision yet |
-| `reviewed` | Every change is accepted or rejected |
-| `applied` | Written as a new contract version |
-| `stale` | The contract changed before this patch was applied |
-
-All workspace members can read contracts and patches. Viewers cannot change them. Contracts exist only
-in workspaces, not in personal accounts. The web app walkthrough is in
-[Contract patches](/guides/web/contract-patches).
+The steps in the web app are in [Contract patches](/guides/web/contract-patches), and the rules for approvals in
+[API contracts](/concepts/contracts#approvals).

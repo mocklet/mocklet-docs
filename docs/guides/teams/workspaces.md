@@ -9,7 +9,7 @@ related: [/concepts/workspaces, /guides/teams/service-tokens, /self-hosting/hybr
 # Workspaces and invitations
 
 A [workspace](/concepts/workspaces) shares [mocks](/concepts/mocks), [templates](/concepts/templates)
-and [contracts](/concepts/drift#contracts) with a team. This guide
+and [contracts](/concepts/contracts) with a team. This guide
 covers the owner's tasks. What each role can do is in [Workspaces and roles](/concepts/workspaces#roles).
 
 ## Create a workspace

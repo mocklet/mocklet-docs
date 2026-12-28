@@ -171,4 +171,4 @@ keeps failing until it is fixed.
 - See drift while you work, in [Insomnia](/integrations/insomnia).
 - Catch drift inside tests with the [Playwright](/integrations/playwright) and
   [pytest](/integrations/pytest) plugins.
-- Track API changes as reviewed OpenAPI updates with [contracts](/concepts/drift#contracts).
+- Track API changes as reviewed OpenAPI updates with [contracts](/concepts/contracts).

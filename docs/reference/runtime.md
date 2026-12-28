@@ -73,6 +73,7 @@ access-control-max-age: 86400
 | `Content-Type` | Decides how the body is normalized when [ignore rules](/concepts/matching#ignore-rules) name body fields |
 | `Content-Encoding` | The request body is [decoded](/concepts/matching#compressed-bodies) before it is compared |
 | `X-Mocklet-Session` | Gives the caller its own [sequence counters](/concepts/sequences#sessions-one-counter-per-test) |
+| `Prefer` | `Prefer: code=404` selects a response of a [mock from a contract](/reference/contract-mocks#which-response-it-answers) |
 | `Origin` | Turns on the CORS headers above |
 
 The extension uses further `X-Mocklet-*` headers for [browser replay](/reference/replay-protocol).
@@ -95,6 +96,7 @@ Errors have a JSON body with a machine-readable `code` and a `message`:
 | `429` | `too_many_requests` | Too many responses are waiting on emulated latency, or too many large or [compressed](/concepts/matching#compressed-bodies) requests, or large responses, are handled at the same time. `Retry-After` says when to try again |
 | `413` | `condition_too_complex` | The [conditions](/guides/testing/conditions#limits) of the mock take too much work for this request, or need a JSON body above 1 MiB |
 | `413` | `request_too_complex` | The request body has too many JSON values or form fields to compare, see [Large bodies](/concepts/matching#large-bodies) |
+| `422` | `contract_violation` (in `error`) | The request differs from the contract of a [strict mock](/reference/contract-mocks#validation) |
 | `408` | `request_timeout` | The request body did not arrive completely, or comparing it took too long |
 
 The local runtime of the CLI (`mocklet mock serve`, 0.8.0 or later) answers an unmatched request
