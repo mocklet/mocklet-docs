@@ -291,6 +291,10 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [`query`](/concepts/matching#accept-any-query) and uses the `mocklet/mcp` image 1.23.0 by default. Three database
   migrations run at startup: back up before you upgrade. Update [hybrid runners](/self-hosting/hybrid-runner) too. See
   the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.7.0).
+- **1.6.2** (December 29): the security fix of 1.7.0 for installations that stay on 1.6. Secrets in JSON that was
+  recorded with another content type are now redacted in the OpenAPI and Postman exports of templates: change
+  credentials that were in a public export. No database migration and no configuration changes. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.6.2).
 - **1.6.1** (December 26): the server stores templates with [computed response fields](/guides/testing/computed-fields)
   (`set`), which only the CLI can serve. Includes the web UI 0.17.0 and the `mocklet/mcp` image 1.22.0 by default. No
   database migration. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.6.1).
