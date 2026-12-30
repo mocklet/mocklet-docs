@@ -28,6 +28,15 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### Defects
+
+- **December 30**: [defects](/guides/web/defects-create) at [app.mocklet.io/defects](https://app.mocklet.io/defects). Describe a
+  bug with the mocks and the HTTP calls that show it, and [share the page](/guides/web/defects-share) with invited people, by a
+  password, or with everybody.
+- **December 30**: `mocklet defect run` in CLI **0.24.0** [starts the mocks of a defect](/guides/web/defects-reproduce) on your
+  machine, also those that the cloud cannot run. `mocklet defect export` [writes the page as Markdown](/guides/web/defects-export) for
+  an issue.
+
 ### New design of the web app
 
 - **December 30**: the web app has a new design. **Mocks**, **Templates**, **Contracts** and **Settings** are tabs at the top,

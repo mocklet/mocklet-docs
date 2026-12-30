@@ -47,6 +47,21 @@
       ]
     },
     {
+      "title": "Defects",
+      "rows": [
+        { "limit": "Steps of one defect", "value": "50, of them 10 mocks", "source": "internal/domain/defect_content.go" },
+        { "limit": "Description, and a text step", "value": "100,000 characters each", "source": "internal/domain/defect_content.go" },
+        { "limit": "Body of an HTTP call", "value": "64 KB", "source": "internal/domain/defect_content.go" },
+        { "limit": "Expected and actual result", "value": "10,000 characters each", "source": "internal/domain/defect_content.go" },
+        { "limit": "Labels", "value": "10, with 40 characters each", "source": "internal/domain/defect_content.go" },
+        { "limit": "Versions kept", "value": "the last 100", "source": "internal/domain/defect.go" },
+        { "limit": "Markdown export", "value": "60,000 characters; longer defects are cut", "source": "internal/app/defectmarkdown/render.go" },
+        { "limit": "Wrong passwords", "value": "5 at once from one network, then one every 3 minutes; 100 at once for a defect, then 100 an hour. Beyond that `429` with `Retry-After`", "source": "internal/app/usecases/defect_passwords.go" },
+        { "limit": "Access with a password", "value": "24 hours, or until the password changes", "source": "internal/app/usecases/defect_passwords.go" },
+        { "limit": "Lifetime of an invitation", "value": "7 days", "source": "internal/app/usecases/workspace_invitations.go" }
+      ]
+    },
+    {
       "title": "Runtime (mock URLs)",
       "rows": [
         { "limit": "Request body accepted by a mock", "value": 10485760, "format": "bytes", "source": "internal/infrastructure/config/defaults.go (defaultMaxRequestBodyBytes; runtime has no override)" },
