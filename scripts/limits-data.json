@@ -58,7 +58,10 @@
         { "limit": "Markdown export", "value": "60,000 characters; longer defects are cut", "source": "internal/app/defectmarkdown/render.go" },
         { "limit": "Wrong passwords", "value": "5 at once from one network, then one every 3 minutes; 100 at once for a defect, then 100 an hour. Beyond that `429` with `Retry-After`", "source": "internal/app/usecases/defect_passwords.go" },
         { "limit": "Access with a password", "value": "24 hours, or until the password changes", "source": "internal/app/usecases/defect_passwords.go" },
-        { "limit": "Lifetime of an invitation", "value": "7 days", "source": "internal/app/usecases/workspace_invitations.go" }
+        { "limit": "Lifetime of an invitation", "value": "7 days", "source": "internal/app/usecases/workspace_invitations.go" },
+        { "limit": "Comment", "value": "4,000 bytes", "source": "internal/infrastructure/config/defaults.go" },
+        { "limit": "Defects on one page of the catalog", "value": "30 by default, at most 100", "source": "internal/adapters/http/management/defect_catalog_handlers.go" },
+        { "limit": "Reports from one network", "value": "3 at once, then 3 an hour", "source": "internal/app/usecases/defect_moderation.go" }
       ]
     },
     {

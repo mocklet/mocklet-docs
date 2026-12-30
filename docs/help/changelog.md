@@ -36,6 +36,10 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 - **December 30**: `mocklet defect run` in CLI **0.24.0** [starts the mocks of a defect](/guides/web/defects-reproduce) on your
   machine, also those that the cloud cannot run. `mocklet defect export` [writes the page as Markdown](/guides/web/defects-export) for
   an issue.
+- **December 30**: [comments, history](/guides/web/defects-discuss) and a
+  [public catalog](https://app.mocklet.io/defects/catalog) of defects.
+- **December 30**: [tools for defects](/reference/mcp#defects) in MCP server **1.24.0**, and defects on self-hosted servers from
+  version **1.9.0**, where an administrator [turns them on](/self-hosting/configuration).
 
 ### New design of the web app
 

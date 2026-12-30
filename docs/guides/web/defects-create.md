@@ -88,4 +88,7 @@ will see it. When it is ready, [share it](/guides/web/defects-share).
 ## Change it later
 
 **Edit** opens the same pages. Once a defect is no longer a draft, readers see a change as soon as you save it, so it is saved only
-when you choose **Save**. If somebody saved another version meanwhile, Mocklet asks which one to keep.
+when you choose **Save**. If somebody saved another version meanwhile, Mocklet asks which one to keep. Earlier versions stay in the
+[history](/guides/web/defects-discuss#see-what-changed).
+
+When a template is deleted, its mocks in defects cannot be started any more. Mocklet says before that how many defects use it.

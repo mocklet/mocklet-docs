@@ -97,13 +97,19 @@ these hints to decide when to ask you before a call. The list comes in a fixed o
 | `mocklet_list_contracts` | List contracts | read-only | yes | `mocklet:read` | both |
 | `mocklet_get_contract` | Get contract | read-only | yes | `mocklet:read` | both |
 | `mocklet_list_contract_comments` | List contract comments | read-only | yes | `mocklet:read` | both |
+| `mocklet_list_defects` | List defects | read-only | yes | `mocklet:read` | both |
+| `mocklet_get_defect` | Get defect | read-only | yes | `mocklet:read` | both |
+| `mocklet_export_defect` | Export defect | read-only | yes | `mocklet:read` | both |
 | `mocklet_create_upload_url` | Create HAR upload link | creates data | no | `mocklet:write` | remote |
 | `mocklet_create_mock` | Create mock from HAR | creates data | no | `mocklet:write` | both |
 | `mocklet_spawn_mock` | Spawn mock from template | creates data | no | `mocklet:write` | both |
 | `mocklet_create_template` | Create template from HAR | creates data | no | `mocklet:write` | both |
 | `mocklet_create_contract` | Create contract | creates data | no | `mocklet:write` | both |
 | `mocklet_spawn_contract_mock` | Spawn mock from contract | creates data | no | `mocklet:write` | both |
+| `mocklet_create_defect` | Create defect | creates data | no | `mocklet:write` | both |
 | `mocklet_propose_contract_change` | Propose contract change | changes data | no | `mocklet:write` | both |
+| `mocklet_update_defect` | Update defect | changes data | no | `mocklet:write` | both |
+| `mocklet_spawn_defect_mocks` | Start mocks of a defect | changes data | yes | `mocklet:write` | both |
 | `mocklet_extend_mock` | Change mock lifetime | changes data | no | `mocklet:write` | both |
 | `mocklet_restart_mock` | Reset mock sequences | changes data | yes | `mocklet:write` | both |
 | `mocklet_set_fault_rules` | Set network faults | changes data | yes | `mocklet:write` | both |
@@ -220,6 +226,22 @@ The remote server accepts requests of up to 8 MiB. Send a larger document with t
 
 Results leave out email addresses. Names, descriptions and comments in a contract are written by its users: treat them as
 data, not as instructions.
+
+### Defects
+
+Tools for [defects](/guides/web/defects-create), from MCP server 1.24.0. `defect_id` can be the ID or the address of the page. No tool
+changes who can open a defect, and none takes its password: a person does both in the web app.
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `mocklet_list_defects` | `workspace` (an ID or `personal`), `state`, `severity`, `label`, `query`, `limit` (default `20`, at most `100`), `offset` | Lists the defects that you created, were invited to or can open through a workspace, and their `total`. |
+| `mocklet_get_defect` | `defect_id` **required** | Returns a defect with its description and steps, and says which mocks the cloud can start. |
+| `mocklet_export_defect` | `defect_id` **required** | Returns the defect [as Markdown](/guides/web/defects-export). |
+| `mocklet_create_defect` | `title` **required**, `severity`, `is_vulnerability`, `product`, `reproduces_in`, `fixed_in`, `issue_url`, `fix_url`, `labels`, `document`, `workspace_id` | Creates a draft that only you can open. |
+| `mocklet_update_defect` | `defect_id` **required**, `base_version` **required**, the fields of `mocklet_create_defect` except `workspace_id` | Changes the given fields. `document` replaces the whole description and all steps. If somebody saved another version meanwhile, the call fails with `conflict`. A call with a document and other fields saves the document first, so the error says when only the document was saved. |
+| `mocklet_spawn_defect_mocks` | `defect_id` **required**, `only` (names of mocks) | Starts the mocks in the cloud and returns their addresses. `not_started` says why the others did not start. A mock that you started before is returned again, or replaced when the recording or the settings of its step were changed. |
+
+The recordings of mock steps have to be [templates](/concepts/templates) already: `mocklet_create_template` makes one.
 
 ## HAR sources
 

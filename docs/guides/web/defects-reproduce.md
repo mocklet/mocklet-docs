@@ -69,4 +69,13 @@ Enter the address of your service in **Service address**. Every command on the p
 Choose **Copy curl**, run the command, and compare the answer with **Expected** and **Actual**. If the command reads its body from
 `body.txt`, choose **Download body.txt** first and run the command in the folder of that file.
 
+## Find a defect to try
+
+[The public catalog](https://app.mocklet.io/defects/catalog) lists bugs that everybody can reproduce. You can read them without an
+account.
+
+If a page shows something that should not be public, choose **Report**. The people of the defect do not see your report.
+
+## Removed values
+
 A value shown as `[REDACTED]` was removed before the defect was saved. Use one that is valid for your service.
