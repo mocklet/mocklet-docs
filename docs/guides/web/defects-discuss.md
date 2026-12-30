@@ -39,4 +39,4 @@ If a mock of the old version was removed since, restoring needs its revision to 
 
 ## Limits
 
-A comment has up to 4,000 bytes. See [Limits](/reference/limits#defects).
+A comment has up to 4,000 bytes; on a self-hosted server `CONTRACT_MAX_COMMENT_BYTES` changes this for contracts and defects. See [Limits](/reference/limits#defects).

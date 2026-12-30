@@ -74,7 +74,9 @@ Choose **Copy curl**, run the command, and compare the answer with **Expected** 
 [The public catalog](https://app.mocklet.io/defects/catalog) lists bugs that everybody can reproduce. You can read them without an
 account.
 
-If a page shows something that should not be public, choose **Report**. The people of the defect do not see your report.
+If a page shows something that should not be public, choose **Report**. The report goes to the administrators of
+Mocklet, not to the page of the defect. On a self-hosted server these are the administrators of that server, who can be the authors of
+the defect too: do not repeat the secret in your report.
 
 ## Removed values
 

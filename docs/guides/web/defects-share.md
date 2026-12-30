@@ -56,6 +56,12 @@ Write the email address, choose a role, and **Invite**. This works once the defe
 Mocklet sends an email and shows the link once. It works for 7 days, once, and only for an account with the invited address.
 Members of the workspace need no invitation: owners and editors become editors, viewers become viewers.
 
+::: warning Editors and viewers see earlier versions
+The [history](/guides/web/defects-discuss) includes versions from before you published. If a draft contained a token or personal data,
+removing it from the text is not enough: invalidate the token, or make a new defect before you invite people.
+Readers without a role do not see the history.
+:::
+
 ## Close it again
 
 Choose **Draft** or **Invited people only**. A password stops working then. Mocks that readers have already started run until they expire.
