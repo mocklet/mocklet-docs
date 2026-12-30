@@ -295,6 +295,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.8.0** (December 30): the [new design of the web app](#new-design-of-the-web-app). It has one database migration and no
+  configuration changes. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.8.0).
 - **1.7.1** and **1.6.3** (December 29): a security fix, recommended to every installation. JSON Web Tokens in the paths of
   URLs are now removed from the OpenAPI and Postman exports of templates, and tokens in responses that are not JSON and
   in request bodies that do not parse from the Postman exports. Contract proposals from a HAR file no longer take tokens
@@ -356,5 +359,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.7.1. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.8.0. See
   [Overview and license](/self-hosting/).
