@@ -9,6 +9,9 @@ import { findEntry, loadDemo } from '../scripts/demo-match.mjs'
 const { mocks } = JSON.parse(readFileSync('docs/.vitepress/docs-mocks.json', 'utf8'))
 const api = mocks.find(mock => mock.name === 'mocklet-api')
 const demo = loadDemo()
+// Every operation that was used stays in the memory of its page: all of them on one page took
+// 1.4 GB, and the browser was killed in the 2 GB of a CI job.
+const OPERATIONS_PER_PAGE = 40
 
 test.skip(!api, 'No mocklet-api demo mock configured')
 
@@ -51,23 +54,29 @@ async function tryIt(page, operation, sent) {
   return sent[before]
 }
 
-test('every operation gets its recorded answer with the default values', async ({ page, baseURL }) => {
+test('every operation gets its recorded answer with the default values', async ({ browser, baseURL }) => {
   // CI needs up to 2 s for one operation, and the API keeps growing.
   test.setTimeout(60000 + demo.entries.length * 3000)
   const sent = []
-  const operations = await openReference(page, baseURL, async request => {
+  const answer = async request => {
     const entry = await findEntry(demo, request)
     sent.push({ request, entry })
     return entry
-  })
-  await expect(operations).toHaveCount(demo.entries.length)
+  }
   const misses = []
   const answered = new Set()
-  for (let i = 0; i < demo.entries.length; i++) {
-    const { request, entry, title } = await tryIt(page, operations.nth(i), sent)
-    if (!request) misses.push(`${title}: the form sent no request`)
-    else if (!entry) misses.push(`${request.method} ${new URL(request.url).pathname}${new URL(request.url).search}`)
-    else answered.add(entry)
+  for (let start = 0; start < demo.entries.length; start += OPERATIONS_PER_PAGE) {
+    const page = await browser.newPage({ baseURL })
+    const operations = await openReference(page, baseURL, answer)
+    await expect(operations).toHaveCount(demo.entries.length)
+    const end = Math.min(start + OPERATIONS_PER_PAGE, demo.entries.length)
+    for (let i = start; i < end; i++) {
+      const { request, entry, title } = await tryIt(page, operations.nth(i), sent)
+      if (!request) misses.push(`${title}: the form sent no request`)
+      else if (!entry) misses.push(`${request.method} ${new URL(request.url).pathname}${new URL(request.url).search}`)
+      else answered.add(entry)
+    }
+    await page.close()
   }
   expect(misses, 'Try it out requests the demo mock would answer with 404').toEqual([])
   expect(answered.size).toBe(demo.entries.length)
