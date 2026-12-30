@@ -58,6 +58,11 @@ differ from the contract with `422`, a **lenient** one answers them and counts t
 
 A parent mock and its child mocks, one per host of a HAR. See [Cross-domain mocks](/concepts/cross-domain).
 
+## Defect
+
+A page with everything that somebody needs to reproduce a bug: a description, mocks and HTTP calls. See
+[Create a defect](/guides/web/defects-create).
+
 ## Drift
 
 The difference between how a real API answers now and how it answered when it was recorded. See

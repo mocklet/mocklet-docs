@@ -62,6 +62,21 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Schemas of one operation in a [strict mock](/reference/contract-mocks#validation) | about 1 MB; 64 MB for all operations | harmockery `docs/CONTRACT_PATCHES.md` |
 | Mock of a public contract without an account | 5 minutes, one at a time for an IP address (IPv6: a /64 network), 50 at a time for a contract | harmockery `internal/infrastructure/config/defaults.go` |
 
+## Defects
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| Steps of one defect | 50, of them 10 mocks | harmockery `internal/domain/defect_content.go` |
+| Description, and a text step | 100,000 characters each | harmockery `internal/domain/defect_content.go` |
+| Body of an HTTP call | 64 KB | harmockery `internal/domain/defect_content.go` |
+| Expected and actual result | 10,000 characters each | harmockery `internal/domain/defect_content.go` |
+| Labels | 10, with 40 characters each | harmockery `internal/domain/defect_content.go` |
+| Versions kept | the last 100 | harmockery `internal/domain/defect.go` |
+| Markdown export | 60,000 characters; longer defects are cut | harmockery `internal/app/defectmarkdown/render.go` |
+| Wrong passwords | 5 at once from one network, then one every 3 minutes; 100 at once for a defect, then 100 an hour. Beyond that `429` with `Retry-After` | harmockery `internal/app/usecases/defect_passwords.go` |
+| Access with a password | 24 hours, or until the password changes | harmockery `internal/app/usecases/defect_passwords.go` |
+| Lifetime of an invitation | 7 days | harmockery `internal/app/usecases/workspace_invitations.go` |
+
 ## Runtime (mock URLs)
 
 | Limit | Value | Source |

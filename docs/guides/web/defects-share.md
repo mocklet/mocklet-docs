@@ -1,0 +1,56 @@
+---
+title: "Share a defect"
+description: "Decide who can open a defect: invited people, anyone with a password, or everybody."
+type: guide
+prerequisites: [/guides/web/defects-create]
+related: [/guides/web/defects-reproduce, /guides/web/defects-export, /guides/teams/workspaces]
+---
+
+# Share a defect
+
+**Share** on the page of a [defect](/guides/web/defects-create) decides who can open it. Its creator and the owners of its
+workspace have this button. A draft can be opened only by its creator.
+
+![The Share dialog with the four kinds of access and the people](/screenshots/web/defect-share.webp)
+
+## Choose who can open it
+
+Choose one of these, then **Publish**, or **Change access** when the defect is no longer a draft:
+
+| Access | Who can read it |
+| --- | --- |
+| **Draft** | Only its creator, not even the workspace |
+| **Invited people only** | Members of the workspace and people you invite, signed in |
+| **Anyone with the password** | Everybody who has the link and the password, without an account |
+| **Public** | Everybody, without an account. Search engines can index it |
+
+Starting a mock of the defect needs an account in every case, in the cloud and on the machine of the reader.
+
+Mocklet warns about recordings that were stored with their secrets, and about a public defect without **Fixed in**: a
+public page is meant for a bug that is already fixed.
+
+## Use a password
+
+Mocklet makes the password. Copy it at once: it is shown only then. Send it by another way than the link.
+
+- A lost password cannot be read again. **New password** makes another one, and the old one stops working at once, also for people
+  who have entered it already.
+- After five wrong passwords from one network, the page says how long to wait before the next attempt.
+- The browser of the reader is let in for 24 hours, then it asks again.
+- Until then the page shows neither the title nor anything else of the defect.
+
+## Invite a person
+
+Write the email address, choose a role, and **Invite**. This works once the defect is no longer a draft.
+
+| Role | Can do |
+| --- | --- |
+| **Viewer** | Read the defect and start its mocks |
+| **Editor** | The same, and change the defect |
+
+Mocklet sends an email and shows the link once. It works for 7 days, once, and only for an account with the invited address.
+Members of the workspace need no invitation: owners and editors become editors, viewers become viewers.
+
+## Close it again
+
+Choose **Draft** or **Invited people only**. A password stops working then. Mocks that readers have already started run until they expire.

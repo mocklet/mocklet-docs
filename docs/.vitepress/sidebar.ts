@@ -61,6 +61,16 @@ export const sidebar: DefaultTheme.Sidebar = [
         ],
       },
       {
+        text: 'Defects',
+        collapsed: true,
+        items: [
+          { text: 'Create a defect', link: '/guides/web/defects-create' },
+          { text: 'Share a defect', link: '/guides/web/defects-share' },
+          { text: 'Reproduce a defect', link: '/guides/web/defects-reproduce' },
+          { text: 'Export a defect', link: '/guides/web/defects-export' },
+        ],
+      },
+      {
         text: 'Browser extension',
         collapsed: true,
         items: [

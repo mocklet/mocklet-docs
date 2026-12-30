@@ -53,6 +53,11 @@
       "path": {},
       "query": {}
     },
+    "PATCH /api/v1/auth/me": {
+      "path": {},
+      "query": {},
+      "body": {}
+    },
     "GET /api/v1/auth/config": {
       "path": {},
       "query": {}
@@ -567,6 +572,279 @@
       "body": {}
     },
     "POST /api/v1/contract-invitations/accept": {
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "GET /api/v1/defect-settings": {
+      "path": {},
+      "query": {}
+    },
+    "GET /api/v1/defects": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/defects": {
+      "path": {},
+      "query": {},
+      "body": {
+        "workspace_id": "01hworkspaceid",
+        "title": "Checkout charges twice when the provider drops the connection",
+        "severity": "critical",
+        "product": "Acme Shop",
+        "reproduces_in": "4.2.0 (image acme/shop:4.2.0)",
+        "fixed_in": "4.2.3",
+        "issue_url": "https://git.example.com/acme/shop/issues/812",
+        "fix_url": "https://git.example.com/acme/shop/pull/820",
+        "labels": [
+          "payments",
+          "retry"
+        ],
+        "document": {
+          "steps": [
+            {
+              "id": "s_7k2m9q",
+              "kind": "text",
+              "name": "payments",
+              "template_id": "01htemplateid",
+              "revision_version": 4,
+              "settings": {
+                "ttl_seconds": 3600,
+                "sequence_mode": "cycle",
+                "fault_rules": {
+                  "0": {
+                    "match": {
+                      "method": "POST",
+                      "path": "/api/v3/broadcast",
+                      "nth": [
+                        1
+                      ]
+                    },
+                    "action": {
+                      "type": "reset",
+                      "phase": "on_response"
+                    }
+                  }
+                }
+              },
+              "note": "Point PAYMENTS_BASE_URL of the shop at this mock.",
+              "method": "POST",
+              "path": "/api/checkout",
+              "headers": [
+                {
+                  "name": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/defects/{defect_id}": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/defects/{defect_id}": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "title": "Checkout charges twice when the provider drops the connection",
+        "severity": "critical",
+        "product": "Acme Shop",
+        "reproduces_in": "4.2.0 (image acme/shop:4.2.0)",
+        "fixed_in": "4.2.3",
+        "issue_url": "https://git.example.com/acme/shop/issues/812",
+        "fix_url": "https://git.example.com/acme/shop/pull/820",
+        "labels": [
+          "payments",
+          "retry"
+        ]
+      }
+    },
+    "DELETE /api/v1/defects/{defect_id}": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "PUT /api/v1/defects/{defect_id}/content": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "base_version": 7,
+        "document": {
+          "steps": [
+            {
+              "id": "s_7k2m9q",
+              "kind": "text",
+              "name": "payments",
+              "template_id": "01htemplateid",
+              "revision_version": 4,
+              "settings": {
+                "ttl_seconds": 3600,
+                "sequence_mode": "cycle",
+                "fault_rules": {
+                  "0": {
+                    "match": {
+                      "method": "POST",
+                      "path": "/api/v3/broadcast",
+                      "nth": [
+                        1
+                      ]
+                    },
+                    "action": {
+                      "type": "reset",
+                      "phase": "on_response"
+                    }
+                  }
+                }
+              },
+              "note": "Point PAYMENTS_BASE_URL of the shop at this mock.",
+              "method": "POST",
+              "path": "/api/checkout",
+              "headers": [
+                {
+                  "name": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/defects/{defect_id}/versions": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/versions/{version}": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "version": 7
+      },
+      "query": {}
+    },
+    "PUT /api/v1/defects/{defect_id}/access": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "state": "draft"
+      }
+    },
+    "POST /api/v1/defects/{defect_id}/password": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/defects/{defect_id}/unlock": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {}
+    },
+    "GET /api/v1/defects/{defect_id}/run": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/steps/{step_id}/recording": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "step_id": "s_7k2m9q"
+      },
+      "query": {}
+    },
+    "POST /api/v1/defects/{defect_id}/steps/{step_id}/spawn": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "step_id": "s_7k2m9q"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/mocks": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/export.md": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/head": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/members": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/defects/{defect_id}/members/{user_id}": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "user_id": 42
+      },
+      "query": {},
+      "body": {
+        "role": "editor"
+      }
+    },
+    "DELETE /api/v1/defects/{defect_id}/members/{user_id}": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "user_id": 42
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/invitations": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/defects/{defect_id}/invitations": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "email": "teammate@example.com",
+        "role": "editor"
+      }
+    },
+    "DELETE /api/v1/defects/{defect_id}/invitations/{invitation_id}": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "invitation_id": "01hinvitationid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/defect-invitations/preview": {
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "POST /api/v1/defect-invitations/accept": {
       "path": {},
       "query": {},
       "body": {}
