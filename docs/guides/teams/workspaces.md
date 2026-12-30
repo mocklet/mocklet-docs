@@ -14,15 +14,15 @@ covers the owner's tasks. What each role can do is in [Workspaces and roles](/co
 
 ## Create a workspace
 
-1. In the web app, open **Settings** and find **Workspaces**.
-2. Click **New workspace**.
+1. In the web app, open the workspace switcher at the top.
+2. Click **New workspace**. The button is in **Settings** too.
 3. Enter a **Name**. Under **Invite people** you can add email addresses now, separated by commas,
    and pick their role: **editor** (the default), **viewer** or **owner**.
 4. Click **Create workspace**. You become its owner.
 
 ![The New workspace dialog](/screenshots/teams/new-workspace.webp)
 
-To work in the workspace, pick it in the switcher at the top of the app, which shows **Personal**
+To work in the workspace, pick it in the same switcher, which shows **Personal**
 until you change it.
 
 With the CLI:
@@ -37,10 +37,10 @@ mocklet workspace list
 
 ## Invite people
 
-Select the workspace in the switcher, open **Settings**, and use **Invite Member**: enter the
+Select the workspace in the switcher, open **Settings → Members**, and click **Invite member**. Enter the
 **Email**, pick a **Role** and click **Send Invitation**.
 
-![The Invite Member form with the viewer role selected](/screenshots/teams/invite-member.webp)
+![The Invite member dialog with the editor role selected](/screenshots/teams/invite-member.webp)
 
 - The person gets an email with a join link. They do not need a Mocklet account yet: they can sign
   up with that address, with any sign-in method, and then accept.
@@ -52,27 +52,28 @@ mocklet workspace invitation create <workspace-id> --email dana@example.com --ro
 ```
 
 If the email cannot be delivered, the app says so and shows the join link, and the invitation is
-listed as **Pending · link only**. Send the link to the person yourself through a channel you trust:
+listed with the tag **link only**. Send the link to the person yourself through a channel you trust:
 anyone who has it and signs in with the invited address can join.
 
 ## Manage invitations
 
-The **Invitations** table lists open invitations with their role, status and expiry:
+Open invitations are listed among the **Members**, with their role and expiry. **Copy link** is in the row, the other actions in
+its **⋮** menu:
 
 | Action | Effect |
 | --- | --- |
-| **Copy link** | Copies a join link to send yourself. |
+| **Copy link** | Makes a new join link and copies it, to send yourself. The previous link stops working. |
 | **Resend** | Emails a new link and restarts the 7 days. The previous link stops working. |
 | **Revoke** | Cancels the invitation at once, without a confirmation. Its link stops working. |
 
-Mocklet keeps only a hash of each link, so an old link cannot be shown again; resending creates a
+Mocklet keeps only a hash of each link, so an old link cannot be shown again: **Copy link** and **Resend** create a
 new one. Expired invitations stay in the list until you resend or revoke them. The CLI has the same
 actions: `mocklet workspace invitation list | link | resend | revoke`.
 
 ## Accept an invitation
 
 Open the link from the email and sign in with the invited address. Invitations sent to your address
-also appear in **Settings → Workspaces → Invitations for you**, where you can accept or decline them,
+also appear in the workspace switcher and in **Settings → Invitations**, where you can join or decline them,
 and in the CLI:
 
 ```sh

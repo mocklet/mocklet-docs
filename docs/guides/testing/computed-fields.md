@@ -128,7 +128,7 @@ For a self-hosted server, use its address in the `curl` command, and
 The command downloads the current [revision](/concepts/templates#revisions) at the start. The latency setting of the
 template does not apply here; use `--latency-emulation`.
 
-In the web app and the extension, such a template has **Copy command** in place of **Spawn Mock**, and it cannot be
+In the web app and the extension, such a template has **Copy command** in place of **Spawn mock**, and it cannot be
 shared. The API answers `400` with the code `local_only_rules` to every attempt to start it in the cloud.
 
 ::: warning Templates of other people

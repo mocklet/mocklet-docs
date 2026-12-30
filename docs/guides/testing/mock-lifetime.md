@@ -16,7 +16,7 @@ shows how to pick a lifetime, change it later, and what to do when a mock has ex
 
 | Where | How | Default |
 | --- | --- | --- |
-| Web app | **Lifetime** in the Create Mock dialog: 1 hour, 1 day, 7 days or 30 days | 1 day |
+| Web app | **Lifetime** in the last step of **Create new mock**: 1 hour, 1 day, 7 days or 30 days | 1 day |
 | CLI | `mocklet mock create <har> --ttl-seconds N` | 86400 (1 day) |
 | CLI, from a template | `mocklet template spawn <template-id> --ttl-seconds N` | the template's default |
 | MCP server | `ttl_seconds` argument of `mocklet_create_mock` | 3600 (1 hour) |
@@ -40,10 +40,10 @@ mocklet template update <template-id> --default-ttl 604800   # 7 days
 
 ## Extend a running mock
 
-In the [web app](https://app.mocklet.io), open **My Mocks** and choose **Extend** next to an active
-mock. Pick **1 day**, **7 days**, **30 days** or **Custom** for 1 to 365 days, then choose **Extend**.
+In the [web app](https://app.mocklet.io), open the page of an active mock and choose **Extend**, or
+choose **⋮ → Extend lifetime…** next to it in the list. Pick **1 day**, **7 days**, **30 days** or **Custom** for 1 to 365 days, then choose **Extend**.
 
-![The Extend mock dialog over the My Mocks list, with Duration set to 1 day](/screenshots/web/extend-mock.webp)
+![The Extend mock dialog with Duration set to 1 day](/screenshots/web/extend-mock.webp)
 
 From the CLI, to keep an active mock for another 30 days, replace `abc123` with its ID. Use either `--ttl`
 or `--ttl-seconds`. With [MCP](/reference/mcp#mocks), call `mocklet_extend_mock` with the same

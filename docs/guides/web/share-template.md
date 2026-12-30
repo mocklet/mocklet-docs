@@ -24,7 +24,7 @@ already read.
 
 ## Create a link
 
-1. Open **Templates**, then **⋮ → Share** next to the template.
+1. Open **Templates**, then **⋮ → Share link** next to the template.
 2. Choose when the link expires (7, 30 or 90 days) and how long each mock lives (15 minutes, 1 hour or
    24 hours). **More options** sets the recorded latency, what a mock answers after the last recorded
    response, and [network faults](/guides/testing/network-faults#web-app).
@@ -95,11 +95,11 @@ mock instead.
 
 ## What the owner of the link sees
 
-**Share** lists the links of the template: the revision, when the link expires, how many mocks were
+**Share link** lists the links of the template: the revision, when the link expires, how many mocks were
 started, when the last one was, and how many are running. The number counts starts, not people.
 
-You do not see the mocks themselves or anything that was sent to them. They do not appear in
-**My Mocks**, in stats or in a [hybrid runner](/self-hosting/hybrid-runner).
+You do not see the mocks themselves or anything that was sent to them. They do not appear
+on the **Mocks** page, in stats or in a [hybrid runner](/self-hosting/hybrid-runner).
 
 ## Extend or revoke a link
 

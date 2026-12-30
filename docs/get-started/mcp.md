@@ -98,7 +98,7 @@ Other things to try:
 
 If your client should read HAR files straight from disk, work without the remote server, or you
 need files over 5 MB, install the local server. It signs in with a
-[service token](/guides/teams/service-tokens): create one under **Settings → Automation**, put it in
+[service token](/guides/teams/service-tokens): create one under **Settings → Service users**, put it in
 `MOCKLET_SERVICE_TOKEN`, then run:
 
 ```sh

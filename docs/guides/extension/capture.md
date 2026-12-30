@@ -56,12 +56,12 @@ makes a better [template](/concepts/templates) to replay.
 
 ## Continue in the web app
 
-Choose **Continue in Mocklet**. The recording opens in the web app on **Choose endpoints to mock**,
+Choose **Continue in Mocklet**. The recording opens in the web app on **Choose endpoints**,
 the same page you get after uploading a HAR. There you:
 
 - leave out hosts and resource types you do not need, such as analytics and images;
 - set ignore rules for fields that change on every call;
-- choose **Create Mock** or **Save as Template**.
+- create a mock, or save a template only.
 
 All of this is in [Choose endpoints and hosts](/guides/web/endpoints) and
 [Create a mock from a HAR](/guides/web/create-mock).
@@ -72,7 +72,7 @@ All of this is in [Choose endpoints and hosts](/guides/web/endpoints) and
 
 - keep the recording in a repository, for the [CLI](/integrations/cli) or a
   [drift check](/guides/testing/drift-ci);
-- upload it later on the web app's **Upload HAR** page;
+- upload it later in the web app: **Mocks → Create new mock**;
 - add it to an existing template as a new revision; see
   [Save as template](/guides/extension/save-template#update-an-existing-template).
 

@@ -18,11 +18,11 @@ with a role in the contract can write them, viewers included. People who only re
 
 A number beside the bubble shows how many comments the open threads of the place have.
 
-![A thread about the field total of the model Order, in the panel beside the proposal](/screenshots/web/contract-comments.webp)
+![The tab Comments with a thread about the field amount](/screenshots/web/contract-comments.webp)
 
 ## Answer and resolve
 
-**Comments · History** in the header opens the panel with all threads. Show the **Open** ones, **All**, or those
+The tab **Comments** of the contract has all threads. Show the **Open** ones, **All**, or those
 **On this page**.
 
 - **Resolve** closes a thread; it stays under **All** and can be opened again.

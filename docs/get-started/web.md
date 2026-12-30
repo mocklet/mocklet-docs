@@ -36,31 +36,33 @@ Open [app.mocklet.io](https://app.mocklet.io/) and choose **Sign in with email**
 
 ## 3. Upload the HAR
 
-On **Upload HAR**, drop `coffee-shop.har` on the page or choose **Browse**.
+On the **Mocks** page, choose **Create new mock**. Drop `coffee-shop.har` on the page or choose **Choose file**.
 
-![The Record Dashboard with the HAR drop zone](/screenshots/web/upload-har.webp)
+![The first step of the wizard, Upload, with the HAR drop zone](/screenshots/web/upload-har.webp)
 
-**Secrets: kept** next to the buttons means the file is stored as it is. The example has no secrets.
-For real recordings, read [Secret redaction](/concepts/redaction) first.
+Mocklet checks the file and shows how many entries are ready. **Secrets: kept** means the file is stored as it is. The example
+has no secrets. For real recordings, read [Secret redaction](/concepts/redaction) first.
+
+Choose **Continue**.
 
 ## 4. Choose endpoints
 
-Mocklet checks the file and lists what it found. Every endpoint is selected. The three calls to
+The second step lists what Mocklet found. Every endpoint is selected. The three calls to
 `/orders/ord_1001` are grouped as one endpoint with three [variants](/concepts/glossary#response-variant): three recorded answers to the same request.
 
-![Choose endpoints to mock, with all seven recorded requests selected](/screenshots/web/choose-endpoints.webp)
+![The step Choose endpoints, with all seven recorded requests selected](/screenshots/web/choose-endpoints.webp)
 
-Leave everything selected and choose **Create Mock (7)**.
+Leave everything selected and choose **Continue with 7 entries**.
 
 ## 5. Create the mock
 
-The dialog asks for a **Lifetime**: 1 hour, 1 day, 7 days or 30 days. Keep **1 day**. Under
-**More options** you can turn off the HTTPS URL or the recorded latency, or have links in responses
-rewritten to the mock. Keep the defaults and choose **Create Mock**.
+The last step asks for a **Lifetime**: 1 hour, 1 day, 7 days or 30 days. Keep **1 day**. Below it you can turn off the
+HTTPS URL or the recorded latency, or have links in responses rewritten to the mock. Keep the defaults and choose
+**Create mock**.
 
-![The Create Mock dialog showing the new mock URL](/screenshots/web/create-mock-done.webp)
+![The page of the new mock, with its URL and the message Mock created](/screenshots/web/create-mock-done.webp)
 
-The dialog shows the URL of your mock, such as `https://3ycezysiekij4hst.mocklet.io`. Copy it.
+The page of your mock opens. At the top is its URL, such as `https://3ycezysiekij4hst.mocklet.io`. Choose **Copy URL**.
 
 ## 6. Call the mock
 
@@ -101,17 +103,17 @@ The mock answers only what was recorded. `page=2` was never requested, so there 
 
 ## 7. See what happened
 
-Open **My Mocks** and choose **Stats** next to your mock. You see hits and misses per endpoint and the
+Go back to the page of the mock, tab **Stats**, and choose **Refresh**. You see hits and misses per endpoint and the
 latest requests. The miss on `page=2` is listed with its reason, **Query parameter values differ**,
 and **Inspect miss** shows the difference.
 
-![An example of mock stats with hits and a miss](/screenshots/web/mock-stats.webp)
+![The Stats tab of a mock with hits and a miss](/screenshots/web/mock-stats.webp)
 
 Stats appear a few seconds after the requests.
 
 ## Next steps
 
 - Point your app at the mock URL instead of the real API: [Frontend development against a mock](/guides/testing/frontend).
-- Keep the recording for reuse with **Save as Template**: [Templates and revisions](/concepts/templates).
+- Keep the recording for reuse as a template: [Templates and revisions](/concepts/templates).
 - Learn the rest of the web app, starting with [Create a mock from a HAR](/guides/web/create-mock).
 - Record your own traffic with the [browser extension](/get-started/extension).

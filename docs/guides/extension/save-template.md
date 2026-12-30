@@ -16,12 +16,12 @@ as a scenario. This guide saves a recording from the extension as a template.
 
 1. [Record the flow](/guides/extension/capture) and choose **Recording... Stop**.
 2. Choose **Continue in Mocklet**. The recording opens in the web app on
-   **Choose endpoints to mock**.
+   **Choose endpoints**.
 3. In the workspace switcher at the top, pick where the template goes: **Personal** or a team
    workspace. Scenarios in a workspace are available to every member for replay.
 4. [Choose the endpoints](/guides/web/endpoints) the template keeps, and set ignore rules for fields
    that change on every call.
-5. Choose **Save as Template (N)**. Give it a **Name** that says what the flow is, such as
+5. Choose **Continue with N entries**, then **Save a template only**. Give the template a **Name** that says what the flow is, such as
    `Checkout: card declined`, since the replay panel lists scenarios by name.
 6. Choose **Save Template**.
 
@@ -41,7 +41,7 @@ When the site changes, record the flow again and add it to the template as its n
 [revision](/concepts/glossary#revision). Mocks and scenarios started after that use the new revision.
 
 1. Record the flow and choose **Download HAR** in the Mocklet panel.
-2. In the web app, open **Templates** and choose **Update HAR** on the template.
+2. In the web app, open **Templates** and choose **⋮ → Update HAR** next to the template.
 3. Pick the downloaded file.
 
 The file becomes the whole HAR of the new revision. To merge it into the current revision instead,

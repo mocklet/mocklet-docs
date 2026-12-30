@@ -49,15 +49,15 @@ the next step, but a short, focused recording is easier to work with. See
 ## 4. Choose endpoints and create the mock
 
 1. Choose **Continue in Mocklet**. The recording opens in the [web app](https://app.mocklet.io/) on
-   **Choose endpoints to mock**.
+   **Choose endpoints**.
 
-   ![Choose endpoints to mock](/screenshots/web/choose-endpoints.webp)
+   ![The step Choose endpoints](/screenshots/web/choose-endpoints.webp)
 
 2. Clear the endpoints you do not want, for example third-party analytics.
-3. Choose **Create Mock (N)**.
-4. Pick a **Lifetime** and choose **Create Mock** in the dialog.
+3. Choose **Continue with N entries**.
+4. Pick a **Lifetime** and choose **Create mock**.
 
-The dialog shows the URL of the new mock. Call it like any API:
+The page of the new mock opens, with its URL at the top. Call it like any API:
 
 ```sh
 curl https://<mock-id>.mocklet.io/<recorded-path>   # your mock URL and a path from the recording

@@ -52,14 +52,14 @@ Disconnect an app when:
 
 Connected apps are for clients where a person signs in. Agents that run without a person, such as a
 CI job, use a [service token](/guides/teams/service-tokens) in a header instead. Service tokens are
-listed under **Settings → Automation**, not under **Connected apps**.
+listed under **Settings → Service users**, not under **Connected apps**.
 
 | | Connected app | Service token |
 | --- | --- | --- |
-| Created by | Signing in from the client | You, in **Settings → Automation** or the CLI |
+| Created by | Signing in from the client | You, in **Settings → Service users** or the CLI |
 | Access | Read, or read and write | Full |
 | Lifetime | Until revoked; unused for 30 days, it must sign in again | Its TTL, at most one year |
-| Revoke in | **Settings → Connected apps**, **Disconnect** | **Settings → Automation**, **Revoke** |
+| Revoke in | **Settings → Connected apps**, **Disconnect** | **Settings → Service users**, **Revoke** |
 
 The same list is available through the API: see
 [OAuth for AI clients](/reference/api/auth#connected-apps-and-revocation).

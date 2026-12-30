@@ -28,6 +28,17 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### New design of the web app
+
+- **December 30**: the web app has a new design. **Mocks**, **Templates**, **Contracts** and **Settings** are tabs at the top,
+  and each mock has [its own page](/guides/web/create-mock#manage-mocks) with its stats and settings.
+- **Create new mock** is a wizard: upload, [choose endpoints](/guides/web/endpoints), create. It points out fields that change in
+  every recorded request, so that the mock can ignore them.
+- The [template editor](/guides/web/templates#edit-entries), the [editor of a contract](/guides/web/contracts-edit) and
+  [proposals](/guides/web/contract-proposals) are pages of their own.
+- Deleting a mock or a template now needs a confirmation. **Automation** in the settings is now called
+  [**Service users**](/guides/teams/service-tokens).
+
 ### API contracts
 
 - **December 28**: [API contracts](/concepts/contracts) at [app.mocklet.io/contracts](https://app.mocklet.io/contracts).
@@ -66,7 +77,7 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 - **December 25**: uploads, contracts and [exports](/guides/web/export#very-large-templates) of files with extremely
   many values answer `413`, and `429` with `Retry-After` when too many large files are processed at once.
 - **December 24**: [set network faults in the web app](/guides/testing/network-faults#web-app), see which of them
-  fired and reset the counters: **My Mocks → Faults**.
+  fired and reset the counters: the **Settings** of a mock.
 - **December 24**: fault rules can start [from the Nth call on](/guides/testing/network-faults#choose-the-calls),
   list [different faults for successive calls](/guides/testing/network-faults#different-faults-in-turn) and
   [select by a request header](/guides/testing/network-faults#select-by-a-header).

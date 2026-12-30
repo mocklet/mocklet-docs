@@ -362,7 +362,7 @@ The local server runs on your machine. Your client starts it as a process and ta
 standard input and output. It needs two things:
 
 - a [service token](/reference/api/auth#service-tokens), created in the web app under
-  **Settings → Automation** or with `mocklet auth service-token issue`;
+  **Settings → Service users** or with `mocklet auth service-token issue`;
 - the server itself: a native binary, or the Docker image `mocklet/mcp` (for example `mocklet/mcp:1.6.0`).
 
 The server reads two environment variables:

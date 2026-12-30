@@ -14,7 +14,7 @@ proposal. This page says what it answers and what it checks. In everything else 
 
 ## Start one
 
-Choose **Spawn Mock** on the page of the contract, or:
+Choose **Spawn mock** on the page of the contract, or:
 
 ::: code-group
 

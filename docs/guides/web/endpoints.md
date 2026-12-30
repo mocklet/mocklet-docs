@@ -8,11 +8,11 @@ related: [/concepts/matching, /concepts/cross-domain, /guides/web/stats]
 
 # Choose endpoints and hosts
 
-After you upload a HAR, the web app shows **Choose endpoints to mock**. What you select here is what the
-mock serves, or what a template stores. This page also decides which parts of a request have to match
+After you upload a HAR, the wizard shows **Choose endpoints**. What you select here is what the
+mock serves, or what a template stores. This step also decides which parts of a request have to match
 the recording. Get it right and you avoid most misses later.
 
-![Choose endpoints to mock, with the Match tab of GET /products open](/screenshots/web/endpoint-match.webp)
+![The step Choose endpoints, with the Match tab of GET /products open](/screenshots/web/endpoint-match.webp)
 
 ## Read the list
 
@@ -23,32 +23,32 @@ Each row is one recorded request, or a group of requests with the same method an
   with different answers. The mock returns them in turn: a [sequence](/concepts/sequences). Choose
   **Expand** to see the entries.
 
-**Valid** means the entry can be served. Problems found in the file are listed under
-**Validation details**.
+**Valid** means the entry can be served. Entries with a problem have a tag that names it. **Re-validate** checks the file again.
 
 ## Select what the mock serves
 
-- Clear the box of a row to leave it out. **Create Mock (N)** and **Save as Template (N)** count what
+- Clear the box of a row to leave it out. **Continue with N entries** counts what
   is still selected.
-- Type in **Find by URL substring...** to show only matching rows, for example `/api/`.
-- **Advanced filters (Resource Types)** hides whole kinds of requests: XHR, Doc, CSS, JS, Img, Font,
+- Type in **Filter by URL** to show only matching rows, for example `/api/`.
+- **Resource types** hides whole kinds of requests: XHR, Doc, CSS, JS, Img, Font,
   Media, WS Upgrade and Other. All are on by default. When you mock an API, turn off everything but
   XHR to drop pages, scripts and images the browser recorded along the way.
-- When the HAR has requests to more than one host, a bar above the list offers
-  **Leave out all N requests to `<host>`** and **Include all N requests to `<host>`**. Use it to drop
-  analytics, fonts and other third parties in one click.
+- When the HAR has requests to more than one host, a bar above the list shows each host with the
+  number of its selected requests, for example `api.example.com 5/5`. Click a host to leave out all its requests, and again to
+  include them. Use it to drop analytics, fonts and other third parties.
 
 Several hosts that belong to your app, such as `api.example.com` and `auth.example.com`, can each get
-their own mock. Turn on **Cross-Domain Mode** when you create the mock; see
+their own mock. Turn on **Cross-domain mode** when you create the mock; see
 [Cross-domain mocks](/concepts/cross-domain).
 
 ## Look at one entry
 
 Choose a row to open its details on the right: the full URL with **Copy URL**, the recorded status, and
-the **In mock** switch, which leaves just this entry out. The details have two tabs:
+the **In mock** switch, which leaves just this entry out. The details have three tabs:
 
-- **Inspect** shows the recorded request and response.
 - **Match** shows what a live request needs in order to get this response.
+- **Inspect** shows whether the entry is valid, and the warnings about it.
+- **Response** shows the recorded answer: its body and its headers.
 
 ## Make the mock ignore volatile fields
 
@@ -68,6 +68,9 @@ get the recorded first page.
 
 The app helps you find these fields:
 
+- When a field has another value in every recorded request, a message above the list names it. If the name makes clear that
+  the field is new in each request, such as `timestamp` or `nonce`, **Ignore … in all entries** adds the rule for all of them. For
+  any other field, **Show an entry** opens one, so that you can decide.
 - Fields whose value is a timestamp or a UUID that changes between recorded requests are marked, with
   an **Ignore suggestion**.
 - For an entry with several recordings, you choose whether the rule applies to **This entry**, the
@@ -113,15 +116,12 @@ entry in JSON. The result is one of:
 | --- | --- |
 | **Matches #N** | Entry N would answer |
 | **Won’t match #N — 2 differences** | The closest entry, and the fields that differ |
-| **Path missing from mock** | No selected entry has this path |
-| **Method missing for this path** | The path is there, with another method |
+| **No matching endpoint** | No selected entry has this path, or none has this method for it; the message says which |
 
 From the result you can **Ignore field in entry** for a differing field, **Exclude entry**, or
 **Add as a new entry**, which adds the request with an empty `200` response for you to fill in later.
 
 ## Next
 
-Choose **Create Mock (N)** to create the mock; the options are in
-[Create a mock from a HAR](/guides/web/create-mock#_4-create-the-mock). Choose
-**Save as Template (N)** to keep the selection and its rules for reuse; see
-[Manage templates](/guides/web/templates).
+Choose **Continue with N entries**. In the last step you [create the mock](/guides/web/create-mock#_4-create-the-mock), or keep
+the selection and its rules [as a template](/guides/web/templates).

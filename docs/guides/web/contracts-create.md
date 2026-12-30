@@ -11,8 +11,8 @@ related: [/guides/web/contracts-edit, /guides/web/contracts-share, /get-started/
 A [contract](/concepts/contracts) is an OpenAPI document that you edit, agree on and mock. This guide creates its first
 version.
 
-Open [app.mocklet.io/contracts](https://app.mocklet.io/contracts) and choose **New contract**. The section
-**Contracts** in the main window of Mocklet has the same button.
+Open the tab **Contracts** of the web app, or [app.mocklet.io/contracts](https://app.mocklet.io/contracts), and choose
+**New contract**.
 
 ![The New contract page with four things to start from, the workspace and the name](/screenshots/web/contract-create.webp)
 

@@ -29,7 +29,7 @@ On **Templates**, open **⋮** at the end of the template's row:
 | **Postman** | Saves `template-<id>.postman_collection.json` |
 | **OpenAPI** | Opens the generated OpenAPI document in a viewer in a new tab |
 
-For an older revision, choose **Revisions** and then **OpenAPI** next to the revision. That downloads
+For an older revision, choose **⋮ → Revisions** and then **OpenAPI** next to the revision. That downloads
 `template-<id>-v<N>-openapi.yaml`.
 
 ## What the OpenAPI document contains
