@@ -43,7 +43,7 @@ removes the mock anyway if the delete step never runs, so keep it a little longe
 
 ```yaml [GitLab CI]
 variables:
-  MOCKLET_VERSION: "0.24.0"
+  MOCKLET_VERSION: "0.25.0"
 
 e2e:
   image: node:22
@@ -64,7 +64,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     env:
-      MOCKLET_VERSION: "0.24.0"
+      MOCKLET_VERSION: "0.25.0"
       MOCKLET_TOKEN: ${{ secrets.MOCKLET_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -124,7 +124,7 @@ Fetch the live response first, then check it against a HAR in the repository or 
 
 ```yaml [GitLab CI]
 variables:
-  MOCKLET_VERSION: "0.24.0"
+  MOCKLET_VERSION: "0.25.0"
 
 drift:
   image: alpine:3.23
@@ -163,4 +163,4 @@ network error. See [Exit codes](/reference/cli/output#exit-codes), and
 
 Keep `MOCKLET_VERSION` fixed and raise it on purpose, so a new CLI release cannot change a pipeline
 on its own. To verify the download, fetch `checksums.txt` from the same release and run
-`sha256sum --ignore-missing -c checksums.txt`; see [CLI](/integrations/cli#verify-the-download).
+`sha256sum --ignore-missing -c checksums.txt`; see [CLI](/integrations/cli#download-by-hand).
