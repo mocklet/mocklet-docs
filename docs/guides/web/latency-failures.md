@@ -13,19 +13,20 @@ timeouts and error handling. This guide shows how to make a mock behave more lik
 
 ## Latency
 
-With **Emulate HAR Latency** on, each response takes about as long as it did when it was recorded. The
+With **Emulate recorded latency** on, each response takes about as long as it did when it was recorded. The
 time comes from the `time` field of the HAR entry, the total time the browser measured for the request,
 in milliseconds.
 
 | Where | How | Default |
 | --- | --- | --- |
-| Web app, Create Mock | **More options → Emulate HAR Latency** | on |
-| Web app, Save as Template | **Latency emulation by default** | on |
+| Web app, new mock | **Emulate recorded latency** in the last step | on |
+| Web app, running mock | **Emulate recorded latency** in the mock's **Settings** | as created |
+| Web app, new template | **Latency emulation by default** | on |
 | CLI | `mocklet mock create <har> --latency-emulation` | off |
 | Template default | `mocklet template update <template-id> --default-latency` | as saved |
 | API and MCP | `latency_emulation` on mock creation and spawn | off on creation; the template default on spawn |
 
-![The Create Mock dialog with More options expanded](/screenshots/web/create-mock-options.webp)
+![The step Create the mock with its options](/screenshots/web/create-mock-options.webp)
 
 The wait counts from when the request reaches Mocklet, and network time comes on top of it. A response
 recorded at 90 ms reaches you after roughly 90 ms plus the round trip.
@@ -45,7 +46,7 @@ loading states.
 
 ## HTTPS
 
-**HTTPS mock URL** decides whether the URL you get from the app, CLI or API starts with `https://` or
+**HTTPS** decides whether the URL you get from the app, CLI or API starts with `https://` or
 `http://`. The mock itself answers on both: a request to `http://<mock-id>.mocklet.io` is redirected
 with `301` to the same path on `https://`.
 
@@ -55,8 +56,8 @@ HTTPS needs the HTTPS URL.
 
 | Where | How | Default |
 | --- | --- | --- |
-| Web app, Create Mock | **More options → HTTPS mock URL** | on |
-| Web app, Save as Template | **SSL enabled by default** | on |
+| Web app, new mock | **HTTPS** in the last step | on |
+| Web app, new template | **SSL enabled by default** | on |
 | CLI | `mocklet mock create <har> --ssl-enabled=false` to turn it off | on |
 | API | `ssl_enabled=false` to turn it off | on |
 
@@ -77,11 +78,11 @@ search. The mock serves the error status and body as recorded. In the
 
 To make an endpoint fail that succeeded when recorded:
 
-1. Save the recording as a template, or open an existing one, and choose **Edit**.
+1. Save the recording as a template, and open it on the **Templates** page.
 2. Pick the entry, open **Response** and change `"status": 200` to `503`. Change the body too, if
    your app reads an error message from it.
-3. Choose **Save** and confirm the new revision.
-4. Choose **Spawn Mock**.
+3. Choose **Save as revision v2** and confirm.
+4. Go back to **Templates** and choose **Spawn mock**.
 
 ![The template editor with the response of GET /products/1, status changed to 503](/screenshots/web/template-editor.webp)
 
@@ -105,7 +106,7 @@ Scripts and AI assistants change one response in one call, without the editor:
 
 ### Slow down one endpoint
 
-To test a timeout or a loading spinner, raise the `time` of one entry in the **Raw** tab of the
+To test a timeout or a loading spinner, raise the `time` of one entry in the **Raw JSON** tab of the
 template editor, for example to `8000`. With latency emulation on, a mock spawned from that revision
 waits about 8 seconds before it answers that request. Stay under the 9.5-second limit.
 
@@ -113,7 +114,7 @@ waits about 8 seconds before it answers that request. Stay under the 9.5-second 
 
 A request recorded several times is answered in turn: a [sequence](/concepts/sequences). Record, or
 edit, a first response that fails and a second that succeeds, and the mock lets you test retries: the
-first call gets `503`, the retry gets `200`. **Restart** in **My Mocks** starts the sequence again.
+first call gets `503`, the retry gets `200`. **Restart** on the page of the mock starts the sequence again.
 
 ## Errors from Mocklet itself
 

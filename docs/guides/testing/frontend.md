@@ -21,11 +21,11 @@ errors, the order before and after payment. The mock can only answer requests th
 
 ## 2. Create the mock
 
-Upload the HAR in the [web app](/get-started/web) and create a mock. Two options under
-**More options** matter for a frontend:
+Upload the HAR in the [web app](/get-started/web) and create a mock. Two options of
+the last step matter for a frontend:
 
-- **HTTPS mock URL** (on by default): the mock URL starts with `https://`.
-- **Rewrite URLs to Mock Host**: turn it on when responses contain absolute links to the API,
+- **HTTPS** (on by default): the mock URL starts with `https://`.
+- **Rewrite URLs**: turn it on when responses contain absolute links to the API,
   such as `"next": "https://api.example.com/products?page=2"`. They then point at the mock, so the
   frontend follows them to the mock instead of the real API. See
   [Rewriting links](/concepts/cross-domain#rewriting-links).
@@ -33,7 +33,7 @@ Upload the HAR in the [web app](/get-started/web) and create a mock. Two options
 Choose a **Lifetime** that covers your working session, or longer; see
 [Keep a mock alive](/guides/testing/mock-lifetime).
 
-If the frontend calls more than one API host, the HAR produces a
+If the frontend calls more than one API host, turn on **Cross-domain mode** to get a
 [cross-domain group](/concepts/cross-domain): one mock per host.
 
 ## 3. Point the frontend at it
@@ -101,7 +101,7 @@ The mock's [stats](/guides/web/stats) list each miss with the reason. See
 
 When the recording has several responses for one request, the mock returns them in order, then
 starts again: a [sequence](/concepts/sequences). A page that polls an order sees `pending`, `paid`,
-`shipped`. To start over from `pending`, restart the mock: **Restart** on the **My Mocks** page, or
+`shipped`. To start over from `pending`, restart the mock: **Restart** on the page of the mock, or
 with the [CLI](/integrations/cli):
 
 ```sh
@@ -113,7 +113,7 @@ Several developers or browser tabs share one sequence. Give each its own with th
 
 ## Realistic timing
 
-**Emulate HAR Latency** (on by default in the Create Mock dialog) replays each response after the
+**Emulate recorded latency** (on by default when you create a mock in the web app) replays each response after the
 time it took when recorded, so loading states show as they do against the real API. Turn it off for
 instant answers. See [Latency and failures](/guides/web/latency-failures).
 

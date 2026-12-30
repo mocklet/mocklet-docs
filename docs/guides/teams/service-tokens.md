@@ -20,11 +20,11 @@ without touching the others. Token details are in [Authentication](/reference/ap
 
 ## Create a token in the web app
 
-1. Open [app.mocklet.io](https://app.mocklet.io) and go to **Settings → Automation**.
+1. Open [app.mocklet.io](https://app.mocklet.io) and go to **Settings → Service users**.
 2. Under **Create Service User**, enter a **Name** (for example `ci`) and, if you like, a
    **Description**. Click **Create Service User**.
 
-   ![The Automation settings with a service user named ci](/screenshots/teams/service-user.webp)
+   ![The service users in Settings, with a service user named ci](/screenshots/teams/service-user.webp)
 
 3. In the **Service Users** table, click **Manage tokens** next to the new user.
 4. Under **Tokens for ci**, enter a **Token name** (for example `main-pipeline`) and a
@@ -88,7 +88,7 @@ token gets `401 invalid_token`.
 
 To revoke a token:
 
-- **Web app:** **Settings → Automation → Manage tokens**, then **Revoke** next to the token. It
+- **Web app:** **Settings → Service users → Manage tokens**, then **Revoke** next to the token. It
   takes effect at once, without a confirmation, and the token's status changes to **Revoked**.
 - **CLI:**
 

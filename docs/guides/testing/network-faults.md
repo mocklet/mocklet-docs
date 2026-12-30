@@ -16,7 +16,7 @@ own.
 Fault rules belong to one mock. They are not stored in [templates](/concepts/templates): set them when
 you create or spawn the mock, or change them on a running mock.
 
-In the web app, open **My Mocks → Faults** next to a running mock; see
+In the web app, open a running mock and its **Settings**; see
 [Set the rules in the web app](#web-app). The [API](/reference/api/), the [CLI](/integrations/cli) and the
 [MCP server](/integrations/mcp) take the same rules as JSON.
 
@@ -87,22 +87,22 @@ In the CLI (v0.16.0 or later), `mocklet mock create` and `mocklet template spawn
 
 ## Set the rules in the web app {#web-app}
 
-**My Mocks → Faults** shows the rules of a running mock in the order in which they are tried, each with how many
+**Fault rules** in the **Settings** of a mock shows its rules in the order in which they are tried, each with how many
 requests it matched and how often it fired.
 
 1. Choose **Add rule**. A new rule starts as the lost answer from above: the first `POST` is processed and its
    connection is reset. Fill in the path, or change the calls, the fault and what happened to the request.
-2. Choose **Add to list**, and put the rules in order with **↑** and **↓**.
-3. Choose **Apply rules**. They replace the rules of the mock from the next request on, and the counters start at
-   zero.
+2. Choose **Add rule** in the dialog. The rules of the mock apply from the next request on, and the counters start at zero. To
+   change a rule later, choose **Edit** in its row, then **Save rule**.
+3. Put the rules in order with **Move up** and **Move down** in the **⋮** menu of a rule. That applies at once too.
 4. Run the test, then choose **Refresh** to see what fired. **Reset counters** makes the next matching request call
    1 again.
 
 **Calls** takes `1`, `3-5` or `9-` (the 9th and all later ones), separated by commas. For a rule with more
 conditions, such as headers or body fields, choose **Edit as JSON**.
 
-**Network faults** under **More options** sets the rules of a [new mock](/guides/web/create-mock) or of a
-[share link](/guides/web/share-template) before it exists. In a workspace, viewers can change the rules
+**Fault rules → Edit rules** in the last step of a [new mock](/guides/web/create-mock), and **Network faults** under **More options**
+of a [share link](/guides/web/share-template), set the rules before the mock exists. In a workspace, viewers can change the rules
 only of mocks they created; for other mocks they see them.
 
 ## How rules are applied

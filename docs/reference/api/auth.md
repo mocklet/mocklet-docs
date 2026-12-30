@@ -84,7 +84,7 @@ Completing a password reset ends every session of the account. JWTs issued befor
 
 A service token belongs to a *service user*, a named identity under your account. It acts on behalf
 of your account: it sees your personal resources and the [workspaces](/concepts/workspaces) you belong to, with your role.
-Create service users and tokens in the web app under **Settings → Automation**, or with the API:
+Create service users and tokens in the web app under **Settings → Service users**, or with the API:
 
 ```bash
 # A user JWT from the login call above.

@@ -13,14 +13,11 @@ stats tell you which request it was and how it differs from the closest recordin
 
 ## Open the stats
 
-In **My Mocks**, choose **Stats** next to the mock. The header shows the mock URL, whether its secrets
-were kept or redacted, and a summary:
+On the **Mocks** page, choose **Stats** next to the mock, or open the mock: **Stats** is the first tab of its page. Four tiles
+sum up what happened: **Requests** with the time of the last one, **Matched**, **Unmatched** and **Average latency**.
 
-```text
-Status: active · Hits: 3 · Misses: 3 · Last seen: Dec 18, 03:24 AM
-```
-
-A **hit** is a request that got a recorded response. A **miss** got `404 endpoint_not_found`.
+A matched request, a **hit**, got a recorded response. An unmatched one, a **miss**, got `404 endpoint_not_found`.
+**Refresh** loads the latest numbers.
 
 ::: info Stats lag by up to 5 seconds
 Requests are written to the stats in batches, every 5 seconds. A request can take up to about 5 seconds
@@ -28,7 +25,7 @@ to appear in counters and history. This is by design. In a test, read the stats 
 the last request, or poll until the count you expect appears, before you assert on them.
 :::
 
-![Mock stats with endpoints, top unmatched reasons and recent requests](/screenshots/web/mock-stats.webp)
+![The Stats tab with endpoints, top unmatched reasons and recent requests](/screenshots/web/mock-stats.webp)
 
 ## Endpoints
 
@@ -42,11 +39,11 @@ One row per recorded request:
 | **Avg ms** | Average time to answer; includes [emulated latency](/guides/web/latency-failures) |
 | **Match activity** | **Won’t match live traffic** when the endpoint has no hits and requests to its path have missed |
 
-**Won’t match live traffic** is the row to look at first: your app calls that path, but something in
+**Won’t match live traffic** is the row to look at first, and a message above the tables tells how many there are: your app calls that path, but something in
 its requests differs from the recording every time.
 
-A miss to a path that was never recorded has no closest endpoint, so it counts in the header's
-**Misses** but on no row.
+A miss to a path that was never recorded has no closest endpoint, so it counts in
+**Unmatched** but on no row. **Test a request** checks a request against the recording without sending it.
 
 ## Top unmatched reasons
 
@@ -74,7 +71,7 @@ The latest requests, newest first, each with its result: **Hit**, or the reason 
 The detail view shows:
 
 - the request, when it came, and the reason;
-- **Closest endpoint**, the recorded request it came nearest to;
+- **Closest endpoint**, the recorded request it came nearest to, if there is one;
 - **Field differences**, the recorded value next to the value the request sent. Above, the recording
   ordered 2 cups and the request ordered 3;
 - **Stored request**, the request as it arrived: query, headers, content type, body size and body.

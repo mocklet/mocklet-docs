@@ -17,56 +17,57 @@ from the proposal to the next version. How many approvals are needed is set in
 1. [Edit](/guides/web/contracts-edit) the contract.
 2. Choose **Propose changes**, and say in a few words what changes.
 
-Your proposal already has your own approval. The contract stays at its version, and everybody who opens it sees a line with
-your name and **Review the proposal**. While a proposal is open, the agreed version cannot be edited: change the proposal, or
+Your proposal already has your own approval. The contract stays at its version, and the endpoints and models that
+you change say that there is a proposal, with **Review proposal**. While a proposal is open, the agreed version cannot be edited: change the proposal, or
 withdraw it.
 
 ## Review
 
-**Review the proposal** opens the changed document. The tag at the top counts the approvals, for example
-`Proposal for v7 · 1 of 2 approvals`.
+**Review proposal** opens the page of the proposal. So does the tab **Proposals** of the contract.
 
-- Changed endpoints and models are marked in the list on the left.
-- In the page, each field that differs is marked as added, changed or removed.
-- Endpoints that would break existing clients have the tag **breaking**, with the reason. This uses the rules of
-  [oasdiff](https://github.com/oasdiff/oasdiff). A change that may break some clients has the tag **warning**. Neither
+- **Fields** lists every field that differs, with its old and its new state. **Code diff** compares the text of the document.
+- **Approvals** shows who has approved, whether your approval is missing, and the count, for example `1 of 2`.
+- **Open endpoint** and **Open model** show the change in its place in the document.
+- Changes that would break existing clients are counted at the top and named, with the reason. This uses the rules of
+  [oasdiff](https://github.com/oasdiff/oasdiff). A change that may break some clients is listed as a **Warning**. Neither
   blocks anything: people decide.
 
-![A proposal in which total changed from integer to string and the field table was added](/screenshots/web/contract-proposal.webp)
+![A proposal that changes the amount from integer to number, with one breaking change and a comment thread](/screenshots/web/contract-proposal.webp)
 
 Ask about a field with a [comment](/guides/web/contracts-comments), or try the change:
-[**Spawn Mock**](/guides/web/contracts-spawn) starts a mock of the proposal.
+[**Spawn mock from v7**](/guides/web/contracts-spawn) starts a mock of the proposal.
 
 ## Approve
 
 Choose **Approve v7**. The last approval that is needed makes the proposal the next version. Until then,
-**Approved ✓** takes your approval back.
+**Approved** takes your approval back.
 
 ## Change the proposal
 
-Edit the page of the proposal like the contract, and choose **Propose changes** again. The new proposal takes the place of the
+Choose **Edit this proposal**, edit it like the contract, and choose **Propose changes** again. The new proposal takes the place of the
 old one and starts with your approval only: people approve exactly the document that they saw.
 
 ## Withdraw
 
-The author, and those who manage the contract, can close a proposal with **Withdraw**. It stays in the history.
+The author, and those who manage the contract, can close a proposal with **Withdraw proposal**. It stays in the history.
 
 ## History
 
-**Comments · History** in the header opens the panel with the versions and proposals. For an earlier version you can:
+The tab **History** of the contract has the versions and proposals. For an earlier version you can:
 
 - open it;
 - **Compare with the current version**, which marks all changes since then;
-- start a mock of it with **Spawn Mock**.
+- start a mock of it with **Spawn mock**.
 
 ## Propose from recorded traffic {#propose-from-recorded-traffic}
 
 When the real API returns something that the contract does not describe, one recorded request can propose the change.
 
-1. Open **Contracts** in the main window of Mocklet, and select the workspace of the contract or **Personal**.
+1. Open [app.mocklet.io](https://app.mocklet.io/), choose the tab **Contracts**, and select the workspace of the contract, or
+   **Personal**, in the switcher.
 2. Under **Propose a change from a recorded request**, choose the contract and a HAR file with exactly one request. The list
    has the contracts that you can change and that have no open proposal.
-3. Choose **Propose**. If the contract needs one approval, the change becomes the next version at once. If it needs more, the
+3. Choose **Propose changes**. If the contract needs one approval, the change becomes the next version at once. If it needs more, the
    proposal opens for review.
 
 To try it, create a contract from [coffee-shop-openapi.yaml](https://docs.mocklet.io/examples/coffee-shop-openapi.yaml) and

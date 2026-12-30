@@ -13,13 +13,13 @@ or data made up from its schemas, and tells you when a request breaks the contra
 
 ## Start the mock
 
-1. Choose **Spawn Mock** in the header. On the page of a proposal or an earlier version, the mock is made from that one.
+1. Choose **Spawn mock** in the header. On the page of a proposal or an earlier version, the mock is made from that one.
 2. Check the **Version**: the agreed one, the open proposal or an earlier one.
 3. Choose what happens to **Requests that break the contract**:
    - **Strict**: they get `422` with the list of differences. Use it for tests of a client.
    - **Lenient**: they get the usual answer, and the differences are counted. Use it for a demo, or while the contract is
      still moving.
-4. Choose the **Lifetime** and **Spawn Mock**.
+4. Choose the **Lifetime** and **Spawn mock**.
 
 ![The dialog Spawn a mock from this contract, with the version, Strict or Lenient, and the lifetime](/screenshots/web/contract-spawn.webp)
 
