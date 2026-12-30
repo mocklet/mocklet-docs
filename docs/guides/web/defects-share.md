@@ -73,6 +73,9 @@ Readers can report a public defect or one with a password, for example because i
 of Mocklet look at reports. They can hide a defect from the catalog, make it open to its own people only, or delete it. Its creator gets an email with the
 reason when it is closed or deleted.
 
+After a report the administrators can read the defect whatever access it has now, also as a draft or without its password. They
+cannot change it that way. Defects that nobody has reported stay closed to them.
+
 ## Leave a defect
 
 If somebody invited you to a defect, choose **Leave defect** above the comments. You lose your role, and need a new invitation to come
