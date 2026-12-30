@@ -14,40 +14,39 @@ This page covers installation and setup. For a first run see the
 
 ## Install
 
-Builds exist for Linux and macOS (`tar.gz`) and Windows (`zip`), each on amd64 and arm64. They are
-attached to every release on the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases).
-
 ::: code-group
 
-```sh [Linux]
-VERSION=0.24.0
-ARCH=amd64   # or arm64
-curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_${ARCH}.tar.gz"
-tar -xzf "mocklet_${VERSION}_linux_${ARCH}.tar.gz" mocklet
-sudo install mocklet /usr/local/bin/
-```
-
-```sh [macOS]
-VERSION=0.24.0
-ARCH=arm64   # amd64 on Intel Macs
-curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_${ARCH}.tar.gz"
-tar -xzf "mocklet_${VERSION}_darwin_${ARCH}.tar.gz" mocklet
-sudo install mocklet /usr/local/bin/
+```sh [Linux and macOS]
+curl -fsSL https://gitlab.com/keystr0ke/mocklet_cli/-/raw/master/install.sh | sh
 ```
 
 ```powershell [Windows]
-$Version = "0.24.0"
+$Version = "0.25.0"
 $Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
 Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
-Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet"
+Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet" -Force
 # Add %LOCALAPPDATA%\mocklet to your PATH, then open a new terminal.
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.24.0 version
+docker run --rm keystr0ke/mocklet-cli:0.25.0 version
 ```
 
 :::
+
+The script downloads the latest release for your system, checks its SHA-256 and puts `mocklet` into
+`~/.local/bin`. When that folder is not on your `PATH`, it prints the line to add to your shell profile.
+Two environment variables change what it does:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `MOCKLET_INSTALL_DIR` | `~/.local/bin` | Folder for the binary |
+| `MOCKLET_INSTALL_VERSION` | the latest release | Release to install, for example `0.25.0` |
+
+```sh
+curl -fsSL https://gitlab.com/keystr0ke/mocklet_cli/-/raw/master/install.sh \
+  | MOCKLET_INSTALL_DIR="$HOME/bin" MOCKLET_INSTALL_VERSION=0.25.0 sh
+```
 
 Check the install:
 
@@ -56,26 +55,37 @@ mocklet version
 ```
 
 ```text
-mocklet v0.24.0
+mocklet v0.25.0
 ```
 
 Using Docker? See [Docker](/integrations/docker) for mounting files and passing a token.
 
-### Verify the download
+### Download by hand
 
-Each release has a `checksums.txt` with the SHA-256 of every archive, and an SBOM (`.sbom.json`)
-for each archive. Check the archive before you unpack it:
+Builds for Linux and macOS (`tar.gz`) and Windows (`zip`), each on amd64 and arm64, are attached to every
+release on the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases). Each release also has
+a `checksums.txt` with the SHA-256 of every archive, and an SBOM (`.sbom.json`) for each archive. Check the
+archive before you unpack it:
 
 ```sh
-curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/checksums.txt"
+VERSION=0.25.0
+PLATFORM=linux_amd64   # or linux_arm64, darwin_amd64, darwin_arm64
+RELEASE="https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads"
+curl -fsSLO "${RELEASE}/mocklet_${VERSION}_${PLATFORM}.tar.gz"
+curl -fsSLO "${RELEASE}/checksums.txt"
 sha256sum --ignore-missing -c checksums.txt
 ```
 
 ```text
-mocklet_0.24.0_linux_amd64.tar.gz: OK
+mocklet_0.25.0_linux_amd64.tar.gz: OK
 ```
 
-On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`.
+On macOS use `shasum -a 256 --ignore-missing -c checksums.txt`. Then install the binary:
+
+```sh
+tar -xzf "mocklet_${VERSION}_${PLATFORM}.tar.gz" mocklet
+sudo install mocklet /usr/local/bin/
+```
 
 ## Sign in and store the token
 
@@ -176,8 +186,22 @@ mocklet --profile selfhost mock list
 
 ## Upgrade
 
-Install the new release over the old binary the same way. The configuration folder and the saved
-token are kept. Release notes are on the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases).
+```sh
+mocklet upgrade           # replace this binary with the latest release
+mocklet upgrade --check   # only look for a newer release
+```
+
+The command checks the SHA-256 of the download before it replaces the binary. The configuration folder and
+the saved token are kept. Release notes are on the
+[releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases).
+
+- **Binary in a folder of root**, such as `/usr/local/bin`: run `sudo mocklet upgrade`. On Windows, use a
+  terminal opened as administrator.
+- **A given release**, also an older one: `mocklet upgrade --version 0.25.0`.
+- **CLI 0.24.0 or older** has no `upgrade` command: [install](#install) the new release once.
+- **Docker**: use a newer image tag instead.
+- **`HTTP 429`**: GitLab limits anonymous downloads per IP address, which you may share in an office or in
+  CI. Try again in an hour.
 
 ## Next steps
 
