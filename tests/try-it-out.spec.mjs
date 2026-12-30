@@ -52,7 +52,8 @@ async function tryIt(page, operation, sent) {
 }
 
 test('every operation gets its recorded answer with the default values', async ({ page, baseURL }) => {
-  test.setTimeout(300000)
+  // CI needs up to 2 s for one operation, and the API keeps growing.
+  test.setTimeout(60000 + demo.entries.length * 3000)
   const sent = []
   const operations = await openReference(page, baseURL, async request => {
     const entry = await findEntry(demo, request)
