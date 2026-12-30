@@ -28,6 +28,11 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### One-command install and upgrade of the CLI
+
+- **December 30**: CLI **0.25.0** [upgrades itself](/integrations/cli#upgrade) with `mocklet upgrade`, and
+  [installs with one command](/integrations/cli#install) on Linux and macOS.
+
 ### Defects
 
 - **December 30**: [defects](/guides/web/defects-create) at [app.mocklet.io/defects](https://app.mocklet.io/defects). Describe a

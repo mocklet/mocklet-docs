@@ -14,40 +14,37 @@ tutorial you install it, sign in, create a [mock](/concepts/mocks) from a [HAR](
 
 ## 1. Install
 
-The CLI is a single binary for Linux, macOS and Windows, on amd64 and arm64. Download the archive for
-your system from the [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases), or:
+The CLI is a single binary for Linux, macOS and Windows, on amd64 and arm64:
 
 ::: code-group
 
-```sh [Linux]
-VERSION=0.24.0
-curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_linux_amd64.tar.gz"
-tar -xzf "mocklet_${VERSION}_linux_amd64.tar.gz" mocklet
-sudo mv mocklet /usr/local/bin/
+```sh [Linux and macOS]
+curl -fsSL https://gitlab.com/keystr0ke/mocklet_cli/-/raw/master/install.sh | sh
 ```
 
-```sh [macOS]
-VERSION=0.24.0
-curl -fsSLO "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v${VERSION}/downloads/mocklet_${VERSION}_darwin_arm64.tar.gz"
-tar -xzf "mocklet_${VERSION}_darwin_arm64.tar.gz" mocklet
-sudo mv mocklet /usr/local/bin/
+```powershell [Windows]
+$Version = "0.25.0"
+$Asset = "mocklet_${Version}_windows_amd64.zip"   # or windows_arm64
+Invoke-WebRequest "https://gitlab.com/keystr0ke/mocklet_cli/-/releases/v$Version/downloads/$Asset" -OutFile $Asset
+Expand-Archive $Asset -DestinationPath "$env:LOCALAPPDATA\mocklet" -Force
+# Add %LOCALAPPDATA%\mocklet to your PATH, then open a new terminal.
 ```
 
 ```sh [Docker]
-docker run --rm keystr0ke/mocklet-cli:0.24.0 version
+docker run --rm keystr0ke/mocklet-cli:0.25.0 version
 ```
 
 :::
 
-Replace `amd64` or `arm64` to match your machine, and `VERSION` with the latest release. Check the
-install:
+The script puts `mocklet` into `~/.local/bin` and tells you if your shell does not find it there. Other ways
+to install are on the [CLI](/integrations/cli#install) page. Check the install:
 
 ```sh
 mocklet version
 ```
 
 ```text
-mocklet v0.24.0
+mocklet v0.25.0
 ```
 
 ## 2. Sign in

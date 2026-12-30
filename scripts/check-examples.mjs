@@ -15,9 +15,9 @@ const failures = []
 const check = (ok, message) => { if (!ok) failures.push(message) }
 
 // The quick start and the generated reference must name the same CLI release.
-const version = read('docs/get-started/cli.md').match(/^VERSION=(\d+\.\d+\.\d+)$/m)?.[1]
+const version = read('docs/get-started/cli.md').match(/^\$Version = "(\d+\.\d+\.\d+)"$/m)?.[1]
 const referenceVersion = read('docs/reference/cli/index.md').match(/Generated from `mocklet v(\d+\.\d+\.\d+)`/)?.[1]
-check(version, 'docs/get-started/cli.md: no VERSION=x.y.z line')
+check(version, 'docs/get-started/cli.md: no $Version = "x.y.z" line')
 check(version === referenceVersion, `CLI version in the quick start (${version}) differs from the reference (${referenceVersion})`)
 
 // Example files are what the pages say they are.
