@@ -75,7 +75,7 @@ function describe(text) {
     const lines = p.split('\n')
     if (lines.every((l) => l.startsWith('  '))) return '```text\n' + lines.map((l) => l.slice(2)).join('\n') + '\n```\n\n'
     // esc runs first: it would escape the brackets of the links
-    return `${esc(p).replace(/https?:\/\/[^\s`)]+/g, '<$&>')}\n\n`
+    return `${esc(p).replace(/https?:\/\/[^\s`)]*[^\s`).,;:]/g, '<$&>')}\n\n`
   }).join('')
 }
 

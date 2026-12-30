@@ -36,8 +36,8 @@ docker run --rm keystr0ke/mocklet-cli:0.25.0 version
 
 :::
 
-The script puts `mocklet` into `~/.local/bin` and tells you when that folder is not on your `PATH`. Other
-ways to install are on the [CLI](/integrations/cli#install) page. Check the install:
+The script puts `mocklet` into `~/.local/bin` and tells you if your shell does not find it there. Other ways
+to install are on the [CLI](/integrations/cli#install) page. Check the install:
 
 ```sh
 mocklet version

@@ -35,7 +35,8 @@ docker run --rm keystr0ke/mocklet-cli:0.25.0 version
 :::
 
 The script downloads the latest release for your system, checks its SHA-256 and puts `mocklet` into
-`~/.local/bin`. When that folder is not on your `PATH`, it prints the line to add to your shell profile.
+`~/.local/bin`. If your shell does not find `mocklet` after that, the script prints the line to add to your
+shell profile. If another copy comes first on your `PATH`, it prints where that copy is.
 Two environment variables change what it does:
 
 | Variable | Default | Meaning |
@@ -195,10 +196,18 @@ The command checks the SHA-256 of the download before it replaces the binary. Th
 the saved token are kept. Release notes are on the
 [releases page](https://gitlab.com/keystr0ke/mocklet_cli/-/releases).
 
-- **Binary in a folder of root**, such as `/usr/local/bin`: run `sudo mocklet upgrade`. On Windows, use a
-  terminal opened as administrator.
-- **A given release**, also an older one: `mocklet upgrade --version 0.25.0`.
-- **CLI 0.24.0 or older** has no `upgrade` command: [install](#install) the new release once.
+- **Binary in a folder owned by root**, such as `/usr/local/bin`: run `sudo mocklet upgrade`. On Windows, only
+  a protected folder such as `C:\Program Files` needs a terminal opened as administrator.
+- **A given release**, including an older one: `mocklet upgrade --version 0.24.0`. Releases before 0.25.0 have
+  no `upgrade` command, so [install](#install) again to come back from one.
+- **CLI 0.24.0 or older**: install the new release once, into the folder of the old binary. Otherwise the
+  old one may stay first on your `PATH`. `command -v mocklet` prints where it is; for `/usr/local/bin`:
+
+  ```sh
+  curl -fsSL https://gitlab.com/keystr0ke/mocklet_cli/-/raw/master/install.sh \
+    | sudo MOCKLET_INSTALL_DIR=/usr/local/bin sh
+  ```
+
 - **Docker**: use a newer image tag instead.
 - **`HTTP 429`**: GitLab limits anonymous downloads per IP address, which you may share in an office or in
   CI. Try again in an hour.
