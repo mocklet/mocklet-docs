@@ -64,16 +64,25 @@ Readers without a role do not see the history.
 
 ## Close it again
 
-Choose **Draft** or **Invited people only**. A password stops working then. Mocks that readers have already started run until they expire.
+**Unpublish** above the comments leaves a public defect, or one with a password, to its own people: its creator, the people you
+invited and the members of the workspace. In **Share** you can also choose **Draft** or **Invited people only**. A password stops working then. Mocks that readers have already started run until they expire.
 
 ## Reports
 
 Readers can report a public defect or one with a password, for example because it shows a token or personal data. The administrators
-of Mocklet look at reports. They can hide a defect from the catalog, or make it open to its own people only; its creator then gets an
-email with the reason.
+of Mocklet look at reports. They can hide a defect from the catalog, make it open to its own people only, or delete it. Its creator gets an email with the
+reason when it is closed or deleted.
+
+After a report the administrators can read the defect whatever access it has now, also as a draft or without its password. They
+cannot change it that way. Defects that nobody has reported stay closed to them.
+
+## Leave a defect
+
+If somebody invited you to a defect, choose **Leave defect** above the comments. You lose your role, and need a new invitation to come
+back. You can still read a public defect. Members of the workspace have their access through the workspace, so they do not see this button.
 
 ## Delete a defect
 
-Choose **Share**, then **Delete defect**. The creator of the defect and the owners of its workspace can do this. The defect
+Choose **Delete defect** above the comments. The creator of the defect and the owners of its workspace can do this. The defect
 disappears for everybody, with its versions and comments, and cannot be restored. Its templates stay, and mocks started from it
 run until they expire.
