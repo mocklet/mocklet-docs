@@ -76,6 +76,9 @@ Links that start mocks without an account have [their own limits](/guides/web/sh
 | Wrong passwords | 5 at once from one network, then one every 3 minutes; 100 at once for a defect, then 100 an hour. Beyond that `429` with `Retry-After` | harmockery `internal/app/usecases/defect_passwords.go` |
 | Access with a password | 24 hours, or until the password changes | harmockery `internal/app/usecases/defect_passwords.go` |
 | Lifetime of an invitation | 7 days | harmockery `internal/app/usecases/workspace_invitations.go` |
+| Comment | 4,000 bytes | harmockery `internal/infrastructure/config/defaults.go` |
+| Defects on one page of the catalog | 30 by default, at most 100 | harmockery `internal/adapters/http/management/defect_catalog_handlers.go` |
+| Reports from one network | 3 at once, then 3 an hour | harmockery `internal/app/usecases/defect_moderation.go` |
 
 ## Runtime (mock URLs)
 

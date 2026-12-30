@@ -3,7 +3,7 @@ title: "Share a defect"
 description: "Decide who can open a defect: invited people, anyone with a password, or everybody."
 type: guide
 prerequisites: [/guides/web/defects-create]
-related: [/guides/web/defects-reproduce, /guides/web/defects-export, /guides/teams/workspaces]
+related: [/guides/web/defects-discuss, /guides/web/defects-reproduce, /guides/web/defects-export, /guides/teams/workspaces]
 ---
 
 # Share a defect
@@ -29,6 +29,11 @@ Starting a mock of the defect needs an account in every case, in the cloud and o
 Mocklet warns about recordings that were stored with their secrets, and about a public defect without **Fixed in**: a
 public page is meant for a bug that is already fixed.
 
+## Show it in the public catalog
+
+[app.mocklet.io/defects/catalog](https://app.mocklet.io/defects/catalog) lists public defects for everybody, by product, severity and
+label. A defect is there only if you check **Show in the public catalog** below **Public**. The checkbox can be changed at any time.
+
 ## Use a password
 
 Mocklet makes the password. Copy it at once: it is shown only then. Send it by another way than the link.
@@ -45,12 +50,30 @@ Write the email address, choose a role, and **Invite**. This works once the defe
 
 | Role | Can do |
 | --- | --- |
-| **Viewer** | Read the defect and start its mocks |
+| **Viewer** | Read the defect, start its mocks and [comment](/guides/web/defects-discuss) |
 | **Editor** | The same, and change the defect |
 
 Mocklet sends an email and shows the link once. It works for 7 days, once, and only for an account with the invited address.
 Members of the workspace need no invitation: owners and editors become editors, viewers become viewers.
 
+::: warning Editors and viewers see earlier versions
+The [history](/guides/web/defects-discuss) includes versions from before you published. If a draft contained a token or personal data,
+removing it from the text is not enough: invalidate the token, or make a new defect before you invite people.
+Readers without a role do not see the history.
+:::
+
 ## Close it again
 
 Choose **Draft** or **Invited people only**. A password stops working then. Mocks that readers have already started run until they expire.
+
+## Reports
+
+Readers can report a public defect or one with a password, for example because it shows a token or personal data. The administrators
+of Mocklet look at reports. They can hide a defect from the catalog, or make it open to its own people only; its creator then gets an
+email with the reason.
+
+## Delete a defect
+
+Choose **Share**, then **Delete defect**. The creator of the defect and the owners of its workspace can do this. The defect
+disappears for everybody, with its versions and comments, and cannot be restored. Its templates stay, and mocks started from it
+run until they expire.

@@ -36,6 +36,10 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 - **December 30**: `mocklet defect run` in CLI **0.24.0** [starts the mocks of a defect](/guides/web/defects-reproduce) on your
   machine, also those that the cloud cannot run. `mocklet defect export` [writes the page as Markdown](/guides/web/defects-export) for
   an issue.
+- **December 30**: [comments, history](/guides/web/defects-discuss) and a
+  [public catalog](https://app.mocklet.io/defects/catalog) of defects.
+- **December 30**: [tools for defects](/reference/mcp#defects) in MCP server **1.24.0**, and defects on self-hosted servers from
+  version **1.9.0**, where an administrator [turns them on](/self-hosting/configuration).
 
 ### New design of the web app
 
@@ -304,6 +308,9 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.9.0** (December 30): [defects](/guides/web/defects-create), off until you
+  [turn them on](/self-hosting/configuration). It has one database migration. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.9.0).
 - **1.8.0** (December 30): the [new design of the web app](#new-design-of-the-web-app). It has one database migration and no
   configuration changes. See the
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.8.0).
@@ -368,5 +375,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.8.0. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.9.0. See
   [Overview and license](/self-hosting/).

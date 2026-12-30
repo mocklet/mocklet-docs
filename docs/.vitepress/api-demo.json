@@ -733,6 +733,16 @@
       },
       "query": {}
     },
+    "POST /api/v1/defects/{defect_id}/versions/{version}/restore": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "version": 7
+      },
+      "query": {},
+      "body": {
+        "base_version": 7
+      }
+    },
     "PUT /api/v1/defects/{defect_id}/access": {
       "path": {
         "defect_id": "01hdefectid"
@@ -787,9 +797,87 @@
       },
       "query": {}
     },
+    "POST /api/v1/defects/{defect_id}/reports": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "reason": "spam",
+        "email": "reader@example.com"
+      }
+    },
+    "GET /api/v1/defect-catalog": {
+      "path": {},
+      "query": {}
+    },
+    "GET /sitemap-defects.xml": {
+      "path": {},
+      "query": {}
+    },
     "GET /api/v1/defects/{defect_id}/head": {
       "path": {
         "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "GET /api/v1/defects/{defect_id}/comments": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/defects/{defect_id}/comments": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "json_pointer": "/steps/s_7k2m9q",
+        "label": "POST /api/checkout",
+        "body": "I get 200 here with 4.2.1."
+      }
+    },
+    "POST /api/v1/defects/{defect_id}/comments/{thread_id}/replies": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "thread_id": "01hthreadid"
+      },
+      "query": {},
+      "body": {
+        "body": "4.2.1 has the fix already."
+      }
+    },
+    "POST /api/v1/defects/{defect_id}/comments/{thread_id}/resolve": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "thread_id": "01hthreadid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/defects/{defect_id}/comments/{thread_id}/reopen": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "thread_id": "01hthreadid"
+      },
+      "query": {}
+    },
+    "PATCH /api/v1/defects/{defect_id}/comments/{thread_id}/comments/{comment_id}": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "thread_id": "01hthreadid",
+        "comment_id": "01hcommentid"
+      },
+      "query": {},
+      "body": {
+        "body": "4.2.1 has the fix already."
+      }
+    },
+    "DELETE /api/v1/defects/{defect_id}/comments/{thread_id}/comments/{comment_id}": {
+      "path": {
+        "defect_id": "01hdefectid",
+        "thread_id": "01hthreadid",
+        "comment_id": "01hcommentid"
       },
       "query": {}
     },
@@ -1362,6 +1450,37 @@
     "GET /api/v1/admin/audit-events": {
       "path": {},
       "query": {}
+    },
+    "GET /api/v1/admin/defect-reports": {
+      "path": {},
+      "query": {}
+    },
+    "POST /api/v1/admin/defect-reports/{report_id}/resolve": {
+      "path": {
+        "report_id": 12
+      },
+      "query": {}
+    },
+    "POST /api/v1/admin/defects/{defect_id}/hide": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/admin/defects/{defect_id}/unhide": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {}
+    },
+    "POST /api/v1/admin/defects/{defect_id}/unpublish": {
+      "path": {
+        "defect_id": "01hdefectid"
+      },
+      "query": {},
+      "body": {
+        "reason": "The page shows customer addresses."
+      }
     },
     "GET /api/v1/admin/telemetry": {
       "path": {},

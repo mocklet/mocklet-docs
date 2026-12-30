@@ -27,7 +27,8 @@ The new defect is a draft that only you can open. From now on, changes to the dr
 
 ## 2. Describe the bug
 
-**Description** is Markdown, with tables, code blocks and task lists. Say what happens, why it matters, and what has to be
+**Description** is Markdown, with tables, code blocks and task lists. Code gets colours when the fence names its
+language, for example ` ```json `, ` ```python ` or ` ```fish `. Say what happens, why it matters, and what has to be
 running. The preview shows it as readers see it.
 
 ## 3. Add the reproduction steps
@@ -88,4 +89,7 @@ will see it. When it is ready, [share it](/guides/web/defects-share).
 ## Change it later
 
 **Edit** opens the same pages. Once a defect is no longer a draft, readers see a change as soon as you save it, so it is saved only
-when you choose **Save**. If somebody saved another version meanwhile, Mocklet asks which one to keep.
+when you choose **Save**. If somebody saved another version meanwhile, Mocklet asks which one to keep. Earlier versions stay in the
+[history](/guides/web/defects-discuss#see-what-changed).
+
+When a template is deleted, its mocks in defects cannot be started any more. Mocklet says before that how many defects use it.
