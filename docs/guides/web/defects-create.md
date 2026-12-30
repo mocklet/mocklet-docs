@@ -27,7 +27,8 @@ The new defect is a draft that only you can open. From now on, changes to the dr
 
 ## 2. Describe the bug
 
-**Description** is Markdown, with tables, code blocks and task lists. Say what happens, why it matters, and what has to be
+**Description** is Markdown, with tables, code blocks and task lists. Code gets colours when the fence names its
+language, for example ` ```json `, ` ```python ` or ` ```fish `. Say what happens, why it matters, and what has to be
 running. The preview shows it as readers see it.
 
 ## 3. Add the reproduction steps
