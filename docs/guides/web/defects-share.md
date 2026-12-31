@@ -26,13 +26,13 @@ Choose one of these, then **Publish**, or **Change access** when the defect is n
 
 Starting a mock of the defect needs an account in every case, in the cloud and on the machine of the reader.
 
-Mocklet warns about recordings that were stored with their secrets, and about a public defect without **Fixed in**: a
-public page is meant for a bug that is already fixed.
+Mocklet warns about recordings that were stored with their secrets, and about a public defect that is
+[not known to be fixed](/guides/web/defects-create#follow-the-fix-on-github): a public page is meant for a bug that is already fixed.
 
 ## Show it in the public catalog
 
-[app.mocklet.io/defects/catalog](https://app.mocklet.io/defects/catalog) lists public defects for everybody, by product, severity and
-label. A defect is there only if you check **Show in the public catalog** below **Public**. The checkbox can be changed at any time.
+[app.mocklet.io/defects/catalog](https://app.mocklet.io/defects/catalog) lists public defects for everybody, by product, severity,
+fix status and label. A defect is there only if you check **Show in the public catalog** below **Public**. The checkbox can be changed at any time.
 
 ## Use a password
 
