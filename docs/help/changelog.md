@@ -28,6 +28,11 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ## December 2026
 
+### One header in the web app
+
+- **December 31**: contracts and defects open without loading the page again, with the same header as the other tabs. A reload
+  no longer shows the sign-in screen for a moment, and the lists and their counters refresh about once a minute.
+
 ### One-command install and upgrade of the CLI
 
 - **December 30**: CLI **0.25.0** [upgrades itself](/integrations/cli#upgrade) with `mocklet upgrade`, and
@@ -313,6 +318,10 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.9.1** (December 31): contracts and defects have the same header as the rest of the web app, and lists refresh in the
+  background. Administrators can delete a public defect or one with a password, and images from other sites in defects load
+  wherever the visit began. No database migration and no new settings. See the
+  [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.9.1).
 - **1.9.0** (December 30): [defects](/guides/web/defects-create), off until you
   [turn them on](/self-hosting/configuration). It has one database migration. See the
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.9.0).
@@ -380,5 +389,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.9.0. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.9.1. See
   [Overview and license](/self-hosting/).
