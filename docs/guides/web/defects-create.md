@@ -123,7 +123,8 @@ number.
 only defects with a fix in review. **Not fixed** means an open issue without a pull request; defects without a GitHub link are under
 **No upstream link**.
 
-On a self-hosted server the administrator has to switch this on. Without it there are no such badges and no **Check now**.
+On a self-hosted server, from version 1.10.0, the administrator has to
+[switch this on](/self-hosting/configuration#follow-the-fix-of-a-defect-on-github). Without it there are no such badges and no **Check now**.
 
 ## Change it later
 
