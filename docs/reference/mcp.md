@@ -234,7 +234,7 @@ changes who can open a defect, and none takes its password: a person does both i
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mocklet_list_defects` | `workspace` (an ID or `personal`), `state`, `severity`, `label`, `query`, `limit` (default `20`, at most `100`), `offset` | Lists the defects that you created, were invited to or can open through a workspace, and their `total`. |
+| `mocklet_list_defects` | `workspace` (an ID or `personal`), `state`, `severity`, `fix_status` (`fixed`, `in_review`, `open`, `closed` or `unknown`; from MCP server 1.25.0), `label`, `query`, `limit` (default `20`, at most `100`), `offset` | Lists the defects that you created, were invited to or can open through a workspace, and their `total`. Each has its [fix status](/guides/web/defects-create#follow-the-fix-on-github). |
 | `mocklet_get_defect` | `defect_id` **required** | Returns a defect with its description and steps, and says which mocks the cloud can start. |
 | `mocklet_export_defect` | `defect_id` **required** | Returns the defect [as Markdown](/guides/web/defects-export). |
 | `mocklet_create_defect` | `title` **required**, `severity`, `is_vulnerability`, `product`, `reproduces_in`, `fixed_in`, `issue_url`, `fix_url`, `labels`, `document`, `workspace_id` | Creates a draft that only you can open. |

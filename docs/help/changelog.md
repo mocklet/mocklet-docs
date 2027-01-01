@@ -26,6 +26,14 @@ install has its own releases:
 
 The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
+## January 2027
+
+### Fix status of defects
+
+- **January 1**: Mocklet [follows the fix of a defect on GitHub](/guides/web/defects-create#follow-the-fix-on-github): a badge says
+  whether the issue is open, a fix is in review, or which version has it. The lists and the public catalog have a filter for it, and
+  so has `mocklet_list_defects` in MCP server **1.25.0**.
+
 ## December 2026
 
 ### One header in the web app
