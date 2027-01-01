@@ -1,19 +1,19 @@
 // Builds the demo mock behind "Try it out" on /reference/api/ from the OpenAPI contract.
 // One source, three outputs, so the form and the mock can never disagree:
-//   docs/public/examples/mocklet-api.har         one recorded exchange per operation
+//   docs/public/examples/mocklet-api.har         one recorded exchange per public operation
 //   docs/public/examples/mocklet-api.rules.json  matching rules the demo mock is created with
 //   docs/.vitepress/api-demo.json                the values the form starts with (body, path, query)
 // `--check` fails when the committed files are not what the contract produces.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { STATUS_CODES } from 'node:http'
-import { parse } from 'yaml'
+import { publicContract, readContract } from './public-contract.mjs'
 
 const outputs = {
   har: 'docs/public/examples/mocklet-api.har',
   rules: 'docs/public/examples/mocklet-api.rules.json',
   form: 'docs/.vitepress/api-demo.json',
 }
-const spec = parse(readFileSync('external/contract/openapi.yaml', 'utf8'))
+const spec = publicContract(readContract())
 const json = 'application/json'
 const entries = []
 const ignore = {}
