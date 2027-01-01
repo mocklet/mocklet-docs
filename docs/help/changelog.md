@@ -36,6 +36,10 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
+- **1.10.1** (January 2): **security fix, update every installation**. Anybody who could reach the server could create a user record
+  for any email address, without signing in, and so block the address from signing up. It gave no access to an account or to data.
+  No database migration. The [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.10.1) have a query that
+  finds such records.
 - **1.10.0** (January 1): the [fix status of defects](/guides/web/defects-create#follow-the-fix-on-github), off until you
   [turn it on](/self-hosting/configuration#follow-the-fix-of-a-defect-on-github) with a GitHub token. It has one database
   migration. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.10.0).
@@ -403,5 +407,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.10.0. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.10.1. See
   [Overview and license](/self-hosting/).
