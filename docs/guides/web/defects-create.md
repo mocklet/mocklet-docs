@@ -86,6 +86,45 @@ A Markdown step for anything else, for example how to start the service.
 **Review** lists what is missing, for example a version in which the bug is present. **Open defect** shows the draft as its readers
 will see it. When it is ready, [share it](/guides/web/defects-share).
 
+## Follow the fix on GitHub
+
+When the link to the issue is a public GitHub issue or pull request, Mocklet looks there what became of it and shows a badge
+next to the severity. You do not have to come back to fill in **Fixed in**. If the link to the issue is empty or leads elsewhere, for example to Jira,
+the link to the fix is used.
+
+| Badge | What it means |
+| --- | --- |
+| **Reported** | The issue is open, and no pull request that closes it is open or merged |
+| **Fix in review** | A pull request that closes the issue is open |
+| **Fixed, not released** | The pull request is merged, but no release has it yet. Releases marked as prereleases do not count |
+| **Fixed in v4.2.3** | The oldest release with the fix; releases marked as prereleases do not count. In a repository without releases it is the oldest tag, also one such as `v5.0.0-rc.1`. Without tags it is the branch |
+| **Closed** | The issue was closed, but GitHub names no merged pull request |
+| **Not planned** | The issue was closed as not planned or as a duplicate, or the linked pull request was closed without a merge |
+| **Link unavailable** | GitHub does not find the issue, for example because the repository is private |
+
+A merged pull request counts as the fix even when the issue is still open or was opened again. If it fixed only a part, say so in the
+description.
+
+What you write into **Fixed in** and the link to the fix always counts first. Mocklet does not change these fields, and a new status
+makes no new version of the defect.
+
+Mocklet reads only the state of the issue, its pull requests and the versions, never the text or the comments. If a pull request
+does not say that it [closes the issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue),
+Mocklet cannot find it: enter the fix yourself.
+
+An open issue is checked daily, and less often after a while. The checks stop when a version with the fix is known, about half a year
+after the merge when no release followed, and half a year after an issue was closed without a fix. The page says when the last check was.
+Editors can choose **Check now** at any time, once in 10 minutes; the result takes a minute or two.
+
+The link has to look like `https://github.com/acme/shop/issues/12` or `https://github.com/acme/shop/pull/12`, without anything after the
+number.
+
+**Fix status** above the list of defects and in the [public catalog](https://app.mocklet.io/defects/catalog) shows, for example,
+only defects with a fix in review. **Not fixed** means an open issue without a pull request; defects without a GitHub link are under
+**No upstream link**.
+
+On a self-hosted server the administrator has to switch this on. Without it there are no such badges and no **Check now**.
+
 ## Change it later
 
 **Edit** opens the same pages. Once a defect is no longer a draft, readers see a change as soon as you save it, so it is saved only
