@@ -136,21 +136,6 @@
       },
       "query": {}
     },
-    "POST /internal/v1/mcp/token-exchange": {
-      "path": {},
-      "query": {},
-      "body": {
-        "access_token": "DEMO_TOKEN"
-      }
-    },
-    "POST /api/v1/users": {
-      "path": {},
-      "query": {},
-      "body": {
-        "email": "user@example.com",
-        "display_name": "John Doe"
-      }
-    },
     "POST /api/v1/har/validate": {
       "path": {},
       "query": {},

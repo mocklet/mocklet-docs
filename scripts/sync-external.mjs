@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, normalize, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parse as parseYaml } from 'yaml'
 import { selfHostedPages } from './external-pages.mjs'
+import { publicContract, readContract } from './public-contract.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const docs = join(root, 'docs')
@@ -98,8 +98,7 @@ function syncSelfHosted() {
 
 function syncContract() {
   requireSubmodule(contract)
-  const spec = parseYaml(readFileSync(join(contract, 'openapi.yaml'), 'utf8'))
-  const json = JSON.stringify(spec, null, 2)
+  const json = JSON.stringify(publicContract(readContract(root)), null, 2)
   for (const out of [join(docs, '.vitepress/generated/openapi.json'), join(docs, 'public/openapi.json')]) {
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, json)
