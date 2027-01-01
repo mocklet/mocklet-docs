@@ -34,6 +34,12 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   whether the issue is open, a fix is in review, or which version has it. The lists and the public catalog have a filter for it, and
   so has `mocklet_list_defects` in MCP server **1.25.0**.
 
+### Self-hosting
+
+- **1.10.0** (January 1): the [fix status of defects](/guides/web/defects-create#follow-the-fix-on-github), off until you
+  [turn it on](/self-hosting/configuration#follow-the-fix-of-a-defect-on-github) with a GitHub token. It has one database
+  migration. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.10.0).
+
 ## December 2026
 
 ### One header in the web app
@@ -397,5 +403,5 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.1.0).
 - The deployment files for Docker Compose, Kubernetes and Nomad, and the guides, are published in
   [mocklet-self-hosted](https://gitlab.com/keystr0ke/mocklet-self-hosted). The server image is
-  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.9.1. See
+  released as `mocklet/mocklet` (Docker Hub and `ghcr.io/mocklet/mocklet`), current version 1.10.0. See
   [Overview and license](/self-hosting/).
