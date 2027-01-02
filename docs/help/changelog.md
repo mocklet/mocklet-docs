@@ -36,10 +36,12 @@ The Chrome Web Store publishes the same extension versions as Firefox Add-ons.
 
 ### Self-hosting
 
-- **1.10.1** (January 2): **security fix, update every installation**. In 1.0.0 to 1.10.0, anybody who could reach the server could
+- **1.10.1** (January 2): **security fix, update every installation**. In 1.0.0 to 1.9.1 and in 1.10.0, anybody who could reach the server could
   create a user record for any email address, without signing in, and so block the address from signing up or learn whether it had
   an account. It gave no access to an account or to data. No database migration. The
   [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.10.1) have a query that finds such records.
+- **1.9.2** (January 2): the security fix of 1.10.1 for installations that stay on 1.9. No database migration. If you can, upgrade
+  to 1.10.1 instead. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.9.2).
 - **1.10.0** (January 1): the [fix status of defects](/guides/web/defects-create#follow-the-fix-on-github), off until you
   [turn it on](/self-hosting/configuration#follow-the-fix-of-a-defect-on-github) with a GitHub token. It has one database
   migration. See the [release notes](https://gitlab.com/keystr0ke/mocklet-self-hosted/-/releases/v1.10.0).
